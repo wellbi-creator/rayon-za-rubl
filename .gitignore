@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+web/config.js
+node_modules/
+.supabase/
+supabase/.branches/
+supabase/.temp/
