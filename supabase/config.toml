@@ -1,0 +1,11 @@
+project_id = "rayon-za-rubl"
+
+[api]
+schemas = ["public"]
+extra_search_path = ["public"]
+
+[db]
+major_version = 15
+
+[functions.telegram-auth]
+verify_jwt = false
