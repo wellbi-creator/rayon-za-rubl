@@ -53,14 +53,10 @@ async function validateInitData(initData: string, botToken: string) {
 
   const a = new TextEncoder().encode(calculatedHash);
   const b = new TextEncoder().encode(receivedHash.toLowerCase());
-  if (a.length !== b.length || !crypto.subtle.timingSafeEqual) {
-    // Web Crypto does not expose timingSafeEqual in all Deno versions.
-    if (calculatedHash !== receivedHash.toLowerCase()) throw new Error("invalid_signature");
-  } else {
-    let diff = 0;
-    for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-    if (diff !== 0) throw new Error("invalid_signature");
-  }
+  if (a.length !== b.length) throw new Error("invalid_signature");
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  if (diff !== 0) throw new Error("invalid_signature");
 
   const authDate = Number(params.get("auth_date"));
   const maxAge = Number(Deno.env.get("INITDATA_MAX_AGE_SEC") ?? "3600");
