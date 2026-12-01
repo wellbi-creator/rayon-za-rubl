@@ -338,7 +338,7 @@ var h="<div class='art' style='background:#3b3347;height:80px'><button class='ba
 D.forEach(function(d){var dn=S.dd[d.id],r=S.dr[d.id],st=dn?"✅ Готово":r?"⏳ В процессе: <b data-dt='"+d.id+"'>"+fm((r.e-n)/1000)+"</b>":lv<d.lv?"🔒 Откроется на "+d.lv+" уровне":"";
 h+="<div class='t' style='opacity:"+(dn||lv<d.lv?.6:1)+"'><div class='ic'>"+d.i+"</div><div class='tb'><b>"+d.n+"</b><small>"+d.d+"</small><small>💰 "+fmt(d.c)+" ₽ · ⏱ "+fm(d.m*60)+" · ⭐ +"+d.x+" · 🏘 +"+d.r+"</small>"+(st?"<small>"+st+"</small>":"<button class='btn' data-d='"+d.id+"' "+(S.bal<d.c?"disabled":"")+">"+(S.bal<d.c?"Не хватает денег":"Начать работу")+"</button>")+"</div></div>"});
 s.innerHTML=h+"</div>";s.classList.add("on");el("db").onclick=function(){dso=false;s.classList.remove("on")};
-s.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){var d=D.filter(function(x){return x.id===b.dataset.d})[0];if(!gameClient){toast("Подключитесь к серверу");return}toast("Развитие района будет включено после добавления серверной операции")}})}
+s.querySelectorAll("[data-d]").forEach(function(b){b.onclick=async function(){var d=D.filter(function(x){return x.id===b.dataset.d})[0];if(!gameClient){toast("Подключитесь к серверу");return}b.disabled=true;try{await gameClient.startDistrict(d.id);applyServerBootstrap(await gameClient.bootstrap());toast("Работа началась: "+d.n);ds()}catch(e){toast(e.message||"Не удалось начать работу");b.disabled=false}}}})
 el("dbtn").onclick=ds;
 setInterval(function(){var n=Date.now(),ch=false;D.forEach(function(d){var r=S.dr[d.id];if(!r)return;if(n>=r.e){delete S.dr[d.id];S.dd[d.id]=1;S.xp+=d.x;ch=true;toast("Готово: "+d.n);el("ev").textContent="🔔 Район: "+d.n}else{var t=document.querySelector("[data-dt='"+d.id+"']");if(t)t.textContent=fm((r.e-n)/1000)}});if(ch){save();render()}},1000);
 function dec(){var d=S.dd,s="";
@@ -404,7 +404,7 @@ if(!l)a=lv<b.lv?"<small>🔒 Откроется на "+b.lv+" уровне</smal
 else a="<small>Ур. "+l+" · +"+fmt(b.r*l)+" ₽/ч</small>"+(l>=3?"<button class='btn' disabled>Максимум</button>":"<button class='btn' data-b='"+b.id+"' "+(S.bal<up?"disabled":"")+">Улучшить · "+fmt(up)+" ₽</button>");
 h+="<div class='t'><div class='ic'>"+b.i+"</div><div class='tb'><b>"+b.n+"</b><small>"+b.d+"</small><small>Доход "+fmt(b.r)+" ₽/ч · окупается за ~"+Math.round(b.c/b.r)+" ч</small>"+a+"</div></div>"});
 s.innerHTML=h+"</div>";s.classList.add("on");el("bk").onclick=function(){bzo=false;s.classList.remove("on")};
-s.querySelectorAll("[data-b]").forEach(function(x){x.onclick=function(){var b=BZ.filter(function(q){return q.id===x.dataset.b})[0],l=S.bz[b.id]|0,c=l?Math.round(b.c*.8*l):b.c;if(S.bal<c||l>=3||(!l&&lv<b.lv))return;toast("Покупка бизнеса будет включена после добавления серверной операции")}})}
+s.querySelectorAll("[data-b]").forEach(function(x){x.onclick=async function(){var b=BZ.filter(function(q){return q.id===x.dataset.b})[0];if(!gameClient){toast("Подключитесь к серверу");return}x.disabled=true;try{await gameClient.buyBusiness(b.id);applyServerBootstrap(await gameClient.bootstrap());toast("Бизнес обновлён: "+b.n);bzr()}catch(e){toast(e.message||"Не удалось купить бизнес");x.disabled=false}}}})
 el("bbtn").onclick=bzr;
 /* события */
 function genEV(){var rs=Object.keys(S.done).length>=3;return[
@@ -887,12 +887,12 @@ function applyServerBootstrap(data){
  S.cars=(data.cars||[]).map(function(c){return {u:c.id,m:c.model_id,g:c.garage_id,condition:c.condition,status:c.status}});
  S.pend=0;S.pay=(data.rent||[]).map(function(x){return {id:x.id,src:x.source,amt:Number(x.amount||0),t:x.created_at,cl:0}});S.msgs=data.notifications||[];S.cl={};(data.claims||[]).forEach(function(x){S.cl[x.task_id]=1});
  if(data.streak)S.dl={last:data.streak.last_day||"",streak:Number(data.streak.streak||0),hist:[],unl:[]};
- if(data.business)S.bz=data.business;
+ if(data.business)S.bz=data.business;S.dr={};S.dd={};(data.district||[]).forEach(function(x){if(x.status==="done")S.dd[x.obj_id]=1;else if(x.status==="running")S.dr[x.obj_id]={s:Date.now(),e:new Date(x.ends_at).getTime()}});
  if(data.rep)S.rpb=Number(data.rep.points||0);
  save();render();tick();
 }
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=server-authority-lockdown-20261203");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.js?v=server-district-business-20261203");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";await syncOnlineProfile();socVisitors();
  }catch(e){socialError=e.message||"Ошибка входа";var st=el("socstatus");if(st)st.textContent="⚠ "+socialError;console.warn("Social connection:",e);
