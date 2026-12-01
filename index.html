@@ -618,7 +618,7 @@ else{h+="<div class='pcg' id='marketData'>Загрузка истории сде
 s.innerHTML=h+"</div>";s.classList.add("on");el("cb").onclick=function(){cso=false;s.classList.remove("on")};el("ci").onclick=function(){toast("Места в гаражах ограничивают число машин. Акции меняются каждый день.")};
 s.querySelectorAll("[data-ct]").forEach(function(b){b.onclick=function(){cs(b.dataset.ct)}});if(cst==="market"||cst==="mine"||cst==="hist")loadMarketSection(cst);s.querySelectorAll("[data-cf]").forEach(function(b){b.onclick=function(){csf=b.dataset.cf;cs()}});
 var g1=s.querySelector("[data-cg]");if(g1)g1.onclick=function(){cso=false;s.classList.remove("on");htab=1;go(1);render()};
-s.querySelectorAll("[data-cb]").forEach(function(b){b.onclick=function(){var c=CAR(b.dataset.cb),g=freeG(""),p=cprice(c);if(!g||S.bal<p)return;S.bal-=p;S.cars.push({u:uid(),m:c.id,g:g.id,cond:100});save();toast(c.n+" — в гараже: "+g.name);render()}})}
+s.querySelectorAll("[data-cb]").forEach(function(b){b.onclick=async function(){var c=CAR(b.dataset.cb),g=freeG(""),p=cprice(c);if(!g||S.bal<p)return;b.disabled=true;if(marketClient){try{var result=await marketClient.buyCar(c.id);S.bal=Math.max(0,S.bal-Number(result.price||p));S.sp+=Number(result.price||p);var online=await marketClient.myCars();var keep=S.cars.filter(function(x){return !x.online});S.cars=keep.concat((online||[]).map(function(x){return{u:x.car_id,m:x.model_id,g:x.garage_id,cond:x.condition,online:1,status:x.status}}));save();toast(c.n+" — куплен на сервере и добавлен в гараж");render()}catch(e){toast(e.message||"Сервер отклонил покупку");b.disabled=false}return}S.bal-=p;S.cars.push({u:uid(),m:c.id,g:g.id,cond:100,online:0});save();toast(c.n+" — в локальном гараже: "+g.name);render()}})}
 
 async function loadMarketSection(section){
  var box=el("marketData");if(!box)return;
@@ -883,7 +883,7 @@ var socialClient=null,marketClient=null,socialError="",profileSyncKey="",lastSoc
 async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg"},kind=a.k==="img"?"img":a.k==="sys"?"sys":"tg",data=kind==="img"?(a.d||""):kind==="sys"?(a.id||"a1"):null;if(data&&data.length>900000){toast("Фото слишком большое для онлайн-профиля");data=null;kind="tg"}var p={display_name:S.pf.nick||null,bio:S.pf.bio||"",avatar_kind:kind,avatar_data:data,avatar_frame:S.pf.fr||null},key=JSON.stringify(p);if(key===profileSyncKey)return;await socialClient.updateMyProfile(p);profileSyncKey=key}
 
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=online-market-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;socialError="";
+ try{var mod=await import("./web/src/api.js?v=server-car-buy-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;socialError="";
   var st=el("socstatus");if(st)st.textContent="🟢 Подключено";await syncOnlineProfile();await socialClient.syncStats(S.bal,S.ea,S.xp);socVisitors();
  }catch(e){socialError=e.message||"Ошибка входа";var st=el("socstatus");if(st)st.textContent="⚠ "+socialError;console.warn("Social connection:",e);
   var b=el("socbox");if(b)b.innerHTML="<b>👥 Посетители</b><br><small>Открой игру через Telegram для подключения. "+esc(e.message||"Ошибка входа")+"</small>";}
