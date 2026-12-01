@@ -611,14 +611,44 @@ return h+"</div><div class='fl' style='margin-top:10px'><div class='pcg' style='
 function cs(t){if(typeof t==="string")cst=t;cso=true;var s=el("cs"),fn=freeN(),tabs=[["salon","Автосалон"],["market","Авторынок"],["auc","Аукционы"],["mine","Мои объявления"],["hist","История сделок"]],ttl=tabs.filter(function(a){return a[0]===cst})[0][1];
 var h=hd2(ttl,"cb","ci")+"<div class='sb'><div class='chips' style='padding:0'>"+tabs.map(function(a){return "<button class='chip"+(a[0]===cst?" on":"")+"' data-ct='"+a[0]+"'>"+a[1]+"</button>"}).join("")+"</div>";
 if(cst==="salon")h+=csSalon(fn);
-else if(cst==="market")h+=bn("market","Выгодно продавай и покупай автомобили у других игроков!")+"<div class='pcg' style='text-align:center'><b>Авторынок игроков</b><br><small>Объявления других игроков появятся после подключения сервера (Supabase): рынок общий для всех, без сервера сделки были бы выдуманными.</small></div><button class='btn' style='width:100%' disabled>Выставить авто на продажу · скоро</button>";
+else if(cst==="market")h+=bn("market","Общий рынок автомобилей игроков")+"<div class='pcg' id='marketData'>Загрузка объявлений…</div>";
 else if(cst==="auc")h+=bn("auc","Редкие автомобили, дома и предметы с торгов")+"<div class='pcg' style='text-align:center'><b>Аукционный дом</b><br><small>Ставки, резерв средств и торги работают между игроками, поэтому запускаются вместе с сервером: серверное время, атомарные ставки и защита от снайпинга.</small></div>";
-else if(cst==="mine"){h+="<div class='pcg'><small>Выставлять авто на продажу можно будет после подключения сервера. Ваши машины:</small></div>";if(!S.cars.length)h+="<div class='pcg'>Машин пока нет. Загляните в автосалон.</div>";S.cars.forEach(function(c){var m=CAR(c.m),g=H.filter(function(x){return x.id===c.g})[0];h+="<div class='pcg pm' style='display:flex;gap:10px;align-items:center'><div style='width:84px;height:44px;flex:none'>"+carSvg(m.c,m.b)+"</div><div><b>"+m.n+"</b><br><small>"+(g?g.name:"")+" · сост. "+c.cond+"%</small></div></div>"})}
-else{var L=S.hist.filter(function(x){return /гараже|Трейд/.test(x.x||"")});if(!L.length)h+="<div class='pcg'>Сделок пока нет.</div>";L.slice(0,20).forEach(function(x){h+="<div class='pcg' style='display:flex;justify-content:space-between;gap:8px'><span>"+x.x+"<br><small>"+ft(x.t)+"</small></span><b style='color:"+(x.d>0?"#6fcf97":"#f87171")+"'>"+(x.d>0?"+":"−")+fmt(Math.abs(x.d))+" ₽</b></div>"})}
+else if(cst==="mine"){h+="<div class='pcg' id='marketData'>Загрузка ваших машин и объявлений…</div>"}
+else{h+="<div class='pcg' id='marketData'>Загрузка истории сделок…</div>"}
 s.innerHTML=h+"</div>";s.classList.add("on");el("cb").onclick=function(){cso=false;s.classList.remove("on")};el("ci").onclick=function(){toast("Места в гаражах ограничивают число машин. Акции меняются каждый день.")};
-s.querySelectorAll("[data-ct]").forEach(function(b){b.onclick=function(){cs(b.dataset.ct)}});s.querySelectorAll("[data-cf]").forEach(function(b){b.onclick=function(){csf=b.dataset.cf;cs()}});
+s.querySelectorAll("[data-ct]").forEach(function(b){b.onclick=function(){cs(b.dataset.ct)}});if(cst==="market"||cst==="mine"||cst==="hist")loadMarketSection(cst);s.querySelectorAll("[data-cf]").forEach(function(b){b.onclick=function(){csf=b.dataset.cf;cs()}});
 var g1=s.querySelector("[data-cg]");if(g1)g1.onclick=function(){cso=false;s.classList.remove("on");htab=1;go(1);render()};
 s.querySelectorAll("[data-cb]").forEach(function(b){b.onclick=function(){var c=CAR(b.dataset.cb),g=freeG(""),p=cprice(c);if(!g||S.bal<p)return;S.bal-=p;S.cars.push({u:uid(),m:c.id,g:g.id,cond:100});save();toast(c.n+" — в гараже: "+g.name);render()}})}
+
+async function loadMarketSection(section){
+ var box=el("marketData");if(!box)return;
+ if(!marketClient){box.innerHTML="<small>Открой игру через Telegram, чтобы подключиться к общему рынку.</small>";return}
+ box.innerHTML="<small>Загружаем данные сервера…</small>";
+ try{
+  if(section==="market"){
+   var rows=await marketClient.listings();
+   if(!rows||!rows.length){box.innerHTML="<b>Пока нет объявлений</b><br><small>Выстави автомобиль из своего гаража — он появится здесь у всех игроков.</small>";return}
+   box.innerHTML=rows.map(function(v){return "<div class='pcg' style='margin:8px 0'><b>"+esc(v.car_name)+"</b><br><small>"+esc(v.car_class)+" · "+v.hp+" л.с. · Состояние "+v.condition+"%</small><div style='display:flex;justify-content:space-between;align-items:center;margin-top:8px'><b>"+fmt(Number(v.price))+" ₽</b><button class='btn' style='padding:7px 12px' data-mbuy='"+v.listing_id+"'>Купить</button></div><small>Продавец: "+esc(v.seller_name)+"</small></div>"}).join("");
+   box.querySelectorAll("[data-mbuy]").forEach(function(b){b.onclick=async function(){if(!confirm("Купить этот автомобиль? Деньги будут списаны сразу."))return;b.disabled=true;try{await marketClient.buyListing(b.dataset.mbuy);toast("Автомобиль куплен и доставлен в гараж");cs("market")}catch(e){toast(e.message||"Не удалось купить");b.disabled=false}}});
+  }else if(section==="mine"){
+   var data=await Promise.all([marketClient.myCars(),marketClient.myListings()]);
+   var cars=data[0]||[], listings=data[1]||[];
+   var html="<b>Мои автомобили</b>";
+   if(!cars.length)html+="<div class='pcg'>На сервере пока нет автомобилей. Покупки в локальном автосалоне ещё не синхронизируются с онлайн-гаражом.</div>";
+   cars.forEach(function(v){html+="<div class='pcg' style='margin:7px 0'><b>"+esc(v.car_name)+"</b><br><small>"+esc(v.car_class)+" · "+v.hp+" л.с. · "+v.condition+"% · "+(v.status==="listed"?"На продаже":"В гараже")+"</small>"+(v.status==="parked"?"<div style='display:flex;gap:6px;margin-top:7px'><input type='number' min='1' max='1000000000' placeholder='Цена, ₽' id='price_"+v.car_id+"' style='min-width:0;width:100%;padding:8px;border-radius:8px'><button class='btn' data-mlist='"+v.car_id+"' style='padding:7px 10px'>Выставить</button></div>":"")+"</div>"});
+   html+="<b style='display:block;margin-top:12px'>Мои объявления</b>";
+   if(!listings.length)html+="<small>Активных и прошлых объявлений нет.</small>";
+   listings.forEach(function(v){html+="<div class='pcg' style='margin:7px 0'><b>"+esc(v.car_name)+"</b><br><small>"+fmt(Number(v.price))+" ₽ · "+(v.status==="active"?"Активно":v.status==="sold"?"Продано":"Снято")+"</small>"+(v.status==="active"?"<button class='btn' data-mcancel='"+v.listing_id+"' style='margin-top:7px;width:100%'>Снять с продажи</button>":"")+"</div>"});
+   box.innerHTML=html;
+   box.querySelectorAll("[data-mlist]").forEach(function(b){b.onclick=async function(){var inp=el("price_"+b.dataset.mlist),price=Number(inp&&inp.value);if(!Number.isSafeInteger(price)||price<1){toast("Укажи корректную цену");return}b.disabled=true;try{await marketClient.createListing(b.dataset.mlist,price);toast("Автомобиль выставлен на продажу");cs("mine")}catch(e){toast(e.message||"Не удалось выставить");b.disabled=false}}});
+   box.querySelectorAll("[data-mcancel]").forEach(function(b){b.onclick=async function(){if(!confirm("Снять объявление и вернуть автомобиль в гараж?"))return;try{await marketClient.cancelListing(b.dataset.mcancel);toast("Объявление снято");cs("mine")}catch(e){toast(e.message||"Не удалось снять")}}});
+  }else{
+   var trades=await marketClient.myTrades();
+   if(!trades||!trades.length){box.innerHTML="<small>Онлайн-сделок пока нет.</small>";return}
+   box.innerHTML=trades.map(function(v){return "<div class='pcg' style='margin:7px 0'><b>"+esc(v.car_name)+"</b><br><small>"+(v.role==="buy"?"Покупка":"Продажа")+" · "+new Date(v.created_at).toLocaleString("ru-RU")+"</small><div style='font-weight:800;margin-top:5px'>"+fmt(Number(v.price))+" ₽</div></div>"}).join("");
+  }
+ }catch(e){box.innerHTML="<small>Ошибка загрузки авторынка: "+esc(e.message||"ошибка")+"</small>"}
+}
 /* телефон: новая главная */
 var APPS2=[["msg","Сообщения","💬","#5aa9ff,#2f6fe0"],["not","Уведомления","🔔","#b27cf0,#7a3fd0"],["ach","Достижения","🏆","#ffd45a,#e8941a"],["fr","Друзья","👥","#5aa9ff,#2c66d0"],["news","Новости района","📰","#78b5a8,#3f8070"],["tsk","Задания","📋","#7a9bff,#4f63d8"],["evn","События","📅","#ff7a6a,#d83a3a"],["top","Рейтинг","📊","#5aa9ff,#2f4fd0"],["fin","Банк","🏛","#8a7ae0,#5a4ab8"],["shp","Магазин","🏪","#ffc04a,#e8801a"],["mkt","Авторынок","🚗","#5ab0ff,#2a70d8"],["hms","Дома","🏠","#ffb04a,#e86a1a"],["dly","Награда","🎁","#ff7a7a,#d83a5a"],["rent","Аренда","💵","#6fd08a,#2f9a55"],["srv","Службы","🛠","#a58af0,#6a4ad0"],["biz","Бизнес","🏬","#e8a04a,#b8601a"],["gam","Игры","🎮","#ff8ac0,#d83a8a"],["dis","Район","🏞","#6fd08a,#2f8a4a"],["wx","Погода","⛅","#6ac0ff,#2a8ad8"],["con","Контакты","📇","#5ad0e0,#2a90b0"]];
 function ago(t){var m=Math.floor((Date.now()-t)/60000);return m<1?"только что":m<60?m+" мин назад":m<1440?Math.floor(m/60)+" ч назад":Math.floor(m/1440)+" д назад"}
@@ -849,11 +879,11 @@ el("pfav").onclick=function(){avSel=null;avOpen()};el("pfnk").onclick=nickEdit;e
 el("pft2").onclick=function(){socVisitors()};el("pft3").onclick=function(){socMyRatings()};el("pft4").onclick=function(){toast("Коллекции появятся в следующем обновлении")};
 s.querySelectorAll("[data-pv]").forEach(function(c){c.onchange=function(){S.pf.pv[c.dataset.pv]=c.checked?1:0;save()}})}
 /* Подключение социальных функций Supabase */
-var socialClient=null,socialError="",profileSyncKey="",lastSocialMetric="earned";
+var socialClient=null,marketClient=null,socialError="",profileSyncKey="",lastSocialMetric="earned";
 async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg"},kind=a.k==="img"?"img":a.k==="sys"?"sys":"tg",data=kind==="img"?(a.d||""):kind==="sys"?(a.id||"a1"):null;if(data&&data.length>900000){toast("Фото слишком большое для онлайн-профиля");data=null;kind="tg"}var p={display_name:S.pf.nick||null,bio:S.pf.bio||"",avatar_kind:kind,avatar_data:data,avatar_frame:S.pf.fr||null},key=JSON.stringify(p);if(key===profileSyncKey)return;await socialClient.updateMyProfile(p);profileSyncKey=key}
 
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=profile-ratings-20261202");await mod.login();socialClient=mod.social;socialError="";
+ try{var mod=await import("./web/src/api.js?v=profile-ratings-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;socialError="";
   var st=el("socstatus");if(st)st.textContent="🟢 Подключено";await syncOnlineProfile();await socialClient.syncStats(S.bal,S.ea,S.xp);socVisitors();
  }catch(e){socialError=e.message||"Ошибка входа";var st=el("socstatus");if(st)st.textContent="⚠ "+socialError;console.warn("Social connection:",e);
   var b=el("socbox");if(b)b.innerHTML="<b>👥 Посетители</b><br><small>Открой игру через Telegram для подключения. "+esc(e.message||"Ошибка входа")+"</small>";}
