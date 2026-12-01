@@ -40,6 +40,7 @@ export const api = {
   startWork: (id) => call("start_work", { p_work: id }),
   buyTool: (id, toLevel) => call("buy_tool", { p_tool: id, p_to: toLevel }),
   claimTask: (id) => call("claim_task", { p_task: id }),
+  claimDaily: () => call("claim_daily"),
   claimRent: (id = null) => call("claim_rent", { p_id: id }),
   startDistrict: (id) => call("start_district", { p_obj: id }),
   buyBusiness: (id) => call("buy_business", { p_business: id }),
