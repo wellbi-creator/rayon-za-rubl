@@ -49,3 +49,13 @@ export const api = {
     return Object.fromEntries(t.map((n, i) => [n, r[i].data || []]));
   },
 };
+
+
+// Социальные функции профиля и рейтинга.
+export const social = {
+  myVisitors: (limit = 30) => call("get_my_profile_visitors", { p_limit: limit }),
+  leaderboard: (metric = "earned", limit = 50) =>
+    call("get_player_leaderboard", { p_metric: metric, p_limit: limit }),
+  recordProfileVisit: (profileId) =>
+    call("record_profile_visit", { p_profile_id: profileId }),
+};
