@@ -85,4 +85,5 @@ export const market = {
   createListing: (carId, price) => call("market_create_listing", { p_car_id: carId, p_price: Math.floor(price) }),
   cancelListing: (listingId) => call("market_cancel_listing", { p_listing_id: listingId }),
   buyListing: (listingId) => call("market_buy_listing", { p_listing_id: listingId }),
+  buyCar: (model) => call("buy_car", { p_model: model }),
 };
