@@ -215,8 +215,9 @@ el("gear").onclick=function(){el("modal").classList.add("on")};el("close").oncli
 if(window.Telegram&&Telegram.WebApp){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}}
 /* ===== Этап 2: тетрадка и ремонт с таймерами ===== */
 S.done={};S.rep={};S.xp=0;S.tools={hammer:1,screw:1,clean:1};S.cl={};S.sp=0;S.tb=0;S.tk=0;S.ea=0;S.dd={};S.dr={};S.mg={};S.mgc=0;S.bz={};S.ev=null;S.evc=0;S.lte=0;S.set={snd:1,mus:1,vib:1};S.tut=0;S.cars=[];S.msgs=[];S.pay=[];S.news=[];S.hist=[];S.nf=null;S.lb=null;S.pt=0;S.srv=[];S.dl={last:"",streak:0,hist:[],unl:[]};S.rl={};S.rpb=0;S.ach={};S.sh=[];S.achn=0;S.pf={nick:"",bio:"",nt:0,av:{k:"sys",id:"a1"},fr:"f0",reg:Date.now(),un:{},pv:{bio:1,stats:1,coll:1,room:1,visits:1,list:1}};
-try{var _l=JSON.parse(localStorage.getItem("rzr")||"null");if(_l){S.bal=_l.bal;S.owned=_l.owned;S.done=_l.done;S.rep=_l.rep;S.xp=_l.xp;if(_l.tools)S.tools=_l.tools;["sp","tb","tk","ea","cl","db","pend","lt","dd","dr","mg","mgc","bz","ev","evc","lte","set","tut","cars","msgs","pay","news","hist","nf","lb","pt","srv","dl","rl","rpb","ach","sh","achn","pf"].forEach(function(k){if(_l[k]!=null)S[k]=_l[k]})}}catch(e){}
-function save(){try{localStorage.setItem("rzr",JSON.stringify({bal:S.bal,owned:S.owned,done:S.done,rep:S.rep,xp:S.xp,tools:S.tools,sp:S.sp,tb:S.tb,tk:S.tk,ea:S.ea,cl:S.cl,db:S.db,pend:S.pend,lt:S.lt,dd:S.dd,dr:S.dr,mg:S.mg,mgc:S.mgc,bz:S.bz,ev:S.ev,evc:S.evc,lte:S.lte,set:S.set,tut:S.tut,cars:S.cars,msgs:S.msgs,pay:S.pay,news:S.news,hist:S.hist,nf:S.nf,lb:S.lb,pt:S.pt,srv:S.srv,dl:S.dl,rl:S.rl,rpb:S.rpb,ach:S.ach,sh:S.sh,achn:S.achn,pf:S.pf}))}catch(e){}try{if(socialClient){socialClient.syncStats(S.bal,S.ea,S.xp).catch(function(e){console.warn("Stats sync:",e)});syncOnlineProfile().catch(function(e){console.warn("Profile sync:",e)})}}catch(e){}}
+// Локально сохраняются только настройки интерфейса и оформление профиля.
+try{var _prefs=JSON.parse(localStorage.getItem("rzr_prefs")||"null");if(_prefs){if(_prefs.set)S.set=_prefs.set;if(_prefs.tut!=null)S.tut=_prefs.tut;if(_prefs.pf)S.pf=_prefs.pf}}catch(e){}
+function save(){try{localStorage.setItem("rzr_prefs",JSON.stringify({set:S.set,tut:S.tut,pf:S.pf}))}catch(e){}try{if(socialClient)syncOnlineProfile().catch(function(e){console.warn("Profile sync:",e)})}catch(e){}}
 var W=[
 {id:"z1",h:"zina",n:"Поставить входную дверь",d:"Старая рассыпалась. Нужна новая, с замком.",c:5000,m:2,t:"🔨 Молоток",x:15},
 {id:"z2",h:"zina",n:"Заменить лампочки",d:"В подъезде темно, как в погребе.",c:2000,m:3,t:"🪛 Отвёртка",x:10},
@@ -882,9 +883,29 @@ s.querySelectorAll("[data-pv]").forEach(function(c){c.onchange=function(){S.pf.p
 var socialClient=null,marketClient=null,gameClient=null,socialError="",profileSyncKey="",lastSocialMetric="earned";
 async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg"},kind=a.k==="img"?"img":a.k==="sys"?"sys":"tg",data=kind==="img"?(a.d||""):kind==="sys"?(a.id||"a1"):null;if(data&&data.length>900000){toast("Фото слишком большое для онлайн-профиля");data=null;kind="tg"}var p={display_name:S.pf.nick||null,bio:S.pf.bio||"",avatar_kind:kind,avatar_data:data,avatar_frame:S.pf.fr||null},key=JSON.stringify(p);if(key===profileSyncKey)return;await socialClient.updateMyProfile(p);profileSyncKey=key}
 
+function applyServerBootstrap(data){
+ if(!data||!data.state)throw new Error("Сервер не вернул игровой прогресс");
+ var st=data.state;
+ S.bal=Number(st.balance||0);S.xp=Number(st.xp||0);S.ea=Number(st.lifetime_earned||0);
+ S.owned={};(data.properties||[]).forEach(function(id){S.owned[id]=1});
+ S.owned.zina=S.owned.zina||false;
+ S.done={};S.rep={};
+ (data.works||[]).forEach(function(w){
+  if(w.status==="done")S.done[w.work_id]=1;
+  else if(w.status==="running")S.rep[w.work_id]={s:new Date(w.started_at).getTime(),e:new Date(w.ends_at).getTime()};
+ });
+ S.tools=Object.assign({},data.tools||{});
+ S.cars=(data.cars||[]).map(function(c){return {u:c.id,m:c.model_id,g:c.garage_id,condition:c.condition,status:c.status}});
+ S.pend=0;S.pay=data.rent||[];S.msgs=data.notifications||[];
+ if(data.streak)S.dl={last:data.streak.last_day||"",streak:Number(data.streak.streak||0),hist:[],unl:[]};
+ if(data.business)S.bz=data.business;
+ if(data.rep)S.rpb=Number(data.rep.points||0);
+ save();render();tick();
+}
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=server-authority-lockdown-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
-  var st=el("socstatus");if(st)st.textContent="🟢 Подключено";await syncOnlineProfile();/* Экономика и прогресс больше не синхронизируются из недоверенного браузерного сохранения. */socVisitors();
+ try{var mod=await import("./web/src/api.js?v=server-authority-lockdown-20261203");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+  var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
+  var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";await syncOnlineProfile();socVisitors();
  }catch(e){socialError=e.message||"Ошибка входа";var st=el("socstatus");if(st)st.textContent="⚠ "+socialError;console.warn("Social connection:",e);
   var b=el("socbox");if(b)b.innerHTML="<b>👥 Посетители</b><br><small>Открой игру через Telegram для подключения. "+esc(e.message||"Ошибка входа")+"</small>";}
 }
