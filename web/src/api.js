@@ -74,4 +74,15 @@ export const social = {
     p_lifetime_earned: Math.max(0, Math.floor(earned || 0)),
     p_xp: Math.max(0, Math.floor(xp || 0)),
   }),
+  buyCar: (model) => call("buy_car", { p_model: model }),
+};
+
+export const market = {
+  listings: () => call("market_listings"),
+  myCars: () => call("market_my_cars"),
+  myListings: () => call("market_my_listings"),
+  myTrades: () => call("market_my_trades"),
+  createListing: (carId, price) => call("market_create_listing", { p_car_id: carId, p_price: Math.floor(price) }),
+  cancelListing: (listingId) => call("market_cancel_listing", { p_listing_id: listingId }),
+  buyListing: (listingId) => call("market_buy_listing", { p_listing_id: listingId }),
 };
