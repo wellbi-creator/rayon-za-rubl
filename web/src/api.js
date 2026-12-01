@@ -58,4 +58,18 @@ export const social = {
     call("get_player_leaderboard", { p_metric: metric, p_limit: limit }),
   recordProfileVisit: (profileId) =>
     call("record_profile_visit", { p_profile_id: profileId }),
+  publicProfile: (profileId) =>
+    call("get_public_player_profile", { p_profile_id: profileId }).then((rows) => rows?.[0] || null),
+  updateMyProfile: (profile) => call("update_my_profile", {
+    p_display_name: profile.display_name ?? null,
+    p_bio: profile.bio ?? null,
+    p_avatar_kind: profile.avatar_kind ?? null,
+    p_avatar_data: profile.avatar_data ?? null,
+    p_avatar_frame: profile.avatar_frame ?? null,
+  }),
+  syncStats: (balance, earned, xp) => call("sync_my_game_stats", {
+    p_balance: Math.max(0, Math.floor(balance || 0)),
+    p_lifetime_earned: Math.max(0, Math.floor(earned || 0)),
+    p_xp: Math.max(0, Math.floor(xp || 0)),
+  }),
 };
