@@ -883,7 +883,7 @@ var socialClient=null,marketClient=null,socialError="",profileSyncKey="",lastSoc
 async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg"},kind=a.k==="img"?"img":a.k==="sys"?"sys":"tg",data=kind==="img"?(a.d||""):kind==="sys"?(a.id||"a1"):null;if(data&&data.length>900000){toast("Фото слишком большое для онлайн-профиля");data=null;kind="tg"}var p={display_name:S.pf.nick||null,bio:S.pf.bio||"",avatar_kind:kind,avatar_data:data,avatar_frame:S.pf.fr||null},key=JSON.stringify(p);if(key===profileSyncKey)return;await socialClient.updateMyProfile(p);profileSyncKey=key}
 
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=profile-ratings-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;socialError="";
+ try{var mod=await import("./web/src/api.js?v=online-market-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;socialError="";
   var st=el("socstatus");if(st)st.textContent="🟢 Подключено";await syncOnlineProfile();await socialClient.syncStats(S.bal,S.ea,S.xp);socVisitors();
  }catch(e){socialError=e.message||"Ошибка входа";var st=el("socstatus");if(st)st.textContent="⚠ "+socialError;console.warn("Social connection:",e);
   var b=el("socbox");if(b)b.innerHTML="<b>👥 Посетители</b><br><small>Открой игру через Telegram для подключения. "+esc(e.message||"Ошибка входа")+"</small>";}
