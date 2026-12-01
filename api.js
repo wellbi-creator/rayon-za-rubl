@@ -34,6 +34,17 @@ async function call(fn, args = {}) {
   return data;
 }
 
+// Социальные функции. Все действия используют текущую Supabase-сессию.
+export const social = {
+  // Записать посещение чужого профиля. Свой профиль сервер не учитывает.
+  recordProfileVisit: (profileId) => call("record_profile_visit", { p_profile_id: profileId }),
+  // Посетители текущего профиля, последние 30 по умолчанию.
+  myVisitors: (limit = 30) => call("get_my_profile_visitors", { p_limit: limit }),
+  // Общий рейтинг: earned (заработок), balance (баланс), xp (опыт).
+  leaderboard: (metric = "earned", limit = 50) =>
+    call("get_player_leaderboard", { p_metric: metric, p_limit: limit }),
+};
+
 export const api = {
   bootstrap: () => call("game_bootstrap"),
   buyProperty: (id) => call("buy_property", { p_id: id }),
