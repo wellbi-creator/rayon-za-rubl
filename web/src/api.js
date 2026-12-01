@@ -67,6 +67,8 @@ export const social = {
     p_avatar_data: profile.avatar_data ?? null,
     p_avatar_frame: profile.avatar_frame ?? null,
   }),
+  ratingSummary: (profileId = null) => call("get_profile_rating_summary", { p_profile_id: profileId }),
+  rateProfile: (profileId, value) => call("set_profile_rating", { p_profile_id: profileId, p_value: value }),
   syncStats: (balance, earned, xp) => call("sync_my_game_stats", {
     p_balance: Math.max(0, Math.floor(balance || 0)),
     p_lifetime_earned: Math.max(0, Math.floor(earned || 0)),
