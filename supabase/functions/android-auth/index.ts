@@ -43,11 +43,19 @@ async function sha256Hex(value: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-async function createSessionForUser(
-  admin: ReturnType<typeof createClient>,
-  publicClient: ReturnType<typeof createClient>,
-  userId: string,
-) {
+async function createSessionForUser(userId: string) {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!supabaseUrl || !serviceRoleKey || !anonKey) return null;
+
+  const admin = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const publicClient = createClient(supabaseUrl, anonKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+
   const { data: userData, error: userError } = await admin.auth.admin.getUserById(userId);
   const email = userData.user?.email;
   if (userError || !userData.user || !isTelegramAccount(email)) {
@@ -172,7 +180,7 @@ Deno.serve(async (req: Request) => {
         return response({ error: "invalid_or_expired_code" }, 401);
       }
 
-      const session = await createSessionForUser(admin, publicClient, userId);
+      const session = await createSessionForUser(userId);
       if (!session) return response({ error: "session_create_failed" }, 500);
       return response(session);
     }
