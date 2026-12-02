@@ -1,0 +1,8 @@
+{
+  "appId": "com.rayonzarubl.game",
+  "appName": "Район за рубль",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
