@@ -5,7 +5,7 @@ schemas = ["public"]
 extra_search_path = ["public"]
 
 [db]
-major_version = 15
+major_version = 17
 
 [functions.telegram-auth]
 verify_jwt = false
