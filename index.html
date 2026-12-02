@@ -635,7 +635,7 @@ function raceProcessObjects(){
 function raceTick(){
  if(!raceSession||racePaused||raceFinishing)return;
  var elapsed=Math.max(0,performance.now()-raceStartPerf),limit=raceMode==="time"?Number(raceSession.time_limit_ms):Number(raceSession.duration_ms);
- raceCurrentDistance=Math.floor(raceDistanceAt(Math.min(elapsed,limit)));
+ raceCurrentDistance=Math.floor(raceDistanceAt(Math.min(elapsed,limit)));if(raceMode==="time")raceCurrentDistance=Math.min(Number(raceSession.distance_m),raceCurrentDistance);
  raceProcessObjects();
  if(raceFinishing)return;
  raceDraw();
@@ -695,7 +695,7 @@ async function racePause(fromVisibility){
  }catch(e){
   racePaused=false;racePauseReason="manual";raceLoopId=requestAnimationFrame(raceTick);
   if(!fromVisibility)toast(e.message||"Не удалось поставить гонку на паузу");
- }finally{racePauseBusy=false}
+ }finally{racePauseBusy=false;if(fromVisibility&&!document.hidden&&racePaused)raceResume()}
 }
 async function raceResume(){
  if(!raceSession||!racePaused||racePauseBusy)return;
@@ -729,17 +729,17 @@ async function raceFinish(reason){
  try{
   var result=await gameClient.finishRace(raceSession.session_id,raceActions);
   try{applyServerBootstrap(await gameClient.bootstrap())}catch(e){console.warn("Racing bootstrap refresh:",e)}
-  raceRenderResult(result);
+  await raceRenderResult(result);
  }catch(e){
   if(e.code==="racing_not_finished"&&reason==="finish"){
    raceFinishing=false;raceLoopId=requestAnimationFrame(raceTick);return;
   }
   raceFinishing=false;
   el("race").innerHTML="<div class='art' style='background:#3b3347;height:70px'><button class='back' id='race-error-back'>← Назад</button></div><div class='sb' style='text-align:center'><h2>Не удалось сохранить заезд</h2><p>"+esc(e.message||"Ошибка сервера")+"</p><button class='btn' id='race-error-abandon'>Завершить без награды</button></div>";
-  el("race-error-back").onclick=raceRenderModes;el("race-error-abandon").onclick=raceAbandon;
+  el("race-error-back").onclick=raceAbandon;el("race-error-abandon").onclick=raceAbandon;
  }
 }
-function raceRenderResult(result){
+async function raceRenderResult(result){
  var title=raceMode==="endless"?"Дорога окончена":raceMode==="coins"?"Сбор завершён":result.successful?"Финиш!":"Не удалось добраться до финиша";
  var medal=result.medal==="gold"?"🥇 Золото":result.medal==="silver"?"🥈 Серебро":result.medal==="bronze"?"🥉 Бронза":"";
  var s=el("race");
