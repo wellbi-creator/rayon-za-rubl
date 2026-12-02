@@ -30,6 +30,7 @@ const ERR = {
   minigame_cooldown: "Эта мини-игра пока на паузе. Подождите 3 минуты.", minigame_in_progress: "Сначала завершите текущую мини-игру.", minigame_session_expired: "Время игровой сессии истекло. Запустите игру заново.",
   minigame_too_fast: "Слишком быстро. Завершите мини-игру до конца.",
   bad_event_choice: "Такого варианта нет", event_not_active: "Это событие уже завершено или устарело.",
+  unknown_business: "Такого предприятия нет в каталоге", level_too_low: "Пока не хватает уровня репутации для этого бизнеса", max_level: "Предприятие уже улучшено до максимального уровня",
 };
 async function call(fn, args = {}) {
   const { data, error } = await sb.rpc(fn, args);
