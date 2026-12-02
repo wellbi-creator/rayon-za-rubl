@@ -1,0 +1,49 @@
+name: Export production schema (manual, read-only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  schema-dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Validate secret exists
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SUPABASE_DB_URL:-}" ]]; then
+            echo "::error::Add SUPABASE_DB_URL as a GitHub Actions repository secret before running this workflow."
+            exit 1
+          fi
+
+      - name: Export schema only
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase db dump --db-url "$SUPABASE_DB_URL" --file production-schema.sql
+          test -s production-schema.sql
+          echo "Schema dump created; no table data or custom roles were requested."
+
+      - name: Upload schema artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-schema-${{ github.run_id }}
+          path: production-schema.sql
+          if-no-files-found: error
+          retention-days: 7
