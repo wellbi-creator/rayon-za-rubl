@@ -26,4 +26,4 @@
 
 ## Сервер
 
-SQL-функции и права доступа находятся в `supabase/migrations/0008_admin_panel_complete.sql` и `0009_admin_market_management.sql`. Все административные RPC проверяют реальную авторизованную сессию через `auth.uid()`; переданный клиентом UUID не считается доказательством прав.
+SQL-функции и права доступа находятся в `supabase/migrations/0008_admin_panel_complete.sql` `0009_admin_market_management.sql` и `0010_admin_notifications_in_game_feed.sql`. Все административные RPC проверяют реальную авторизованную сессию через `auth.uid()`; переданный клиентом UUID не считается доказательством прав.
