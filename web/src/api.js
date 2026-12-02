@@ -48,6 +48,8 @@ export const api = {
   readAll: () => call("mark_notifications_read"),
   resetMyGame: () => call("reset_my_game"),
   checkAchievements: () => call("check_my_achievements"),
+  myAchievementShelf: () => call("get_my_achievement_shelf"),
+  setAchievementShelf: (ids) => call("set_my_achievement_shelf", { p_ids: ids }),
   myAchievements: async () => {
     const { data, error } = await sb.from("player_achievements")
       .select("achievement_id, earned_at")
