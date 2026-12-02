@@ -53,7 +53,6 @@ async function requestJSON(url, method, body, token) {
     "Content-Type": "application/json"
   };
   if (token) req.headers["Authorization"] = "Bearer " + token;
-  else req.headers["Authorization"] = "Bearer " + SUPABASE_KEY;
   if (body !== undefined) req.body = JSON.stringify(body);
   const raw = await req.loadString();
   const data = parseJSON(raw);
