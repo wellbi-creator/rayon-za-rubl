@@ -293,11 +293,11 @@ function M(k){if(k.indexOf("w:")==0)return S.done[k.slice(2)]?1:0;return k==="do
 function dayChk(){if(!S.db||S.db.k!==dk())S.db={k:dk(),done:M("done"),sp:M("sp"),tb:M("tb"),tk:M("tk"),mg:M("mg")}}
 function pg(t){return Math.min(t.t,Math.max(0,M(t.k)-(t.c==="Ежедневные"?(S.db[t.k]|0):0)))}
 function ck(t){return t.c==="Ежедневные"?t.id+"@"+S.db.k:t.id}
-function talk(){S.tk++;save();say();tasks();tadv("zina")}
+async function talk(){try{if(!gameClient)throw new Error("Подключитесь к серверу");await gameClient.talk();applyServerBootstrap(await gameClient.bootstrap());say();tasks();tadv("zina")}catch(e){toast(e.message||"Не удалось поговорить с Бабой Зиной")}}
 function tasks(){dayChk();var tw=el("tchips");tw.innerHTML="";["Сюжет","Обычные","Ежедневные","Долгосрочные"].forEach(function(c){var b=document.createElement("button"),n=TK.filter(function(t){return t.c===c&&pg(t)>=t.t&&!S.cl[ck(t)]}).length;b.className="chip"+(c===tc?" on":"");b.textContent=c+(n?" ●"+n:"");b.onclick=function(){tc=c;tasks()};tw.appendChild(b)});
 var l=el("tasks");l.innerHTML="";TK.filter(function(t){return t.c===tc}).forEach(function(t){var p=pg(t),dn=p>=t.t,cl=S.cl[ck(t)],d=document.createElement("div");d.className="t";d.style.opacity=cl?.55:1;
 d.innerHTML="<div class='tb'><b>"+t.n+"</b><small>"+t.d+"</small><div class='row'><span>"+fmt(p)+" / "+fmt(t.t)+"</span><span>💰 "+fmt(t.b)+" ₽ · ⭐ "+t.x+"</span></div><div class='bar'><i style='width:"+p/t.t*100+"%'></i></div><button class='btn' "+(dn&&!cl?"data-k='"+t.id+"'":"disabled")+">"+(cl?"Награда получена":dn?"Забрать награду":"Не выполнено")+"</button></div>";l.appendChild(d)});
-l.querySelectorAll("[data-k]").forEach(function(b){b.onclick=async function(){var t=TK.filter(function(x){return x.id===b.dataset.k})[0];if(pg(t)<t.t||S.cl[ck(t)]||b.disabled)return;b.disabled=true;try{if(!gameClient)throw new Error("Подключитесь к серверу: офлайн-награды отключены");var reward=await gameClient.claimTask(t.id);applyServerBootstrap(await gameClient.bootstrap());toast("Награда: +"+fmt(Number(reward.reward??t.b))+" ₽");}catch(e){toast(e.message||"Не удалось получить награду");b.disabled=false}}})}
+l.querySelectorAll("[data-k]").forEach(function(b){b.onclick=async function(){var t=TK.filter(function(x){return x.id===b.dataset.k})[0];if(pg(t)<t.t||S.cl[ck(t)]||b.disabled)return;b.disabled=true;try{if(!gameClient)throw new Error("Подключитесь к серверу: офлайн-награды отключены");var reward=await gameClient.claimTask(t.id);applyServerBootstrap(await gameClient.bootstrap());tasks();toast("Награда: +"+fmt(Number(reward.reward??t.b))+" ₽");}catch(e){toast(e.message||"Не удалось получить награду");b.disabled=false}}})}
 /* ===== Этап 5: страница дома, жильцы, аренда ===== */
 var hdid=null,HM={zina:{fl:4,rent:400},old:{fl:10,rent:500},std:{fl:36,rent:900},adv:{fl:24,rent:2000}};
 var RP=[["Тётя Люба, 62","любит порядок и герань на окне"],["Дядя Витя, 54","бывший слесарь, вечно в гараже"],["Марина с сыном, 31","ждёт детскую площадку"],["Студент Дима, 20","шумит по вечерам, но чинит всё"],["Семья Каримовых","трое детей, всегда просят двор"],["Пенсионер Пётр Иваныч, 70","знает все слухи района"],["Лена-дизайнер, 28","хочет покрасить подъезд по-своему"],["Василий Сергеич, 45","таксист, вечно устал"]];
@@ -875,7 +875,7 @@ async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg
 function applyServerBootstrap(data){
  if(!data||!data.state)throw new Error("Сервер не вернул игровой прогресс");
  var st=data.state;
- S.bal=Number(st.balance||0);S.xp=Number(st.xp||0);S.ea=Number(st.lifetime_earned||0);
+ S.bal=Number(st.balance||0);S.xp=Number(st.xp||0);S.ea=Number(st.lifetime_earned||0);S.sp=Number(st.materials_spent||0);S.tb=Number(st.tool_purchases||0);S.tk=Number(st.talks||0);
  S.owned={};(data.properties||[]).forEach(function(id){S.owned[id]=1});
  S.owned.zina=S.owned.zina||false;
  S.done={};S.rep={};
@@ -885,14 +885,14 @@ function applyServerBootstrap(data){
  });
  S.tools=Object.assign({},data.tools||{});S.dd={};S.dr={};(data.district||[]).forEach(function(d){if(d.status==="done")S.dd[d.obj_id]=1;else if(d.status==="running")S.dr[d.obj_id]={s:Date.now(),e:new Date(d.ends_at).getTime()}});
  S.cars=(data.cars||[]).map(function(c){return {u:c.id,m:c.model_id,g:c.garage_id,cond:Number(c.condition||0),status:c.status}});
- S.pend=0;S.pay=(data.rent||[]).map(function(x){return {id:x.id,src:x.source,amt:Number(x.amount||0),t:x.created_at,cl:0}});S.msgs=(data.notifications||[]).map(function(x){return {k:(x.kind==="message"||x.kind==="rent"?"m":"n"),av:x.kind==="rent"?"💵":x.kind==="alert"?"⚠️":"🔔",from:x.from_name||"Район",text:String(x.body||""),t:x.created_at?new Date(x.created_at).getTime():Date.now(),read:!!x.read_at,act:null}});S.cl={};(data.claims||[]).forEach(function(x){S.cl[x.task_id]=1});
+ S.pend=0;S.pay=(data.rent||[]).map(function(x){return {id:x.id,src:x.source,amt:Number(x.amount||0),t:x.created_at,cl:0}});S.msgs=(data.notifications||[]).map(function(x){return {k:(x.kind==="message"||x.kind==="rent"?"m":"n"),av:x.kind==="rent"?"💵":x.kind==="alert"?"⚠️":"🔔",from:x.from_name||"Район",text:String(x.body||""),t:x.created_at?new Date(x.created_at).getTime():Date.now(),read:!!x.read_at,act:null}});S.cl={};(data.claims||[]).forEach(function(x){S.cl[x.period&&x.period!=="1970-01-01"?x.task_id+"@"+String(x.period).slice(0,10):x.task_id]=1});
  if(data.streak)S.dl={last:data.streak.last_day||"",streak:Number(data.streak.streak||0),hist:[],unl:[]};
  if(data.business)S.bz=data.business;
  if(data.rep){S.rpb=Number(data.rep.points||0);S.rpl=Math.max(1,Number(data.rep.level||1));S.rl={};for(var repLevel=2;repLevel<=S.rpl;repLevel++)S.rl[repLevel]=1;}
  save();render();tick();
 }
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=reset-my-game-20261205");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.js?v=tasks-fix-20261205");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});render();
   var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";await syncOnlineProfile();socVisitors();
