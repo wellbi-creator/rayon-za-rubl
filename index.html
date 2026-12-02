@@ -754,7 +754,7 @@ async function acCheck(){
    var info=ACI(a.id),name=info?info.n:a.id;
    msg("Достижение получено","🏆 Вы получили достижение «"+name+"»! Награда: "+fmt(Number(a.reward||0))+" ₽, ⭐ "+Number(a.xp||0)+", 🏘 +"+Number(a.rep||0)+" к репутации.","🏆","ach","n");
   });
-  if(newly.length){toast("🏆 Получено достижение: "+((ACI(newly[0].id)||{}).n||newly[0].id));render();if(aco)acBody();avCheck()}
+  if(newly.length){applyServerBootstrap(await gameClient.bootstrap());toast("🏆 Получено достижение: "+((ACI(newly[0].id)||{}).n||newly[0].id));render();if(aco)acBody();avCheck()}
  }catch(e){console.warn("Achievement check:",e)}
  finally{acChecking=false}
 }function shelfSvg(){var cx=[70,180,290],ys=[100,200],h="<svg viewBox='0 0 360 230' style='width:100%;display:block;border-radius:18px;box-shadow:0 6px 14px #0006'><defs><linearGradient id='sw' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#7a5440'/><stop offset='1' stop-color='#4a3226'/></linearGradient></defs><rect width='360' height='230' fill='url(#sw)'/>";
