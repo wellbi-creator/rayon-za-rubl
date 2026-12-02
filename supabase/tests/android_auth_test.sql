@@ -74,11 +74,8 @@ select ok(
 );
 select ok(
   (
-    select bool_and(allowed)
-    from generate_series(1, 10) as attempt_no
-    cross join lateral (
-      select public.consume_android_link_attempt(repeat('c', 64)) as allowed
-    ) as attempt_result
+    select bool_and(public.consume_android_link_attempt(repeat('c', 64)))
+    from generate_series(1, 10)
   ) and not public.consume_android_link_attempt(repeat('c', 64)),
   'only ten attempts are allowed in a ten-minute window'
 );
