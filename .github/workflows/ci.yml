@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       run_database_reset:
-        description: "Run full local Supabase reset (baseline recovery validation is run separately)"
+        description: "Run full local Supabase reset and pgTAP tests on manual dispatch"
         required: true
         default: false
         type: boolean
