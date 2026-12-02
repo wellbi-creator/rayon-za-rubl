@@ -20,6 +20,7 @@ jobs:
           node-version: 20
       - run: node scripts/check-web.mjs
       - run: node --input-type=module --check < web/src/api.js
+      - run: node --input-type=module --check < web/src/android-auth.js
 
   edge:
     runs-on: ubuntu-latest
