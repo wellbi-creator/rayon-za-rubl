@@ -2,6 +2,11 @@ name: Verify and stage production schema baseline (candidate)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - rustore-android
+    paths:
+      - .github/workflows/schema-baseline-candidate.yml
 
 permissions:
   actions: read
