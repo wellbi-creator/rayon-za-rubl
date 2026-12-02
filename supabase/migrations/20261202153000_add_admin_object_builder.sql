@@ -30,6 +30,24 @@ create table if not exists public.admin_object_drafts (
  published_at timestamptz,
  unique(object_type,object_id)
 );
+
+create or replace function internal.guard_garage_tier_change()
+returns trigger language plpgsql
+set search_path to 'public','pg_temp'
+as $function$
+begin
+ if old.kind='garage' and new.kind='garage' and old.tier is distinct from new.tier then
+  raise exception 'garage_tier_immutable';
+ end if;
+ return new;
+end;
+$function$;
+revoke all on function internal.guard_garage_tier_change() from public,anon,authenticated;
+drop trigger if exists cat_properties_guard_garage_tier on public.cat_properties;
+create trigger cat_properties_guard_garage_tier
+before update of kind,tier on public.cat_properties
+for each row execute function internal.guard_garage_tier_change();
+
 alter table public.admin_object_drafts enable row level security;
 revoke all on table public.admin_object_drafts from public,anon,authenticated;
 
