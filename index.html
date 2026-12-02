@@ -297,7 +297,7 @@ function talk(){S.tk++;save();say();tasks();tadv("zina")}
 function tasks(){dayChk();var tw=el("tchips");tw.innerHTML="";["Сюжет","Обычные","Ежедневные","Долгосрочные"].forEach(function(c){var b=document.createElement("button"),n=TK.filter(function(t){return t.c===c&&pg(t)>=t.t&&!S.cl[ck(t)]}).length;b.className="chip"+(c===tc?" on":"");b.textContent=c+(n?" ●"+n:"");b.onclick=function(){tc=c;tasks()};tw.appendChild(b)});
 var l=el("tasks");l.innerHTML="";TK.filter(function(t){return t.c===tc}).forEach(function(t){var p=pg(t),dn=p>=t.t,cl=S.cl[ck(t)],d=document.createElement("div");d.className="t";d.style.opacity=cl?.55:1;
 d.innerHTML="<div class='tb'><b>"+t.n+"</b><small>"+t.d+"</small><div class='row'><span>"+fmt(p)+" / "+fmt(t.t)+"</span><span>💰 "+fmt(t.b)+" ₽ · ⭐ "+t.x+"</span></div><div class='bar'><i style='width:"+p/t.t*100+"%'></i></div><button class='btn' "+(dn&&!cl?"data-k='"+t.id+"'":"disabled")+">"+(cl?"Награда получена":dn?"Забрать награду":"Не выполнено")+"</button></div>";l.appendChild(d)});
-l.querySelectorAll("[data-k]").forEach(function(b){b.onclick=async function(){var t=TK.filter(function(x){return x.id===b.dataset.k})[0];if(pg(t)<t.t||S.cl[ck(t)]||b.disabled)return;b.disabled=true;try{if(!gameClient)throw new Error("Подключитесь к серверу: офлайн-награды отключены");await gameClient.claimTask(t.id);applyServerBootstrap(await gameClient.bootstrap());toast("Награда получена");render()}catch(e){toast(e.message||"Не удалось получить награду");b.disabled=false}}})}
+l.querySelectorAll("[data-k]").forEach(function(b){b.onclick=async function(){var t=TK.filter(function(x){return x.id===b.dataset.k})[0];if(pg(t)<t.t||S.cl[ck(t)]||b.disabled)return;b.disabled=true;try{if(!gameClient)throw new Error("Подключитесь к серверу: офлайн-награды отключены");var reward=await gameClient.claimTask(t.id);S.cl[ck(t)]=1;S.bal+=Number(reward.reward??t.b);S.ea+=Number(reward.reward??t.b);S.xp+=Number(reward.xp??t.x);save();toast("Награда: +"+fmt(Number(reward.reward??t.b))+" ₽");render()}catch(e){toast(e.message||"Не удалось получить награду");b.disabled=false}}})}
 /* ===== Этап 5: страница дома, жильцы, аренда ===== */
 var hdid=null,HM={zina:{fl:4,rent:400},old:{fl:10,rent:500},std:{fl:36,rent:900},adv:{fl:24,rent:2000}};
 var RP=[["Тётя Люба, 62","любит порядок и герань на окне"],["Дядя Витя, 54","бывший слесарь, вечно в гараже"],["Марина с сыном, 31","ждёт детскую площадку"],["Студент Дима, 20","шумит по вечерам, но чинит всё"],["Семья Каримовых","трое детей, всегда просят двор"],["Пенсионер Пётр Иваныч, 70","знает все слухи района"],["Лена-дизайнер, 28","хочет покрасить подъезд по-своему"],["Василий Сергеич, 45","таксист, вечно устал"]];
@@ -338,7 +338,7 @@ var h="<div class='art' style='background:#3b3347;height:80px'><button class='ba
 D.forEach(function(d){var dn=S.dd[d.id],r=S.dr[d.id],st=dn?"✅ Готово":r?"⏳ В процессе: <b data-dt='"+d.id+"'>"+fm((r.e-n)/1000)+"</b>":lv<d.lv?"🔒 Откроется на "+d.lv+" уровне":"";
 h+="<div class='t' style='opacity:"+(dn||lv<d.lv?.6:1)+"'><div class='ic'>"+d.i+"</div><div class='tb'><b>"+d.n+"</b><small>"+d.d+"</small><small>💰 "+fmt(d.c)+" ₽ · ⏱ "+fm(d.m*60)+" · ⭐ +"+d.x+" · 🏘 +"+d.r+"</small>"+(st?"<small>"+st+"</small>":"<button class='btn' data-d='"+d.id+"' "+(S.bal<d.c?"disabled":"")+">"+(S.bal<d.c?"Не хватает денег":"Начать работу")+"</button>")+"</div></div>"});
 s.innerHTML=h+"</div>";s.classList.add("on");el("db").onclick=function(){dso=false;s.classList.remove("on")};
-s.querySelectorAll("[data-d]").forEach(function(b){b.onclick=async function(){var d=D.filter(function(x){return x.id===b.dataset.d})[0];if(!gameClient){toast("Подключитесь к серверу");return}b.disabled=true;try{await gameClient.startDistrict(d.id);applyServerBootstrap(await gameClient.bootstrap());toast("Работа началась: "+d.n);ds()}catch(e){toast(e.message||"Не удалось начать работу");b.disabled=false}}}})
+s.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){var d=D.filter(function(x){return x.id===b.dataset.d})[0];if(!gameClient){toast("Подключитесь к серверу");return}toast("Развитие района будет включено после добавления серверной операции")}})}
 el("dbtn").onclick=ds;
 setInterval(function(){var n=Date.now(),ch=false;D.forEach(function(d){var r=S.dr[d.id];if(!r)return;if(n>=r.e){delete S.dr[d.id];S.dd[d.id]=1;S.xp+=d.x;ch=true;toast("Готово: "+d.n);el("ev").textContent="🔔 Район: "+d.n}else{var t=document.querySelector("[data-dt='"+d.id+"']");if(t)t.textContent=fm((r.e-n)/1000)}});if(ch){save();render()}},1000);
 function dec(){var d=S.dd,s="";
@@ -404,7 +404,7 @@ if(!l)a=lv<b.lv?"<small>🔒 Откроется на "+b.lv+" уровне</smal
 else a="<small>Ур. "+l+" · +"+fmt(b.r*l)+" ₽/ч</small>"+(l>=3?"<button class='btn' disabled>Максимум</button>":"<button class='btn' data-b='"+b.id+"' "+(S.bal<up?"disabled":"")+">Улучшить · "+fmt(up)+" ₽</button>");
 h+="<div class='t'><div class='ic'>"+b.i+"</div><div class='tb'><b>"+b.n+"</b><small>"+b.d+"</small><small>Доход "+fmt(b.r)+" ₽/ч · окупается за ~"+Math.round(b.c/b.r)+" ч</small>"+a+"</div></div>"});
 s.innerHTML=h+"</div>";s.classList.add("on");el("bk").onclick=function(){bzo=false;s.classList.remove("on")};
-s.querySelectorAll("[data-b]").forEach(function(x){x.onclick=async function(){var b=BZ.filter(function(q){return q.id===x.dataset.b})[0];if(!gameClient){toast("Подключитесь к серверу");return}x.disabled=true;try{await gameClient.buyBusiness(b.id);applyServerBootstrap(await gameClient.bootstrap());toast("Бизнес обновлён: "+b.n);bzr()}catch(e){toast(e.message||"Не удалось купить бизнес");x.disabled=false}}}})
+s.querySelectorAll("[data-b]").forEach(function(x){x.onclick=function(){var b=BZ.filter(function(q){return q.id===x.dataset.b})[0],l=S.bz[b.id]|0,c=l?Math.round(b.c*.8*l):b.c;if(S.bal<c||l>=3||(!l&&lv<b.lv))return;toast("Покупка бизнеса будет включена после добавления серверной операции")}})}
 el("bbtn").onclick=bzr;
 /* события */
 function genEV(){var rs=Object.keys(S.done).length>=3;return[
@@ -672,7 +672,7 @@ var SM={7:{m:20000,u:{t:"trophy",id:"streak7"}},14:{m:40000,u:{t:"item",rar:"rar
 function utc(o){return new Date(Date.now()+(o||0)*864e5).toISOString().slice(0,10)}
 function dlInfo(){var t=utc(),y=utc(-1),d=S.dl,eff=(d.last===t||d.last===y)?d.streak:0,can=d.last!==t;return{t:t,eff:eff,can:can,day:can?eff%10+1:(d.streak-1)%10+1}}
 function unlTxt(u){return u.t==="item"?"предмет коллекции ("+(u.rar==="epic"?"эпический":"редкий")+")":u.t==="trophy"?"кубок":"титул"}
-async function dlClaim(){if(!gameClient){toast("Подключитесь к серверу");return}try{var r=await gameClient.claimDaily();applyServerBootstrap(await gameClient.bootstrap());toast("Награда получена: +"+fmt(Number(r.money||0))+" ₽");dlOpen()}catch(e){toast(e.message||"Не удалось получить награду")}}function dlOpen(){dlo=true;var s=el("dl"),i=dlInfo(),cur=i.can?i.eff:S.dl.streak,nm=[7,14,30,60,100].filter(function(x){return x>cur})[0]||100,prev=[0,7,14,30,60].filter(function(x){return x<nm}).pop()||0,pc=Math.min(100,Math.round(cur/nm*100)),done=i.can?i.day-1:i.day;
+function dlClaim(){toast("Ежедневные награды будут доступны после переноса начислений на сервер");}function dlOpen(){dlo=true;var s=el("dl"),i=dlInfo(),cur=i.can?i.eff:S.dl.streak,nm=[7,14,30,60,100].filter(function(x){return x>cur})[0]||100,prev=[0,7,14,30,60].filter(function(x){return x<nm}).pop()||0,pc=Math.min(100,Math.round(cur/nm*100)),done=i.can?i.day-1:i.day;
 var h=hd2("Ежедневные награды","dlb","dli")+"<div class='sb'>"+bn("daily","Заходи каждый день и получай ценные награды!")+"<div style='text-align:center'><span class='pill' style='display:inline-block'>Текущая серия: "+cur+" дн. 🔥</span></div><div class='dg'>";
 DR.forEach(function(r,k){var n=k+1,ok=n<=done,td=i.can&&n===i.day;h+="<div class='dd"+(td?" td":"")+(ok?" ok":"")+"'>"+(ok?"<span class='ck'>✓</span>":"")+"<b>День "+n+"</b><div class='di'>"+r.i+"</div>"+r.s+"</div>"});
 h+="</div><div class='pcg'><small>ℹ️ Пропустишь день — серия сбросится (полученные кубки, титулы и предметы остаются). День меняется в 00:00 UTC.</small></div><div class='pcg'><b>⭐ Награда за "+nm+" дней</b><br><small>"+fmt(SM[nm].m)+" ₽ + "+unlTxt(SM[nm].u)+"</small><div class='bar' style='margin-top:8px;height:14px'><i style='width:"+pc+"%;background:linear-gradient(#ffd45a,#f39a1f)'></i></div><div style='text-align:center;font-size:12px;margin-top:3px'>"+cur+" / "+nm+"</div></div><button class='btn' style='width:100%;font-size:16px' id='dlc' "+(i.can?"":"disabled")+">"+(i.can?"🎁 Забрать награду":"Награда получена — ждём завтра")+"</button></div>";
@@ -887,12 +887,12 @@ function applyServerBootstrap(data){
  S.cars=(data.cars||[]).map(function(c){return {u:c.id,m:c.model_id,g:c.garage_id,condition:c.condition,status:c.status}});
  S.pend=0;S.pay=(data.rent||[]).map(function(x){return {id:x.id,src:x.source,amt:Number(x.amount||0),t:x.created_at,cl:0}});S.msgs=data.notifications||[];S.cl={};(data.claims||[]).forEach(function(x){S.cl[x.task_id]=1});
  if(data.streak)S.dl={last:data.streak.last_day||"",streak:Number(data.streak.streak||0),hist:[],unl:[]};
- if(data.business)S.bz=data.business;S.dr={};S.dd={};(data.district||[]).forEach(function(x){if(x.status==="done")S.dd[x.obj_id]=1;else if(x.status==="running")S.dr[x.obj_id]={s:Date.now(),e:new Date(x.ends_at).getTime()}});
+ if(data.business)S.bz=data.business;
  if(data.rep)S.rpb=Number(data.rep.points||0);
  save();render();tick();
 }
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=server-daily-reward-20261203");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.js?v=server-authority-lockdown-20261203");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";await syncOnlineProfile();socVisitors();
  }catch(e){socialError=e.message||"Ошибка входа";var st=el("socstatus");if(st)st.textContent="⚠ "+socialError;console.warn("Social connection:",e);
