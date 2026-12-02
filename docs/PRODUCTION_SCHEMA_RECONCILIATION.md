@@ -127,3 +127,29 @@ A separate `supabase/seed.sql` has been added on `rustore-android`. It was expor
 - `racing_tracks`: 6 rows
 
 The seed intentionally excludes all player-owned tables, profiles, balances, transactions, bans, player cars, Auth users, and administrative user records. It uses `ON CONFLICT DO NOTHING` and is intended for local development/reset only.
+
+
+## First baseline test and migration-version constraint
+
+The first isolated candidate successfully completed all of the following:
+
+- Started a clean Supabase local stack on PostgreSQL 17.
+- Applied the schema-only dump as a single baseline migration.
+- Applied the catalog-only seed file.
+- Rebuilt 47 public tables, 95 custom functions, 42 policies, 4 custom public triggers, and RLS on all 47 tables.
+- Matched the production snapshot's object-name sets for those categories.
+
+The production `db push --dry-run` then stopped safely because the candidate folder contained only the baseline version, while production has 43 earlier migration versions recorded. The CLI explicitly reported that remote migration versions were missing locally. No migration was pushed and no production history was changed.
+
+### Revised compatibility approach
+
+The next candidate keeps all 44 exact production migration version/name pairs in the active migration directory:
+
+- 43 earlier versions are represented by comment-only compatibility placeholders. They execute no SQL.
+- The latest recorded version, `20261202174811`, contains the verified full schema snapshot.
+- The original 43 repository SQL files are retained under `supabase/migrations_archive/legacy-20261202/`.
+- The baseline file is named to match the latest production migration version and name.
+
+This allows a clean local reset to replay the no-op historical version markers, then create the current production schema from the snapshot, while preserving the version inventory expected by the remote database. It avoids `migration repair` and avoids any production migration-history mutation.
+
+This revised approach is still a candidate until both the local schema comparison and production `db push --dry-run` succeed. The commit/archive step is gated behind those checks.
