@@ -81,7 +81,7 @@ begin
         attempts = case
           when public.android_link_attempts.window_started_at <= pg_catalog.now() - interval '10 minutes'
             then 1
-          else pg_catalog.least(public.android_link_attempts.attempts + 1, 11)
+          else least(public.android_link_attempts.attempts + 1, 11)
         end
   returning attempts into v_attempts;
 
