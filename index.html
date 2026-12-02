@@ -956,7 +956,7 @@ function applyServerBootstrap(data){
  if(data.streak)S.dl={last:data.streak.last_day||"",streak:Number(data.streak.streak||0),hist:[],unl:[]};
  if(data.business)S.bz=data.business;
  if(data.rep){S.rpb=Number(data.rep.points||0);S.rpl=Math.max(1,Number(data.rep.level||1));S.rl={};for(var repLevel=2;repLevel<=S.rpl;repLevel++)S.rl[repLevel]=1;}
- S.unl=Array.isArray(data.unlocks)?data.unlocks:[];S.pf.title=data.equipped_title||null;
+ S.unl=Array.isArray(data.unlocks)?data.unlocks:[];S.pf.un=S.pf.un||{};S.unl.forEach(function(u){if((u.kind==="avatar"||u.kind==="frame")&&u.ref)S.pf.un[u.ref]=1});S.pf.title=data.equipped_title||null;
  save();render();tick();tasks();
 }
 async function socialConnect(){
@@ -964,7 +964,7 @@ async function socialConnect(){
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   var eventStatus=await gameClient.getRandomEvent(wxcur,season()==="winter");if(eventStatus&&eventStatus.available&&eventStatus.event_id){S.ev={id:eventStatus.event_id,i:Number(eventStatus.event_key)};evShow()}var mgStatus=await gameClient.minigameStatus();S.mgc=Number(mgStatus.games_played||0);if(S.db)S.db.mg=Number(mgStatus.daily_base||0);S.mg={};Object.keys(mgStatus.games||{}).forEach(function(k){S.mg[k]=new Date(mgStatus.games[k]).getTime()});
   var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});S.sh=await gameClient.myAchievementShelf();render();
-  var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";await syncOnlineProfile();socVisitors();
+  var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";await syncOnlineProfile();avCheck();socVisitors();
  }catch(e){socialError=e.message||"Ошибка входа";var st=el("socstatus");if(st)st.textContent="⚠ "+socialError;console.warn("Social connection:",e);
   var b=el("socbox");if(b)b.innerHTML="<b>👥 Посетители</b><br><small>Открой игру через Telegram для подключения. "+esc(e.message||"Ошибка входа")+"</small>";}
 }
