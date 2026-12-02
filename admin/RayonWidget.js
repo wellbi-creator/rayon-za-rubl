@@ -3,7 +3,7 @@
 // Run RayonAdmin.js once and sign in before adding this widget.
 
 const SUPABASE_URL = "https://orkyrzwtywwxctqdzhjn.supabase.co";
-const SUPABASE_KEY = "sb_publishable_3V1fjmd_qSvW1QFcNtYmrw_z-BZqPkX";
+const SUPABASE_KEY = "sb_publishable_3V1fjmd_qSvW1QFcNtYmrw_z-bZqPkX";
 const SESSION_KEY = "rayon_admin_session_v2";
 const REFRESH_MINUTES = 30;
 
