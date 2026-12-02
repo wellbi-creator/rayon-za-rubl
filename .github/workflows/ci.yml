@@ -31,6 +31,7 @@ jobs:
       - run: deno check supabase/functions/telegram-auth/index.ts
 
   # One-time isolated reconstruction test. It never writes to production.
+  # The production version markers are preserved; only the final baseline carries DDL.
   baseline-candidate:
     if: github.ref == 'refs/heads/rustore-android' && github.event_name == 'push' && github.event.head_commit.message == 'Run isolated baseline validation with preserved versions'
     runs-on: ubuntu-latest
