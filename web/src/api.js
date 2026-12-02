@@ -31,6 +31,9 @@ const ERR = {
   minigame_too_fast: "Слишком быстро. Завершите мини-игру до конца.",
   bad_event_choice: "Такого варианта нет", event_not_active: "Это событие уже завершено или устарело.",
   unknown_business: "Такого предприятия нет в каталоге", level_too_low: "Пока не хватает уровня репутации для этого бизнеса", max_level: "Предприятие уже улучшено до максимального уровня",
+  locked_avatar: "Этот аватар ещё не разблокирован", locked_frame: "Эта рамка ещё не разблокирована",
+  invalid_avatar: "Неизвестный системный аватар", invalid_avatar_frame: "Неизвестная рамка",
+  invalid_avatar_data: "Не удалось проверить изображение аватара", invalid_avatar_kind: "Неизвестный тип аватара",
 };
 async function call(fn, args = {}) {
   const { data, error } = await sb.rpc(fn, args);
