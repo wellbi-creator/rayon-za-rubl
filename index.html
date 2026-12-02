@@ -433,7 +433,7 @@ function musicSync(){if(mt){clearInterval(mt);mt=null}if(S.set.mus&&AC)mt=setInt
 document.addEventListener("pointerdown",function(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();musicSync()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume()},{passive:true});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button,.chip,.pill"))snd("c")});
 [["s_snd","snd"],["s_mus","mus"],["s_vib","vib"]].forEach(function(p){var c=el(p[0]);c.checked=!!S.set[p[1]];c.onchange=function(){S.set[p[1]]=c.checked?1:0;save();if(p[1]==="mus")musicSync();if(p[1]==="vib"&&c.checked&&_nv)_nv(30)}});
-var rr=0;el("s_rst").onclick=function(){if(!rr){rr=1;this.textContent="Точно сбросить? Нажмите ещё раз";return}try{localStorage.removeItem("rzr")}catch(e){}location.reload()};
+var rr=0;el("s_rst").onclick=async function(){if(!rr){rr=1;this.textContent="Точно сбросить? Нажмите ещё раз";return}if(!gameClient){this.textContent="Открой игру через Telegram";return}this.disabled=true;this.textContent="Сбрасываем прогресс…";try{await gameClient.resetMyGame();try{localStorage.removeItem("rzr");localStorage.removeItem("rzr_prefs")}catch(e){}location.reload()}catch(e){this.disabled=false;this.textContent="Ошибка сброса · повторить";console.error("Game reset:",e);toast("Не удалось сбросить прогресс: "+(e.message||"ошибка сервера"))}};
 el("s_tut").onclick=function(){S.tut=0;save();el("modal").classList.remove("on");go(0);tut()};
 var TS=[{t:"Привет, хозяин! Ты купил весь этот район за 1 ₽, а на счету у тебя 1 000 000 ₽. Первым делом — мой дом, самый старый.",b:"Дальше"},
 {t:"Давай знакомиться: нажми на меня на главном экране.",w:"zina"},
