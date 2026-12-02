@@ -39,6 +39,7 @@ const ERR = {
   racing_car_broken: "Эта машина требует ремонта перед гонкой", racing_in_progress: "Сначала завершите текущий заезд",
   racing_cooldown: "Небольшая пауза перед следующим заездом. Попробуйте через пару минут.",
   racing_session_not_found: "Гоночная сессия не найдена", racing_session_expired: "Время гоночной сессии истекло",
+  racing_paused: "Сначала возобновите заезд",
   racing_too_fast: "Заезд завершился слишком быстро", racing_not_finished: "Трасса ещё не пройдена",
   bad_racing_actions: "Не удалось проверить управление в заезде", bad_racing_action: "Некорректные данные управления",
   impossible_racing_control: "Слишком частые или невозможные переключения полос",
@@ -74,6 +75,8 @@ export const api = {
   finishRace: (sessionId, actions = []) => call("finish_race", {
     p_session_id: sessionId, p_actions: actions,
   }),
+  pauseRace: (sessionId) => call("pause_race", { p_session_id: sessionId }),
+  resumeRace: (sessionId) => call("resume_race", { p_session_id: sessionId }),
   racingStats: () => call("get_my_racing_stats"),
   racingLeaderboard: (metric = "distance", limit = 20) => call("get_racing_leaderboard", {
     p_metric: metric, p_limit: limit,
