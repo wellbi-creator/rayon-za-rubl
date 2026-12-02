@@ -885,7 +885,7 @@ function applyServerBootstrap(data){
  });
  S.tools=Object.assign({},data.tools||{});
  S.cars=(data.cars||[]).map(function(c){return {u:c.id,m:c.model_id,g:c.garage_id,condition:c.condition,status:c.status}});
- S.pend=0;S.pay=(data.rent||[]).map(function(x){return {id:x.id,src:x.source,amt:Number(x.amount||0),t:x.created_at,cl:0}});S.msgs=data.notifications||[];S.cl={};(data.claims||[]).forEach(function(x){S.cl[x.task_id]=1});
+ S.pend=0;S.pay=(data.rent||[]).map(function(x){return {id:x.id,src:x.source,amt:Number(x.amount||0),t:x.created_at,cl:0}});S.msgs=(data.notifications||[]).map(function(x){return {k:(x.kind==="message"||x.kind==="rent"?"m":"n"),av:x.kind==="rent"?"💵":x.kind==="alert"?"⚠️":"🔔",from:x.from_name||"Район",text:String(x.body||""),t:x.created_at?new Date(x.created_at).getTime():Date.now(),read:!!x.read_at,act:null}});S.cl={};(data.claims||[]).forEach(function(x){S.cl[x.task_id]=1});
  if(data.streak)S.dl={last:data.streak.last_day||"",streak:Number(data.streak.streak||0),hist:[],unl:[]};
  if(data.business)S.bz=data.business;
  if(data.rep)S.rpb=Number(data.rep.points||0);
