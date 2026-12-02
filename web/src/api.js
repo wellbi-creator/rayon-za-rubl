@@ -34,6 +34,15 @@ const ERR = {
   locked_avatar: "Этот аватар ещё не разблокирован", locked_frame: "Эта рамка ещё не разблокирована",
   invalid_avatar: "Неизвестный системный аватар", invalid_avatar_frame: "Неизвестная рамка",
   invalid_avatar_data: "Не удалось проверить изображение аватара", invalid_avatar_kind: "Неизвестный тип аватара",
+  bad_racing_mode: "Неизвестный режим гонки", bad_racing_difficulty: "Неизвестная сложность трассы",
+  racing_track_unavailable: "Эта трасса временно недоступна", racing_car_not_owned: "Эта машина не принадлежит вам или сейчас недоступна",
+  racing_car_broken: "Эта машина требует ремонта перед гонкой", racing_in_progress: "Сначала завершите текущий заезд",
+  racing_cooldown: "Небольшая пауза перед следующим заездом. Попробуйте через пару минут.",
+  racing_session_not_found: "Гоночная сессия не найдена", racing_session_expired: "Время гоночной сессии истекло",
+  racing_too_fast: "Заезд завершился слишком быстро", racing_not_finished: "Трасса ещё не пройдена",
+  bad_racing_actions: "Не удалось проверить управление в заезде", bad_racing_action: "Некорректные данные управления",
+  impossible_racing_control: "Слишком частые или невозможные переключения полос",
+  bad_racing_session: "Некорректная гоночная сессия", bad_racing_metric: "Неизвестный тип гоночного рейтинга",
 };
 async function call(fn, args = {}) {
   const { data, error } = await sb.rpc(fn, args);
@@ -59,6 +68,16 @@ export const api = {
   startMinigame: (id) => call("start_minigame", { p_game_id: id }),
   finishMinigame: (sessionId, score) => call("finish_minigame", { p_session_id: sessionId, p_score: score }),
   minigameStatus: () => call("get_minigame_status"),
+  startRace: (mode, difficulty, carId) => call("start_race", {
+    p_mode: mode, p_difficulty: difficulty || "normal", p_car_id: carId,
+  }),
+  finishRace: (sessionId, actions = []) => call("finish_race", {
+    p_session_id: sessionId, p_actions: actions,
+  }),
+  racingStats: () => call("get_my_racing_stats"),
+  racingLeaderboard: (metric = "distance", limit = 20) => call("get_racing_leaderboard", {
+    p_metric: metric, p_limit: limit,
+  }),
   getRandomEvent: (weather = null, winter = false) => call("get_random_event", { p_weather: weather, p_winter: winter }),
   resolveRandomEvent: (eventId, choice) => call("resolve_random_event", { p_event_id: eventId, p_choice: choice }),
   myAchievementShelf: () => call("get_my_achievement_shelf"),
