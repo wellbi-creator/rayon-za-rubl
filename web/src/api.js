@@ -46,6 +46,13 @@ export const api = {
   buyBusiness: (id) => call("buy_business", { p_business: id }),
   talk: () => call("bump_talk"),
   readAll: () => call("mark_notifications_read"),
+  myAchievements: async () => {
+    const { data, error } = await sb.from("player_achievements")
+      .select("achievement_id, earned_at")
+      .order("earned_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  },
   catalog: async () => {
     const t = ["cat_properties", "cat_works", "cat_tools", "cat_tasks", "cat_cars"];
     const r = await Promise.all(t.map((n) => sb.from(n).select("*")));
