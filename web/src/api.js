@@ -28,6 +28,7 @@ const ERR = {
   not_owner: "Сначала купите объект", bad_level: "Уровень уже изменился, обновите экран", not_complete: "Задание не выполнено",
   already_claimed: "Награда уже получена", not_authenticated: "Нужно войти заново",
   minigame_cooldown: "Эта мини-игра пока на паузе. Подождите 3 минуты.", minigame_in_progress: "Сначала завершите текущую мини-игру.", minigame_session_expired: "Время игровой сессии истекло. Запустите игру заново.",
+  minigame_too_fast: "Слишком быстро. Завершите мини-игру до конца.",
 };
 async function call(fn, args = {}) {
   const { data, error } = await sb.rpc(fn, args);
