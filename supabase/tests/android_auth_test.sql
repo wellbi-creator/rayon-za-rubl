@@ -1,5 +1,5 @@
 begin;
-select plan(10);
+select plan(15);
 
 insert into auth.users (id, aud, role, email)
 values
@@ -53,6 +53,34 @@ select is(
   public.consume_android_link_code(repeat('b', 64)),
   null::uuid,
   'an expired code is rejected'
+);
+
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.android_link_attempts'::regclass),
+  'attempt rate-limit table has RLS enabled'
+);
+select ok(
+  not has_table_privilege('anon', 'public.android_link_attempts', 'SELECT'),
+  'anon cannot read rate-limit records'
+);
+select ok(
+  not has_function_privilege('anon', 'public.consume_android_link_attempt(text)', 'EXECUTE'),
+  'anon cannot update rate limits'
+);
+select ok(
+  has_function_privilege('service_role', 'public.consume_android_link_attempt(text)', 'EXECUTE'),
+  'service_role can update rate limits'
+);
+select ok(
+  (
+    select bool_and(allowed)
+    from generate_series(1, 10) as attempt_no
+    cross join lateral (
+      select public.consume_android_link_attempt(repeat('c', 64)) as allowed
+    ) as attempt_result
+  ) and not public.consume_android_link_attempt(repeat('c', 64)),
+  'only ten attempts are allowed in a ten-minute window'
 );
 
 select * from finish();
