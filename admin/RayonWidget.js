@@ -1,9 +1,11 @@
 // RAYON ADMIN — Medium iPhone Home Screen Widget
 // Uses the same secure Scriptable Keychain session as RayonAdmin.js.
+// Widget uses the active legacy anon key for Scriptable's native Request compatibility.
+// Authenticated user access is still enforced by the saved admin access token and database RPC.
 // Run RayonAdmin.js once and sign in before adding this widget.
 
 const SUPABASE_URL = "https://orkyrzwtywwxctqdzhjn.supabase.co";
-const SUPABASE_KEY = "sb_publishable_3V1fjmd_qSvW1QFcNtYmrw_z-bZqPkX";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ya3lyend0eXd3eGN0cWR6aGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjM1NjAsImV4cCI6MjExMTUzOTU2MH0.qDJzQazSa0UfEUpLkaRgEKxP5cufiXDw--VMVtjhcmk";
 const SESSION_KEY = "rayon_admin_session_v2";
 const REFRESH_MINUTES = 30;
 
