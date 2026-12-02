@@ -44,3 +44,51 @@ $$;
 alter function public.consume_android_link_code(text) owner to postgres;
 revoke all on function public.consume_android_link_code(text) from public, anon, authenticated;
 grant execute on function public.consume_android_link_code(text) to service_role;
+
+
+-- A short pairing code needs an online guessing limit. Store only a hash of the
+-- caller IP, never the raw address. Ten attempts are allowed per rolling
+-- ten-minute window for each IP hash.
+create table public.android_link_attempts (
+  ip_hash text primary key
+    check (ip_hash ~ '^[0-9a-f]{64}$'),
+  window_started_at timestamptz not null default now(),
+  attempts integer not null default 1
+    check (attempts between 1 and 10)
+);
+
+alter table public.android_link_attempts enable row level security;
+revoke all on table public.android_link_attempts from public, anon, authenticated;
+grant all on table public.android_link_attempts to service_role;
+
+create or replace function public.consume_android_link_attempt(p_ip_hash text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_attempts integer;
+begin
+  insert into public.android_link_attempts (ip_hash, window_started_at, attempts)
+  values (p_ip_hash, pg_catalog.now(), 1)
+  on conflict (ip_hash) do update
+    set window_started_at = case
+          when public.android_link_attempts.window_started_at <= pg_catalog.now() - interval '10 minutes'
+            then pg_catalog.now()
+          else public.android_link_attempts.window_started_at
+        end,
+        attempts = case
+          when public.android_link_attempts.window_started_at <= pg_catalog.now() - interval '10 minutes'
+            then 1
+          else public.android_link_attempts.attempts + 1
+        end
+  returning attempts into v_attempts;
+
+  return v_attempts <= 10;
+end;
+$$;
+
+alter function public.consume_android_link_attempt(text) owner to postgres;
+revoke all on function public.consume_android_link_attempt(text) from public, anon, authenticated;
+grant execute on function public.consume_android_link_attempt(text) to service_role;
