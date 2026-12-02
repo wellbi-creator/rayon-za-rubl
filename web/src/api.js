@@ -29,6 +29,7 @@ const ERR = {
   already_claimed: "Награда уже получена", not_authenticated: "Нужно войти заново",
   minigame_cooldown: "Эта мини-игра пока на паузе. Подождите 3 минуты.", minigame_in_progress: "Сначала завершите текущую мини-игру.", minigame_session_expired: "Время игровой сессии истекло. Запустите игру заново.",
   minigame_too_fast: "Слишком быстро. Завершите мини-игру до конца.",
+  bad_event_choice: "Такого варианта нет", event_not_active: "Это событие уже завершено или устарело.",
 };
 async function call(fn, args = {}) {
   const { data, error } = await sb.rpc(fn, args);
@@ -53,6 +54,8 @@ export const api = {
   startMinigame: (id) => call("start_minigame", { p_game_id: id }),
   finishMinigame: (sessionId, score) => call("finish_minigame", { p_session_id: sessionId, p_score: score }),
   minigameStatus: () => call("get_minigame_status"),
+  getRandomEvent: () => call("get_random_event"),
+  resolveRandomEvent: (eventId, choice) => call("resolve_random_event", { p_event_id: eventId, p_choice: choice }),
   myAchievementShelf: () => call("get_my_achievement_shelf"),
   setAchievementShelf: (ids) => call("set_my_achievement_shelf", { p_ids: ids }),
   myAchievements: async () => {
