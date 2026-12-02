@@ -1,1 +1,0 @@
-update public.cat_tasks set enabled=true where id='n9' and metric='evc';
