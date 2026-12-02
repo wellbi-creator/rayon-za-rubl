@@ -48,11 +48,12 @@ function parseJSON(text) {
 async function requestJSON(url, method, body, token) {
   const req = new Request(url);
   req.method = method || "GET";
-  req.headers = {
+  const headers = {
     "apikey": SUPABASE_KEY,
     "Content-Type": "application/json"
   };
-  if (token) req.headers["Authorization"] = "Bearer " + token;
+  if (token && String(token).trim()) headers["Authorization"] = "Bearer " + String(token).trim();
+  req.headers = headers;
   if (body !== undefined) req.body = JSON.stringify(body);
   const raw = await req.loadString();
   const data = parseJSON(raw);
