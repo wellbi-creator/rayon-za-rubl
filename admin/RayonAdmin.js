@@ -76,8 +76,24 @@ function saveSession(data) {
   return session;
 }
 function readSession() {
-  if (!Keychain.contains(SESSION_KEY)) return null;
-  return parseJSON(Keychain.get(SESSION_KEY));
+  try {
+    if (!Keychain.contains(SESSION_KEY)) return null;
+    const raw = Keychain.get(SESSION_KEY);
+    const session = parseJSON(raw);
+    if (!session || !session.access_token || !session.refresh_token) return null;
+    return session;
+  } catch (e) {
+    // A missing Keychain item is a normal first-launch state.
+    return null;
+  }
+}
+function clearSession() {
+  // Keychain.remove() can throw when the item does not exist.
+  try {
+    if (Keychain.contains(SESSION_KEY)) Keychain.remove(SESSION_KEY);
+  } catch (e) {
+    // No saved session is already the desired state.
+  }
 }
 async function signIn() {
   const a = new Alert();
@@ -111,7 +127,7 @@ async function validateSession(session) {
 async function ensureSession() {
   let s = readSession();
   if (!s || !s.refresh_token) {
-    Keychain.remove(SESSION_KEY);
+    clearSession();
     const ok = await signIn();
     if (!ok) return null;
     s = readSession();
@@ -121,14 +137,14 @@ async function ensureSession() {
     s = await refreshSession(s);
     return await validateSession(s);
   } catch (e) {
-    Keychain.remove(SESSION_KEY);
+    clearSession();
     const ok = await signIn();
     if (!ok) return null;
     s = readSession();
     try {
       return await validateSession(s);
     } catch (validationError) {
-      Keychain.remove(SESSION_KEY);
+      clearSession();
       throw new Error("Не удалось подтвердить вход в Supabase: " + (validationError.message || validationError));
     }
   }
@@ -443,7 +459,7 @@ async function main() {
       else if (i === 4) await notificationScreen(null);
       else if (i === 5) await auditScreen();
       else if (i === 6) continue;
-      else if (i === 7) { Keychain.remove(SESSION_KEY); await showMessage("Выход","Сессия удалена с устройства."); break; }
+      else if (i === 7) { clearSession(); await showMessage("Выход","Сессия удалена с устройства."); break; }
     }
   } catch (e) {
     await showMessage("RAYON ADMIN · Ошибка",e.message || String(e));
