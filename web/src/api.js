@@ -112,6 +112,7 @@ export const social = {
     call("record_profile_visit", { p_profile_id: profileId }),
   publicProfile: (profileId) =>
     call("get_public_player_profile", { p_profile_id: profileId }).then((rows) => rows?.[0] || null),
+  publicRacingStats: (profileId) => call("get_public_player_racing_stats", { p_profile_id: profileId }),
   updateMyProfile: (profile) => call("update_my_profile", {
     p_display_name: profile.display_name ?? null,
     p_bio: profile.bio ?? null,
