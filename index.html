@@ -794,7 +794,7 @@ var BADW=["админ","admin","модератор","moderator","support","по�
 function badTxt(t){var l=t.toLowerCase().replace(/[^a-zа-яё0-9]/g,"");return BADW.some(function(w){return l.indexOf(w)>-1})}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function tgUser(){try{return window.Telegram.WebApp.initDataUnsafe.user||null}catch(e){return null}}
-function pfNick(){var u=tgUser();return S.pf.nick||(u&&(u.username||u.first_name))||"Хозяин района"}
+function pfNick(){var u=tgUser(),n=S.pf.nick||(u&&(u.username||u.first_name))||"Хозяин района";return String(n).slice(0,16)}
 var AVS=[
 {id:"a1",n:"Строитель",r:0,d:"Настоящий строитель района!",c:{bg:"#5b7fd6",skin:"#f2c9a0",hair:"#5a3a1e",hat:"helmet",hc:"#f7c93b",shirt:"#2f3f7a"}},
 {id:"a2",n:"Электрик",r:0,d:"Знает, где фаза.",c:{bg:"#4aa6d8",skin:"#f2c9a0",hair:"#3a2a1e",hat:"cap",hc:"#2f6fe0",shirt:"#e0b030"}},
