@@ -26,7 +26,7 @@ const ERR = {
   insufficient_funds: "Не хватает денег", already_owned: "Уже куплено", story_property: "Этот дом нельзя купить",
   already_started: "Работа уже запущена", locked: "Сначала выполните предыдущую работу", no_tool: "Не хватает инструмента",
   not_owner: "Сначала купите объект", bad_level: "Уровень уже изменился, обновите экран", not_complete: "Задание не выполнено",
-  already_claimed: "Награда уже получена", not_authenticated: "Нужно войти заново",
+  already_claimed: "Награда уже получена", not_authenticated: "Нужно войти заново",\n  minigame_cooldown: "Эта мини-игра пока на паузе. Подождите 3 минуты.", minigame_in_progress: "Сначала завершите текущую мини-игру.", minigame_session_expired: "Время игровой сессии истекло. Запустите игру заново.",
 };
 async function call(fn, args = {}) {
   const { data, error } = await sb.rpc(fn, args);
@@ -47,7 +47,7 @@ export const api = {
   talk: () => call("bump_talk"),
   readAll: () => call("mark_notifications_read"),
   resetMyGame: () => call("reset_my_game"),
-  checkAchievements: () => call("check_my_achievements"),
+  checkAchievements: () => call("check_my_achievements"),\n  startMinigame: (id) => call("start_minigame", { p_game_id: id }),\n  finishMinigame: (sessionId, score) => call("finish_minigame", { p_session_id: sessionId, p_score: score }),\n  minigameStatus: () => call("get_minigame_status"),
   myAchievementShelf: () => call("get_my_achievement_shelf"),
   setAchievementShelf: (ids) => call("set_my_achievement_shelf", { p_ids: ids }),
   myAchievements: async () => {
