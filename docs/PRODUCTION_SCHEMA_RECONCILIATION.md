@@ -107,3 +107,23 @@ The existing migrations also modify foundational objects (for example `profiles`
 ## Admin-panel invariant
 
 The Scriptable admin panel remains a separate client of the same Supabase project. The Android/RuStore work must not move it into the game, change its auth/session, alter roles, or replace its RPCs. The reconciliation process must preserve all admin tables, functions, grants, and policies found in the production snapshot.
+
+
+## Development seed data prepared
+
+A separate `supabase/seed.sql` has been added on `rustore-android`. It was exported with read-only SELECTs from static game-content tables only:
+
+- `cat_properties`: 10 rows
+- `cat_tools`: 9 rows
+- `cat_works`: 47 rows
+- `cat_tasks`: 36 rows
+- `cat_cars`: 12 rows
+- `cat_business`: 5 rows
+- `cat_district`: 9 rows
+- `cat_rep_levels`: 12 rows
+- `cat_daily`: 10 rows
+- `cat_streak_bonus`: 5 rows
+- `game_config`: 4 rows
+- `racing_tracks`: 6 rows
+
+The seed intentionally excludes all player-owned tables, profiles, balances, transactions, bans, player cars, Auth users, and administrative user records. It uses `ON CONFLICT DO NOTHING` and is intended for local development/reset only.
