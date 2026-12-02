@@ -67,6 +67,39 @@ jobs:
       - name: Build debug APK
         run: cd android && ./gradlew --no-daemon assembleDebug
 
+      - name: Cloud Android emulator smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+            mkdir -p emulator-smoke
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
+            adb shell monkey -p com.rayonzarubl.game 1
+            sleep 35
+            adb shell dumpsys activity activities > emulator-smoke/activities.txt
+            grep -q "com.rayonzarubl.game" emulator-smoke/activities.txt
+            adb shell uiautomator dump /sdcard/window.xml
+            adb pull /sdcard/window.xml emulator-smoke/window.xml
+            adb exec-out screencap -p > emulator-smoke/screenshot.png
+            adb logcat -d > emulator-smoke/logcat.txt
+            grep -q "Район за рубль" emulator-smoke/window.xml
+            grep -q "Войти в игру" emulator-smoke/window.xml
+
+      - name: Upload emulator diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rayon-za-rubl-emulator-diagnostics
+          path: emulator-smoke/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
