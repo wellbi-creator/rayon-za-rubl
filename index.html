@@ -152,10 +152,11 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
 #race.race-active .race-track-wrap{position:relative;flex:1 1 auto;min-height:0;max-height:none;border:2px solid #536e59;border-radius:20px;box-shadow:0 8px 24px #0004}
 #race.race-active #race-canvas{position:absolute;inset:0;width:100%;height:100%;min-height:0}
 .race-track-top{position:absolute;z-index:2;left:10px;right:10px;top:10px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-.race-track-title{padding:7px 11px;border-radius:12px;background:#171b20c9;color:#fff;font-size:13px;font-weight:900;letter-spacing:.2px;text-shadow:0 1px 3px #000}
-.race-track-pause{pointer-events:auto;border:0;border-radius:12px;background:#171b20df;color:#fff;padding:9px 13px;font-size:13px;font-weight:900;box-shadow:0 3px 0 #0006}
-.race-speed{position:absolute;z-index:2;top:58px;right:10px;display:flex;align-items:baseline;gap:4px;padding:8px 11px;border-radius:14px;background:#251d34e8;border:1px solid #ffffff30;color:#fff;box-shadow:0 4px 14px #0005;font-variant-numeric:tabular-nums}
-.race-speed span{font-size:14px}.race-speed b{font-size:23px;font-weight:950;line-height:1}.race-speed small{font-size:10px;color:#e5d7ff;font-weight:800}
+.race-track-title{padding:6px 9px;border-radius:11px;background:#171b20c9;color:#fff;font-size:12px;font-weight:900;letter-spacing:.2px;text-shadow:0 1px 3px #000}
+.race-track-actions{display:flex;align-items:center;gap:6px;pointer-events:auto}
+.race-track-pause{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff2b;border-radius:11px;background:#171b20e8;color:#fff;padding:0;font-size:15px;font-weight:900;box-shadow:0 3px 0 #0006}
+.race-speed{position:static;display:flex;align-items:baseline;gap:3px;padding:6px 8px;border-radius:10px;background:#251d34e8;border:1px solid #ffffff30;color:#fff;box-shadow:0 3px 10px #0004;font-variant-numeric:tabular-nums}
+.race-speed b{font-size:16px;font-weight:950;line-height:1}.race-speed small{font-size:9px;color:#e5d7ff;font-weight:800}
 .race-hud-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;flex:none}
 .race-hud-bottom>div{background:linear-gradient(145deg,#45375d,#30263f);border:1px solid #ffffff12;border-radius:14px;padding:7px 5px;text-align:center;color:#fff}
 .race-hud-bottom b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
@@ -617,7 +618,7 @@ function raceRenderGame(){
  var s=el("race");
  var title=raceMode==="endless"?"Бесконечная дорога":raceMode==="coins"?"Сбор денег":"Гонка на время";
  var timeText=raceMode==="time"?fmt(raceSession.distance_m)+" м":"90 сек";
- var h="<div class='sb race-game-layout'><div class='race-track-wrap' id='race-track-wrap'><canvas id='race-canvas'></canvas><div class='race-track-top'><div class='race-track-title'>"+title+"</div><button class='race-track-pause' id='race-game-back'>Ⅱ Пауза</button></div><div class='race-speed'><span>🚗</span><b id='race-hud-speed'>0</b><small>км/ч</small></div><div class='race-overlay' id='race-pause-panel' style='display:none'><div class='race-overlay-card'><h3>Заезд на паузе</h3><p style='margin:0;color:var(--mut);font-size:12px'>Время гонки остановлено.</p><button class='btn' id='race-resume'>Продолжить</button><button class='btn' style='background:#59434a' id='race-abandon'>Выйти из заезда</button></div></div></div><div class='race-hud race-hud-bottom'><div>📏<b id='race-hud-distance'>0 м</b><small>Дистанция</small></div><div>⏱<b id='race-hud-time'>00:00</b><small>Время</small></div><div>🪙<b id='race-hud-coins'>0 ₽</b><small>Монеты</small></div></div><div class='race-controls'><button id='race-left'>◀</button><button id='race-right'>▶</button></div><small class='race-hint'>Свайпни по трассе или нажимай кнопки, чтобы менять полосу.</small></div>";
+ var h="<div class='sb race-game-layout'><div class='race-track-wrap' id='race-track-wrap'><canvas id='race-canvas'></canvas><div class='race-track-top'><div class='race-track-title'>"+title+"</div><div class='race-track-actions'><div class='race-speed'><b id='race-hud-speed'>0</b><small>км/ч</small></div><button class='race-track-pause' id='race-game-back' aria-label='Пауза' title='Пауза'>Ⅱ</button></div></div><div class='race-overlay' id='race-pause-panel' style='display:none'><div class='race-overlay-card'><h3>Заезд на паузе</h3><p style='margin:0;color:var(--mut);font-size:12px'>Время гонки остановлено.</p><button class='btn' id='race-resume'>Продолжить</button><button class='btn' style='background:#59434a' id='race-abandon'>Выйти из заезда</button></div></div></div><div class='race-hud race-hud-bottom'><div>📏<b id='race-hud-distance'>0 м</b><small>Дистанция</small></div><div>⏱<b id='race-hud-time'>00:00</b><small>Время</small></div><div>🪙<b id='race-hud-coins'>0 ₽</b><small>Монеты</small></div></div><div class='race-controls'><button id='race-left'>◀</button><button id='race-right'>▶</button></div><small class='race-hint'>Свайпни по трассе или нажимай кнопки, чтобы менять полосу.</small></div>";
  s.innerHTML=h;s.classList.add("on","race-active");
  raceCanvas=el("race-canvas");raceCtx=raceCanvas.getContext("2d");
  function sizeCanvas(){var rect=raceCanvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);raceCanvas.width=Math.max(1,Math.floor(rect.width*dpr));raceCanvas.height=Math.max(1,Math.floor(rect.height*dpr));raceCtx.setTransform(dpr,0,0,dpr,0,0)}
@@ -755,9 +756,15 @@ async function raceResume(){
  }catch(e){toast(e.message||"Не удалось продолжить гонку")}finally{racePauseBusy=false}
 }
 async function raceAbandon(){
- if(!raceSession)return;
- try{await gameClient.abandonRace(raceSession.session_id)}catch(e){toast(e.message||"Не удалось завершить заезд")}
- raceCleanup();raceRenderModes();
+ if(!raceSession||racePauseBusy||raceFinishing)return;
+ racePauseBusy=true;
+ try{
+  var r=await gameClient.abandonRace(raceSession.session_id);
+  if(!r||r.abandoned!==true)throw new Error("Сервер не подтвердил завершение заезда");
+  raceCleanup();raceRenderModes();
+ }catch(e){
+  toast(e.message||"Не удалось завершить заезд");
+ }finally{racePauseBusy=false}
 }
 function raceCleanup(){
  var raceSheet=el("race");if(raceSheet)raceSheet.classList.remove("race-active");
