@@ -54,7 +54,7 @@ export const api = {
   startMinigame: (id) => call("start_minigame", { p_game_id: id }),
   finishMinigame: (sessionId, score) => call("finish_minigame", { p_session_id: sessionId, p_score: score }),
   minigameStatus: () => call("get_minigame_status"),
-  getRandomEvent: () => call("get_random_event"),
+  getRandomEvent: (weather = null, winter = false) => call("get_random_event", { p_weather: weather, p_winter: winter }),
   resolveRandomEvent: (eventId, choice) => call("resolve_random_event", { p_event_id: eventId, p_choice: choice }),
   myAchievementShelf: () => call("get_my_achievement_shelf"),
   setAchievementShelf: (ids) => call("set_my_achievement_shelf", { p_ids: ids }),
