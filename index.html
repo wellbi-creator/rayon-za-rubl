@@ -980,10 +980,18 @@ function applyDynamicCatalog(catalog){
  HM={};
  props.forEach(function(p){
   HM[p.id]={fl:Number(p.flats||0),rent:Number(p.rent_per_hour||0)};
-  if(p.kind==="house"&&!A[p.id]){
-   A[p.id]='<svg viewBox="0 0 300 160"><rect width="300" height="160" fill="#d7e1df"/><rect y="132" width="300" height="28" fill="#8da17c"/><rect x="62" y="58" width="176" height="76" rx="3" fill="#b9a58c"/><path d="M45 62L150 12L255 62Z" fill="#785b4a"/><rect x="128" y="91" width="44" height="43" fill="#66503e"/><rect x="82" y="78" width="30" height="26" fill="#9dc8d7"/><rect x="188" y="78" width="30" height="26" fill="#9dc8d7"/></svg>';
+  if(p.kind==="house"){
+   var houseArtTier=p.is_story?"zina":String(p.tier||"");
+   var houseArtMap={old:"old",std:"std",adv:"adv",story:"zina"};
+   var houseArtKey=houseArtMap[houseArtTier];
+   if(houseArtKey&&A[houseArtKey]){
+    A[p.id]=A[houseArtKey];
+    BG[p.id]=BG[houseArtKey]||"#d7e1df";
+   }else{
+    if(!A[p.id])A[p.id]='<svg viewBox="0 0 300 160"><rect width="300" height="160" fill="#d7e1df"/><rect y="132" width="300" height="28" fill="#8da17c"/><rect x="62" y="58" width="176" height="76" rx="3" fill="#b9a58c"/><path d="M45 62L150 12L255 62Z" fill="#785b4a"/><rect x="128" y="91" width="44" height="43" fill="#66503e"/><rect x="82" y="78" width="30" height="26" fill="#9dc8d7"/><rect x="188" y="78" width="30" height="26" fill="#9dc8d7"/></svg>';
+    if(!BG[p.id])BG[p.id]="#d7e1df";
+   }
   }
-  if(p.kind==="house"&&!BG[p.id])BG[p.id]="#d7e1df";
  });
  var labels={hammer:"🔨 Молоток",screw:"🪛 Отвёртка",clean:"🧹 Уборка",roller:"🎨 Валик",elec:"⚡ Набор электрика",wrench:"🔧 Разводной ключ",plumb:"🔧 Сантех. набор",build:"🛠 Строит. набор",perf:"🔨 Перфоратор"};
  W=(catalog.cat_works||[]).filter(function(w){
