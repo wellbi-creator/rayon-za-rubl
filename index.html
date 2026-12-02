@@ -198,7 +198,7 @@ std:'<svg viewBox="0 0 300 160"><rect width="300" height="160" fill="#a8c4d8"/><
 adv:'<svg viewBox="0 0 300 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ed0d6"/><stop offset="1" stop-color="#1d6f8f"/></linearGradient></defs><rect width="300" height="160" fill="#dff3f2"/><rect y="146" width="300" height="14" fill="#7f9a97"/><path d="M95 146 V30 L150 8 L205 30 V146Z" fill="url(#g)"/><path d="M60 146 V80 L95 66 V146Z" fill="#2a8aa6"/><path d="M205 146 V66 L240 80 V146Z" fill="#2a8aa6"/><g stroke="#fff" stroke-opacity=".5" stroke-width="1.5"><path d="M95 60H205M95 90H205M95 120H205M150 8V146"/></g><rect x="136" y="124" width="28" height="22" fill="#14414f"/><circle cx="262" cy="130" r="14" fill="#5aa469"/><circle cx="38" cy="132" r="12" fill="#5aa469"/></svg>'};
 var BG={zina:"#f2c99a",old:"#a9a39a",std:"#a8c4d8",adv:"#dff3f2"};
 function render(){el("bal").textContent=fmt(S.bal);var r=el("rail");r.innerHTML="";
-H.forEach(function(h){if(h.g)return;var own=S.owned[h.id],c=document.createElement("div");c.className="hc"+(h.story?" story":"");
+H.forEach(function(h){if(h.g||(h.is_active===false&&!S.owned[h.id]))return;var own=S.owned[h.id],c=document.createElement("div");c.className="hc"+(h.story?" story":"");
 var st=own?(h.id==="zina"?h.st:"Куплен · требует ремонта"):h.st;
 c.innerHTML='<div class="art" style="background:'+BG[h.id]+'">'+A[h.id]+'</div><div class="hb"><h3>'+h.name+'</h3><div><span class="tag'+(h.story?" s":"")+'">'+(h.story?"★ Сюжет":h.type)+'</span><span class="tag">'+st+'</span></div><div class="row"><span>Готовность</span><b>'+h.pr+'%</b></div><div class="bar"><i style="width:'+h.pr+'%"></i></div><div class="row"><span>Выполнено: '+h.done+'</span><span>Осталось: '+h.left+'</span></div>'+
 (h.story?'<button class="btn" disabled>Получен по сюжету</button>':own?'<button class="btn" disabled>В вашей коллекции</button>':'<div class="row"><span>Цена</span><b style="color:#f4ead8">'+fmt(h.price)+' ₽</b></div><button class="btn" '+(S.bal<h.price?"disabled":"")+' data-b="'+h.id+'">'+(S.bal<h.price?"Не хватает денег":"Купить")+'</button>')+'</div>';
@@ -404,7 +404,7 @@ var bzo=false,BZ=[{id:"kiosk",n:"Киоск",i:"🏪",d:"Пресса, вода,
 TK.push({id:"n8",c:"Обычные",n:"Открыть первый бизнес",d:"Киоск или любое предприятие в «Бизнесе».",k:"bz",t:1,b:15000,x:40},{id:"n9",c:"Обычные",n:"Помочь району",d:"Решите три события в районе.",k:"evc",t:3,b:10000,x:30},{id:"l8",c:"Долгосрочные",n:"Предприниматель",d:"Откройте три предприятия.",k:"bz",t:3,b:100000,x:150});
 function brate(){return BZ.reduce(function(a,b){return a+(S.bz[b.id]||0)*b.r},0)}
 function bzr(){bzo=true;var s=el("bz"),lv=Number(S.rpl||1),h="<div class='art' style='background:#3b3347;height:80px'><button class='back' id='bk'>← Назад</button></div><div class='sb'><h2 style='margin:0'>Бизнес района</h2><small style='color:var(--mut)'>Пассивный доход идёт в общую аренду (накапливается до 8 часов). Улучшения до 3 уровня.</small>";
-BZ.forEach(function(b){var l=S.bz[b.id]|0,up=Math.round(b.c*.8*l),a;
+BZ.filter(function(b){return b.is_active!==false||S.bz[b.id]}).forEach(function(b){var l=S.bz[b.id]|0,up=Math.round(b.c*.8*l),a;
 if(!l)a=lv<b.lv?"<small>🔒 Откроется на "+b.lv+" уровне</small>":"<button class='btn' data-b='"+b.id+"' "+(S.bal<b.c?"disabled":"")+">Открыть · "+fmt(b.c)+" ₽</button>";
 else a="<small>Ур. "+l+" · +"+fmt(b.r*l)+" ₽/ч</small>"+(l>=3?"<button class='btn' disabled>Максимум</button>":"<button class='btn' data-b='"+b.id+"' "+(S.bal<up?"disabled":"")+">Улучшить · "+fmt(up)+" ₽</button>");
 h+="<div class='t'><div class='ic'>"+b.i+"</div><div class='tb'><b>"+b.n+"</b><small>"+b.d+"</small><small>Доход "+fmt(b.r)+" ₽/ч · окупается за ~"+Math.round(b.c/b.r)+" ч</small>"+a+"</div></div>"});
@@ -481,7 +481,7 @@ function freeG(ex){return slotsG().filter(function(h){return h.id!==ex&&used(h.i
 function freeN(){return slotsG().reduce(function(a,h){return a+GT[h.g]-used(h.id)},0)}
 function cval(c){return Math.round(CAR(c.m).p*(.4+.6*c.cond/100)*.7)}
 function htg(){var t=el("htog");t.innerHTML="";[["🏠 Дома",0],["🚗 Гаражи",1]].forEach(function(p){var b=document.createElement("button");b.className="chip"+(htab===p[1]?" on":"");b.textContent=p[0];b.onclick=function(){htab=p[1];el("rail").scrollLeft=0;render()};t.appendChild(b)});var s=document.createElement("button");s.className="chip";s.textContent="🏬 Автосалон";s.onclick=cs;t.appendChild(s)}
-function grail(){var r=el("rail");r.innerHTML="";H.filter(function(h){return h.g}).forEach(function(h){var own=S.owned[h.id],u=own?used(h.id):0,cp=GT[h.g],c=document.createElement("div"),sl="";c.className="hc";for(var i=0;i<cp;i++)sl+="<span style='font-size:18px'>"+(i<u?"🚗":"▫️")+"</span>";
+function grail(){var r=el("rail");r.innerHTML="";H.filter(function(h){return h.g&&(h.is_active!==false||S.owned[h.id])}).forEach(function(h){var own=S.owned[h.id],u=own?used(h.id):0,cp=GT[h.g],c=document.createElement("div"),sl="";c.className="hc";for(var i=0;i<cp;i++)sl+="<span style='font-size:18px'>"+(i<u?"🚗":"▫️")+"</span>";
 var st=own?(h.pr>=100?"Полностью восстановлен":h.pr>0?"Частично восстановлен":"Требует ремонта"):"Доступен для покупки",act=Object.keys(S.rep).filter(function(k){return k.indexOf(h.id+"_")===0}).length;
 c.innerHTML="<div class='art' style='background:#b8c2b4'>"+GA[h.g]+"</div><div class='hb'><h3>"+h.name+"</h3><div><span class='tag'>"+h.type+"</span><span class='tag'>"+st+"</span></div><div class='row'><span>Места: "+u+"/"+cp+"</span><span>"+sl+"</span></div><div class='row'><span>Готовность"+(act?" · ремонтов: "+act:"")+"</span><b>"+h.pr+"%</b></div><div class='bar'><i style='width:"+h.pr+"%'></i></div><div class='row'><span>Выполнено: "+h.done+"</span><span>Осталось: "+h.left+"</span></div>"+(own?"<button class='btn' data-go='"+h.id+"'>Открыть гараж</button>":"<div class='row'><span>Цена</span><b style='color:#f4ead8'>"+fmt(h.price)+" ₽</b></div><button class='btn' data-gb='"+h.id+"' "+(S.bal<h.price?"disabled":"")+">"+(S.bal<h.price?"Не хватает денег":"Купить")+"</button>")+"</div>";
 c.querySelector(".art").onclick=function(){if(S.owned[h.id])gd(h.id);else toast("Сначала купите этот гараж")};c.querySelector("h3").onclick=function(){if(S.owned[h.id])gd(h.id);else toast("Сначала купите этот гараж")};r.appendChild(c)});
@@ -496,7 +496,7 @@ s.querySelectorAll("[data-mv]").forEach(function(b){b.onclick=async function(){v
 s.querySelectorAll("[data-sl]").forEach(function(b){b.onclick=async function(){var i=S.cars.findIndex(function(x){return x.u===b.dataset.sl}),c=S.cars[i];if(i<0)return;if(!marketClient||!gameClient){toast("Нет подключения к серверу");return}if(!confirm("Сдать автомобиль в трейд-ин? Стоимость рассчитает сервер."))return;b.disabled=true;try{var result=await marketClient.tradeIn(c.u);applyServerBootstrap(await gameClient.bootstrap());toast("Автомобиль сдан. Начислено: "+fmt(Number(result&&result.value||0))+" ₽")}catch(e){toast(e.message||"Не удалось сдать автомобиль");b.disabled=false}}})}
 function cs(){cso=true;var s=el("cs"),fn=freeN();
 var h="<div class='art' style='background:#3b3347;height:80px'><button class='back' id='cb'>← Назад</button></div><div class='sb'><h2 style='margin:0'>🏬 Автосалон</h2><small style='color:var(--mut)'>Свободных парковочных мест: <b>"+fn+"</b>. Без места в гараже машину не купить.</small><div class='chips' style='padding:0'>"+CT.map(function(c){return "<button class='chip"+(c[0]===cc?" on":"")+"' data-cc='"+c[0]+"'>"+c[1]+"</button>"}).join("")+"</div>";
-CARS.filter(function(c){return c.k===cc}).forEach(function(c){var no=fn<1,poor=S.bal<c.p;h+="<div class='t' style='flex-direction:column'><div style='height:90px;background:#3b3347;border-radius:12px'>"+carSvg(c.c,c.b)+"</div><div class='tb'><b>"+c.n+"</b><small>"+CT.filter(function(x){return x[0]===c.k})[0][1]+" · "+c.hp+" л.с. · Новый (100%)</small><div class='row'><span>Цена</span><b style='color:#f4ead8'>"+fmt(c.p)+" ₽</b></div><button class='btn' "+(no||poor?"disabled":"data-cb='"+c.id+"'")+">"+(no?"Нет свободных мест":poor?"Не хватает денег":"Купить")+"</button></div></div>"});
+CARS.filter(function(c){return c.k===cc&&c.is_active!==false}).forEach(function(c){var no=fn<1,poor=S.bal<c.p;h+="<div class='t' style='flex-direction:column'><div style='height:90px;background:#3b3347;border-radius:12px'>"+carSvg(c.c,c.b)+"</div><div class='tb'><b>"+c.n+"</b><small>"+CT.filter(function(x){return x[0]===c.k})[0][1]+" · "+c.hp+" л.с. · Новый (100%)</small><div class='row'><span>Цена</span><b style='color:#f4ead8'>"+fmt(c.p)+" ₽</b></div><button class='btn' "+(no||poor?"disabled":"data-cb='"+c.id+"'")+">"+(no?"Нет свободных мест":poor?"Не хватает денег":"Купить")+"</button></div></div>"});
 s.innerHTML=h+"</div>";s.classList.add("on");el("cb").onclick=function(){cso=false;s.classList.remove("on")};
 s.querySelectorAll("[data-cc]").forEach(function(b){b.onclick=function(){cc=b.dataset.cc;cs()}});
 s.querySelectorAll("[data-cb]").forEach(function(b){b.onclick=function(){var c=CAR(b.dataset.cb),g=freeG("");toast("Покупка автомобиля доступна только через сервер")}})}
@@ -600,7 +600,7 @@ upb();setTimeout(function(){if(!S.msgs.length)msg("Баба Зина","Сосе�
 var cst="salon",csf="all",dlo=false,rpo=false,dlShown=false;
 var RAR=[["Обычный","#a9b2c2"],["Необычный","#4cd1a4"],["Редкий","#9a8cff"],["Эпический","#f0983a"],["Легендарный","#f7cf5a"]];
 function crar(c){return c.p<100000?0:c.p<250000?1:c.p<500000?2:c.p<1000000?3:4}
-function dealIds(){var d=Math.floor(Date.now()/864e5);return[Math.floor(rnd(d)*CARS.length),Math.floor(rnd(d+7)*CARS.length)]}
+function dealIds(){var d=Math.floor(Date.now()/864e5),a=CARS.filter(function(c){return c.is_active!==false});return a.length?[CARS.indexOf(a[Math.floor(rnd(d)*a.length)]),CARS.indexOf(a[Math.floor(rnd(d+7)*a.length)])]:[]}
 function cprice(c){return dealIds().indexOf(CARS.indexOf(c))>-1?Math.round(c.p*.85/100)*100:c.p}
 function carG(c,b){return "<defs><linearGradient id='cs1' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff'/><stop offset='1' stop-color='#000'/></linearGradient></defs><ellipse cx='80' cy='64' rx='64' ry='5' fill='#0005'/><path d='"+CB[b]+"' fill='"+c+"' stroke='#0007' stroke-width='1.5'/><path d='"+CB[b]+"' fill='url(#cs1)' opacity='.28'/><path d='M48 36 L58 24 L100 24 L118 36Z' fill='#bfe3f7'/><path d='M81 24V36' stroke='"+c+"' stroke-width='3'/><path d='M70 38V50M112 38V50' stroke='#0004' stroke-width='1.3'/><rect x='146' y='40' width='8' height='5' rx='2' fill='#fff7c0'/><rect x='6' y='40' width='6' height='5' rx='2' fill='#ff5a50'/><rect x='10' y='50' width='140' height='3' fill='#0003'/><circle cx='36' cy='54' r='11' fill='#17171b'/><circle cx='36' cy='54' r='6.5' fill='#d4d9e0'/><circle cx='36' cy='54' r='2.5' fill='#555'/><circle cx='124' cy='54' r='11' fill='#17171b'/><circle cx='124' cy='54' r='6.5' fill='#d4d9e0'/><circle cx='124' cy='54' r='2.5' fill='#555'/>"}
 function carSvg(c,b){return "<svg viewBox='0 0 160 72' style='width:100%;height:100%'>"+carG(c,b)+"</svg>"}
@@ -963,8 +963,54 @@ function applyServerBootstrap(data){
  S.unl=Array.isArray(data.unlocks)?data.unlocks:[];S.pf.un=S.pf.un||{};S.unl.forEach(function(u){if((u.kind==="avatar"||u.kind==="frame")&&u.ref)S.pf.un[u.ref]=1});S.pf.title=data.equipped_title||null;
  save();render();tick();tasks();
 }
+function applyDynamicCatalog(catalog){
+ if(!catalog||!Array.isArray(catalog.cat_properties)||!catalog.cat_properties.length)return;
+ var props=catalog.cat_properties.slice().sort(function(a,b){
+  var rank=function(x){return x.is_story?0:x.kind==="house"?1:2};
+  return rank(a)-rank(b)||Number(a.price||0)-Number(b.price||0);
+ });
+ var houseTypes={old:"Старый дом",std:"Стандартный дом",adv:"Продвинутый дом",story:"Сюжетный дом"};
+ H=props.map(function(p){
+  var garage=p.kind==="garage",tier=String(p.tier||"");
+  var active=p.is_active!==false;
+  return {id:p.id,name:p.name,type:garage?(GN[tier]||"Гараж"):((houseTypes[tier]||"Дом")),price:Number(p.price||0),
+   st:active?"Доступен для покупки":"Снято с продажи",pr:0,done:0,left:0,story:!!p.is_story,
+   g:garage?tier:undefined,tier:tier,is_active:active};
+ });
+ HM={};
+ props.forEach(function(p){
+  HM[p.id]={fl:Number(p.flats||0),rent:Number(p.rent_per_hour||0)};
+  if(p.kind==="house"&&!A[p.id]){
+   A[p.id]='<svg viewBox="0 0 300 160"><rect width="300" height="160" fill="#d7e1df"/><rect y="132" width="300" height="28" fill="#8da17c"/><rect x="62" y="58" width="176" height="76" rx="3" fill="#b9a58c"/><path d="M45 62L150 12L255 62Z" fill="#785b4a"/><rect x="128" y="91" width="44" height="43" fill="#66503e"/><rect x="82" y="78" width="30" height="26" fill="#9dc8d7"/><rect x="188" y="78" width="30" height="26" fill="#9dc8d7"/></svg>';
+  }
+  if(p.kind==="house"&&!BG[p.id])BG[p.id]="#d7e1df";
+ });
+ var labels={hammer:"🔨 Молоток",screw:"🪛 Отвёртка",clean:"🧹 Уборка",roller:"🎨 Валик",elec:"⚡ Набор электрика",wrench:"🔧 Разводной ключ",plumb:"🔧 Сантех. набор",build:"🛠 Строит. набор",perf:"🔨 Перфоратор"};
+ W=(catalog.cat_works||[]).filter(function(w){
+  return props.some(function(p){return p.kind==="house"&&p.id===w.property_id});
+ }).map(function(w){
+  return {id:w.id,h:w.property_id,n:w.name,d:w.description||"",c:Number(w.cost||0),m:Number(w.minutes||1),
+   t:labels[w.tool]||String(w.tool||"🔧 Инструмент"),x:Number(w.xp||0),r:w.requires||undefined,sort:Number(w.sort||0)};
+ }).sort(function(a,b){return a.sort-b.sort||a.id.localeCompare(b.id)});
+ H.filter(function(h){return !!h.g}).forEach(function(h){
+  var tier=h.g,scale=GK[tier]||1;
+  GWT.filter(function(w){return GSET[tier]&&GSET[tier].indexOf(w[0])>-1}).forEach(function(w){
+   W.push({id:h.id+"_"+w[0],h:h.id,n:w[1],d:w[2],c:Math.round(w[3]*scale),m:w[4],t:w[5],x:Math.round(w[6]*Math.sqrt(scale)),r:w[7]?h.id+"_"+w[7]:undefined});
+  });
+ });
+ var classes={economy:"eco",comfort:"com",business:"biz",suv:"suv",sport:"spo",premium:"pre"};
+ CARS=(catalog.cat_cars||[]).map(function(c){
+  return {id:c.id,n:c.name,k:classes[c.class]||"eco",p:Number(c.price||0),hp:Number(c.hp||0),
+   c:c.color||"#4b83ff",b:c.body_style||"s",is_active:c.is_active!==false};
+ });
+ BZ=(catalog.cat_business||[]).map(function(b){
+  return {id:b.id,n:b.name,i:b.icon||"🏬",d:b.description||"",c:Number(b.cost||0),
+   r:Number(b.income_per_hour||0),lv:Number(b.min_level||1),is_active:b.is_active!==false};
+ });
+}
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=stats-achievements-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.js?v=object-builder-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+  try{applyDynamicCatalog(await gameClient.catalog())}catch(catalogError){console.warn("Catalog sync:",catalogError)}
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   var eventStatus=await gameClient.getRandomEvent(wxcur,season()==="winter");if(eventStatus&&eventStatus.available&&eventStatus.event_id){S.ev={id:eventStatus.event_id,i:Number(eventStatus.event_key)};evShow()}var mgStatus=await gameClient.minigameStatus();S.mgc=Number(mgStatus.games_played||0);if(S.db)S.db.mg=Number(mgStatus.daily_base||0);S.mg={};Object.keys(mgStatus.games||{}).forEach(function(k){S.mg[k]=new Date(mgStatus.games[k]).getTime()});
   var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});S.sh=await gameClient.myAchievementShelf();render();setTimeout(acCheck,0);
