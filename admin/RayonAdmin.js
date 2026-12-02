@@ -1,0 +1,394 @@
+// RAYON ADMIN — Scriptable iPhone panel
+// Uses only the public Supabase publishable key. Never place service_role keys here.
+
+const SUPABASE_URL = "https://orkyrzwtywwxctqdzhjn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3V1fjmd_qSvW1QFcNtYmrw_z-bZqPkX";
+const SESSION_KEY = "rayon_admin_session_v2";
+
+const CATALOGS = [
+  ["properties", "Дома и гаражи"],
+  ["works", "Ремонтные работы"],
+  ["tools", "Инструменты"],
+  ["tasks", "Задания и награды"],
+  ["cars", "Автосалон"],
+  ["business", "Бизнес"],
+  ["district", "Объекты района"],
+  ["rep_levels", "Репутация"],
+  ["daily", "Ежедневные награды"],
+  ["streak_bonus", "Бонусы серии входов"]
+];
+
+const FIELDS = {
+  properties: [["name","Название","text"],["price","Цена","number"],["flats","Количество квартир","number"],["rent_per_hour","Аренда в час","number"],["slots","Мест в гараже","number"]],
+  works: [["name","Название","text"],["description","Описание","text"],["cost","Стоимость ремонта","number"],["minutes","Время ремонта, мин","number"],["tool","Инструмент","text"],["xp","Опыт","number"],["requires","Предыдущая работа (пусто = нет)","nullableText"],["sort","Порядок","number"]],
+  tools: [["name","Название","text"],["category","Категория","text"],["base_price","Базовая цена","number"]],
+  tasks: [["category","Категория","text"],["name","Название","text"],["description","Описание","text"],["metric","Метрика","text"],["target","Цель","number"],["reward","Награда ₽","number"],["xp","Опыт","number"],["enabled","Активно: true/false","boolean"]],
+  cars: [["name","Название","text"],["class","Класс","text"],["price","Цена","number"],["hp","Мощность (л.с.)","number"]],
+  business: [["name","Название","text"],["cost","Цена открытия","number"],["income_per_hour","Доход в час","number"],["min_level","Мин. уровень","number"]],
+  district: [["name","Название","text"],["cost","Стоимость","number"],["minutes","Время, мин","number"],["rep","Репутация","number"],["xp","Опыт","number"],["min_level","Мин. уровень","number"]],
+  rep_levels: [["name","Название уровня","text"],["need","Очки для уровня","number"],["money","Награда ₽","number"],["unlock","Разблокировка JSON (пусто = null)","json"]],
+  daily: [["label","Подпись награды","text"],["money","Деньги ₽","number"],["xp","Опыт","number"],["tool_up","Улучшить инструмент: true/false","boolean"],["unlock","Разблокировка JSON (пусто = null)","json"]],
+  streak_bonus: [["money","Деньги ₽","number"],["unlock","Разблокировка JSON (пусто = null)","json"]]
+};
+
+function fmt(value) {
+  return Number(value || 0).toLocaleString("ru-RU");
+}
+function makeId() {
+  try { return UUID.string(); } catch (e) {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c) {
+      const r = Math.random() * 16 | 0;
+      return (c === "x" ? r : (r & 3 | 8)).toString(16);
+    });
+  }
+}
+function parseJSON(text) {
+  try { return JSON.parse(text); } catch (e) { return null; }
+}
+async function requestJSON(url, method, body, token) {
+  const req = new Request(url);
+  req.method = method || "GET";
+  req.headers = {
+    "apikey": SUPABASE_KEY,
+    "Content-Type": "application/json"
+  };
+  if (token) req.headers["Authorization"] = "Bearer " + token;
+  else req.headers["Authorization"] = "Bearer " + SUPABASE_KEY;
+  if (body !== undefined) req.body = JSON.stringify(body);
+  const raw = await req.loadString();
+  const data = parseJSON(raw);
+  const status = req.response ? req.response.statusCode : 0;
+  if (status < 200 || status >= 300) {
+    const message = data && (data.message || data.msg || data.error_description || data.error) || raw || ("HTTP " + status);
+    throw new Error(String(message));
+  }
+  return data === null ? raw : data;
+}
+function saveSession(data) {
+  const expiresAt = data.expires_at || (Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600));
+  const session = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expires_at: expiresAt,
+    user: data.user
+  };
+  Keychain.set(SESSION_KEY, JSON.stringify(session));
+  return session;
+}
+function readSession() {
+  if (!Keychain.contains(SESSION_KEY)) return null;
+  return parseJSON(Keychain.get(SESSION_KEY));
+}
+async function signIn() {
+  const a = new Alert();
+  a.title = "Вход в RAYON ADMIN";
+  a.message = "Войди под аккаунтом, который добавлен в admin_users в Supabase.";
+  a.addTextField("Email администратора");
+  a.addSecureTextField("Пароль");
+  a.addAction("Войти");
+  a.addCancelAction("Отмена");
+  const index = await a.presentAlert();
+  if (index !== 0) return false;
+  const email = a.textFieldValue(0).trim();
+  const password = a.textFieldValue(1);
+  if (!email || !password) throw new Error("Укажи email и пароль.");
+  const data = await requestJSON(SUPABASE_URL + "/auth/v1/token?grant_type=password", "POST", {email:email,password:password}, null);
+  saveSession(data);
+  const s = readSession();
+  await rpcWithSession("admin_dashboard_stats", {p_admin_user:s.user.id}, s);
+  return true;
+}
+async function refreshSession(session) {
+  if (!session || !session.refresh_token) return null;
+  const data = await requestJSON(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", "POST", {refresh_token:session.refresh_token}, null);
+  return saveSession(data);
+}
+async function ensureSession() {
+  let s = readSession();
+  if (!s || !s.access_token) {
+    const ok = await signIn();
+    if (!ok) return null;
+    s = readSession();
+  }
+  if (Number(s.expires_at || 0) < Math.floor(Date.now() / 1000) + 90) {
+    try { s = await refreshSession(s); }
+    catch (e) { Keychain.remove(SESSION_KEY); const ok = await signIn(); if (!ok) return null; s = readSession(); }
+  }
+  return s;
+}
+async function rpcWithSession(name, args, session) {
+  return await requestJSON(SUPABASE_URL + "/rest/v1/rpc/" + name, "POST", args || {}, session.access_token);
+}
+async function rpc(name, args) {
+  const s = await ensureSession();
+  if (!s) throw new Error("Вход отменён.");
+  return await rpcWithSession(name, args, s);
+}
+async function showMessage(title, message) {
+  const a = new Alert();
+  a.title = title;
+  a.message = String(message || "");
+  a.addAction("ОК");
+  await a.presentAlert();
+}
+async function choose(title, message, options) {
+  const a = new Alert();
+  a.title = title;
+  a.message = message || "";
+  options.forEach(function(x) { a.addAction(x); });
+  a.addCancelAction("Назад");
+  return await a.presentSheet();
+}
+async function ask(title, message, placeholder, initial, secure) {
+  const a = new Alert();
+  a.title = title;
+  a.message = message || "";
+  if (secure) a.addSecureTextField(placeholder || "", initial || "");
+  else a.addTextField(placeholder || "", initial === undefined || initial === null ? "" : String(initial));
+  a.addAction("Сохранить");
+  a.addCancelAction("Отмена");
+  const i = await a.presentAlert();
+  if (i !== 0) return null;
+  return a.textFieldValue(0);
+}
+async function askReason(title) {
+  const value = await ask(title, "Причина обязательна — она попадёт в журнал администратора.", "Причина действия");
+  if (value === null) return null;
+  if (value.trim().length < 3) throw new Error("Причина должна содержать минимум 3 символа.");
+  return value.trim();
+}
+function playerTitle(p) {
+  const name = p.display_name || p.username || p.first_name || "Игрок";
+  return name + " · " + fmt(p.balance) + " ₽" + (p.is_banned ? " · БАН" : "");
+}
+async function dashboard() {
+  const s = readSession();
+  const d = await rpcWithSession("admin_dashboard_stats", {p_admin_user:s.user.id}, s);
+  const message =
+    "Игроков: " + fmt(d.total_players) + "\n" +
+    "Сейчас онлайн: " + fmt(d.online_players) + "\n" +
+    "Активны за 24 ч: " + fmt(d.active_24h) + "\n" +
+    "Новых сегодня: " + fmt(d.new_today) + "\n" +
+    "Новых за 7 дней: " + fmt(d.new_7d) + "\n\n" +
+    "Деньги игроков: " + fmt(d.total_balance) + " ₽\n" +
+    "Заработано за всё время: " + fmt(d.lifetime_earned) + " ₽\n" +
+    "Транзакций сегодня: " + fmt(d.transactions_today) + "\n\n" +
+    "Автомобилей: " + fmt(d.cars_total) + "\n" +
+    "Активных объявлений: " + fmt(d.active_listings) + "\n" +
+    "Сделок: " + fmt(d.completed_trades) + "\n" +
+    "Заблокировано игроков: " + fmt(d.banned_players);
+  return message;
+}
+async function playersScreen() {
+  const query = await ask("Игроки", "Можно искать по нику, имени или UUID. Оставь пустым, чтобы показать всех.", "Поиск игрока");
+  if (query === null) return;
+  const result = await rpc("admin_list_players", {p_query:query.trim() || null,p_limit:100,p_offset:0});
+  const items = result.items || [];
+  if (!items.length) { await showMessage("Игроки","Ничего не найдено."); return; }
+  const labels = items.map(playerTitle);
+  const index = await choose("Список игроков", "Найдено: " + items.length, labels);
+  if (index < 0) return;
+  await playerScreen(items[index]);
+}
+async function playerScreen(player) {
+  while (true) {
+    const d = await rpc("admin_player_detail", {p_target_user:player.id});
+    const p = d.profile || {};
+    const st = d.state || {};
+    const name = p.display_name || p.username || p.first_name || "Игрок";
+    const ban = d.ban && !d.ban.revoked_at && (!d.ban.banned_until || new Date(d.ban.banned_until) > new Date());
+    const tx = (d.transactions || []).slice(0,8).map(function(x) {
+      return (x.kind || "операция") + ": " + (Number(x.amount) > 0 ? "+" : "") + fmt(x.amount) + " ₽";
+    }).join("\n");
+    const carLines = (d.cars || []).map(function(c) { return (c.model_name || c.model_id) + " · " + c.condition + "%"; }).join("\n");
+    const msg =
+      name + (p.username ? "  @" + p.username : "") + "\n" +
+      "UUID: " + player.id + "\n" +
+      "Регистрация: " + (p.created_at ? new Date(p.created_at).toLocaleDateString("ru-RU") : "—") + "\n" +
+      "Последний вход: " + (p.last_seen ? new Date(p.last_seen).toLocaleString("ru-RU") : "—") + "\n\n" +
+      "Баланс: " + fmt(st.balance) + " ₽\n" +
+      "Опыт: " + fmt(st.xp) + "\n" +
+      "Заработано всего: " + fmt(st.lifetime_earned) + " ₽\n" +
+      "Потрачено на материалы: " + fmt(st.materials_spent) + " ₽\n" +
+      "Автомобилей: " + (d.cars || []).length + "\n" +
+      "Статус: " + (ban ? "ЗАБЛОКИРОВАН" : "Активен") +
+      (ban && d.ban.banned_until ? "\nДо: " + new Date(d.ban.banned_until).toLocaleString("ru-RU") : "") +
+      "\n\nПоследние операции:\n" + (tx || "Нет операций") +
+      "\n\nАвтомобили:\n" + (carLines || "Нет автомобилей");
+    const actions = ["Изменить баланс","Отправить уведомление",ban ? "Снять блокировку" : "Заблокировать игрока","Обновить карточку","Назад"];
+    const i = await choose("Игрок · " + name,msg,actions);
+    if (i < 0 || i === 4) return;
+    if (i === 0) {
+      const amountText = await ask("Изменить баланс","Положительное число начисляет деньги, отрицательное списывает.","Например: 50000 или -10000");
+      if (amountText === null) continue;
+      const amount = Number(amountText.replace(/\s/g,""));
+      if (!Number.isSafeInteger(amount) || amount === 0) throw new Error("Введи целое ненулевое число.");
+      const reason = await askReason("Причина изменения баланса");
+      if (!reason) continue;
+      const s = readSession();
+      const result = await rpc("admin_adjust_balance",{
+        p_admin_user:s.user.id,p_target_user:player.id,p_amount:amount,p_reason:reason,p_request_id:makeId()
+      });
+      await showMessage("Баланс изменён","Новый баланс: " + fmt(result.balance) + " ₽");
+    } else if (i === 1) {
+      await notificationScreen(player.id);
+    } else if (i === 2 && ban) {
+      const reason = await askReason("Снять блокировку");
+      if (!reason) continue;
+      await rpc("admin_revoke_ban",{p_target_user:player.id,p_reason:reason});
+      await showMessage("Готово","Блокировка снята.");
+    } else if (i === 2 && !ban) {
+      const reason = await askReason("Причина блокировки");
+      if (!reason) continue;
+      const daysText = await ask("Срок блокировки","Введи количество дней. Оставь пустым для бессрочной блокировки.","Например: 7");
+      if (daysText === null) continue;
+      let until = null;
+      if (daysText.trim()) {
+        const days = Number(daysText);
+        if (!Number.isInteger(days) || days < 1 || days > 3650) throw new Error("Срок — целое число от 1 до 3650 дней.");
+        until = new Date(Date.now() + days * 86400000).toISOString();
+      }
+      await rpc("admin_set_ban",{p_target_user:player.id,p_reason:reason,p_banned_until:until});
+      await showMessage("Готово",until ? "Игрок заблокирован на " + daysText + " дн." : "Игрок заблокирован бессрочно.");
+    }
+  }
+}
+async function catalogScreen() {
+  const index = await choose("Экономика","Выбери игровой каталог для редактирования.",CATALOGS.map(function(x){return x[1];}));
+  if (index < 0) return;
+  const key = CATALOGS[index][0];
+  const result = await rpc("admin_get_catalog",{p_catalog:key});
+  const items = result.items || [];
+  if (!items.length) { await showMessage("Каталог","В этом разделе пока нет записей."); return; }
+  const labels = items.map(function(x) {
+    const id = x.id !== undefined ? x.id : (x.level !== undefined ? "Ур. " + x.level : (x.day !== undefined ? "День " + x.day : "Серия " + x.streak));
+    const name = x.name || x.label || x.description || "";
+    const price = x.price !== undefined ? " · " + fmt(x.price) + " ₽" :
+      (x.cost !== undefined ? " · " + fmt(x.cost) + " ₽" :
+      (x.reward !== undefined ? " · награда " + fmt(x.reward) + " ₽" :
+      (x.money !== undefined ? " · " + fmt(x.money) + " ₽" : "")));
+    return String(id) + " · " + name + price;
+  });
+  const selected = await choose(CATALOGS[index][1],"Записей: " + items.length + ". Выбери запись для изменения.",labels);
+  if (selected < 0) return;
+  await catalogItemScreen(key,items[selected]);
+}
+async function catalogItemScreen(key,item) {
+  const id = item.id !== undefined ? String(item.id) : String(item.level !== undefined ? item.level : (item.day !== undefined ? item.day : item.streak));
+  const fields = FIELDS[key] || [];
+  while (true) {
+    const summary = JSON.stringify(item,null,2);
+    const options = fields.map(function(f) {
+      let value = item[f[0]];
+      if (value === null || value === undefined) value = "null";
+      else if (typeof value === "object") value = JSON.stringify(value);
+      return f[1] + ": " + String(value);
+    });
+    const index = await choose("Запись " + id,summary,options);
+    if (index < 0) return;
+    const field = fields[index];
+    const old = item[field[0]];
+    const initial = old === null || old === undefined ? "" : (typeof old === "object" ? JSON.stringify(old) : String(old));
+    const raw = await ask(field[1],"Текущее значение: " + initial + "\nВведи новое значение.", "Новое значение",initial);
+    if (raw === null) continue;
+    let value;
+    if (field[2] === "number") {
+      value = Number(raw.replace(/\s/g,""));
+      if (!Number.isFinite(value) || !Number.isSafeInteger(value)) throw new Error("Нужно целое число.");
+    } else if (field[2] === "boolean") {
+      const v = raw.trim().toLowerCase();
+      if (v !== "true" && v !== "false") throw new Error("Введи true или false.");
+      value = v === "true";
+    } else if (field[2] === "json") {
+      value = raw.trim() ? parseJSON(raw) : null;
+      if (raw.trim() && value === null) throw new Error("Некорректный JSON.");
+    } else if (field[2] === "nullableText") {
+      value = raw.trim() ? raw.trim() : null;
+    } else {
+      value = raw;
+    }
+    const reason = await askReason("Причина изменения каталога");
+    if (!reason) continue;
+    const values = {};
+    values[field[0]] = value;
+    const result = await rpc("admin_update_catalog",{
+      p_catalog:key,p_id:id,p_values:values,p_reason:reason,p_request_id:makeId()
+    });
+    item = result.item || item;
+    await showMessage("Сохранено","Изменение записано на сервер. Игра получает новые значения из Supabase.");
+  }
+}
+async function marketScreen() {
+  const data = await rpc("admin_market_overview",{p_limit:50});
+  const listings = data.active_listings || [];
+  const trades = data.recent_trades || [];
+  const choice = await choose("Авторынок",
+    "Активных объявлений: " + listings.length + "\nПоследних сделок: " + trades.length +
+    "\n\nПоследние сделки:\n" + trades.slice(0,8).map(function(t) {
+      return (t.car_name || "Авто") + " · " + fmt(t.price) + " ₽ · " + t.seller_name + " → " + t.buyer_name;
+    }).join("\n"),
+    ["Открытые объявления","Обновить","Назад"]);
+  if (choice !== 0) return;
+  if (!listings.length) { await showMessage("Авторынок","Активных объявлений нет."); return; }
+  const index = await choose("Открытые объявления","Выбери объявление для снятия с рынка.",listings.map(function(x) {
+    return (x.car_name || "Авто") + " · " + fmt(x.price) + " ₽ · " + x.seller_name;
+  }));
+  if (index < 0) return;
+  const listing = listings[index];
+  const confirm = await choose("Снять объявление?",
+    (listing.car_name || "Авто") + "\nЦена: " + fmt(listing.price) + " ₽\nПродавец: " + listing.seller_name,
+    ["Снять с рынка","Отмена"]);
+  if (confirm !== 0) return;
+  const reason = await askReason("Причина снятия объявления");
+  if (!reason) return;
+  await rpc("admin_close_listing",{p_listing_id:listing.id,p_reason:reason});
+  await showMessage("Готово","Объявление снято с авторынка.");
+}
+async function notificationScreen(targetUser) {
+  const title = await ask("Новое уведомление","Заголовок сообщения","Заголовок");
+  if (title === null) return;
+  const body = await ask("Текст уведомления","Сообщение появится в телефоне игрока.","Текст сообщения");
+  if (body === null) return;
+  const kind = await ask("Тип уведомления","Например: info, reward, warning, event.","info","info");
+  if (kind === null) return;
+  const target = targetUser || null;
+  const result = await rpc("admin_send_notification",{
+    p_kind:kind.trim() || "info",p_title:title,p_body:body,p_target_user:target
+  });
+  await showMessage("Уведомление отправлено",target ? "Сообщение отправлено выбранному игроку." : "Рассылка отправлена всем игрокам. ID: " + result.id);
+}
+async function auditScreen() {
+  const data = await rpc("admin_list_audit",{p_limit:50,p_offset:0});
+  const items = data.items || [];
+  if (!items.length) { await showMessage("Журнал","Записей пока нет."); return; }
+  const lines = items.slice(0,25).map(function(x) {
+    const date = x.created_at ? new Date(x.created_at).toLocaleString("ru-RU") : "";
+    return date + "\n" + x.action + " · " + (x.admin_name || "Администратор") +
+      (x.target_name ? " → " + x.target_name : "") +
+      (x.reason ? "\nПричина: " + x.reason : "");
+  });
+  await showMessage("Журнал действий",lines.join("\n\n──────────\n\n"));
+}
+async function main() {
+  try {
+    const s = await ensureSession();
+    if (!s) return;
+    while (true) {
+      const stats = await dashboard();
+      const i = await choose("RAYON ADMIN",stats,
+        ["Игроки","Экономика и каталоги","Авторынок","Рассылка уведомлений","Журнал действий","Обновить статистику","Выйти из аккаунта"]);
+      if (i < 0) break;
+      if (i === 0) await playersScreen();
+      else if (i === 1) await catalogScreen();
+      else if (i === 2) await marketScreen();
+      else if (i === 3) await notificationScreen(null);
+      else if (i === 4) await auditScreen();
+      else if (i === 5) continue;
+      else if (i === 6) { Keychain.remove(SESSION_KEY); await showMessage("Выход","Сессия удалена с устройства."); break; }
+    }
+  } catch (e) {
+    await showMessage("RAYON ADMIN · Ошибка",e.message || String(e));
+  }
+}
+await main();
+Script.complete();
