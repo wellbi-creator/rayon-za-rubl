@@ -357,7 +357,17 @@ Purpose: preserve a machine-derived inventory to reconstruct migrations safely. 
 
 ## Extension inventory
 
-- `wal2json` (default 2.6, installed not reported)
+The API lists 78 extensions available in this Postgres build; only these 5 are installed in the project:
+
+- `pgcrypto` (1.3)
+- `uuid-ossp` (1.1)
+- `supabase_vault` (0.3.2)
+- `pg_stat_statements` (1.11)
+- `plpgsql` (1.0)
+
+Other available extensions are not installed. They are intentionally not listed here.
+
+ (default 2.6, installed not reported)
 - `hypopg` (default 1.4.1, installed not reported)
 - `http` (default 1.6, installed not reported)
 - `amcheck` (default 1.4, installed not reported)
