@@ -93,8 +93,6 @@ async function signIn() {
   if (!email || !password) throw new Error("Укажи email и пароль.");
   const data = await requestJSON(SUPABASE_URL + "/auth/v1/token?grant_type=password", "POST", {email:email,password:password}, null);
   saveSession(data);
-  const s = readSession();
-  await rpcWithSession("admin_dashboard_snapshot_v2", {}, s);
   return true;
 }
 async function refreshSession(session) {
@@ -102,18 +100,37 @@ async function refreshSession(session) {
   const data = await requestJSON(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", "POST", {refresh_token:session.refresh_token}, null);
   return saveSession(data);
 }
+async function validateSession(session) {
+  const user = await requestJSON(SUPABASE_URL + "/auth/v1/user", "GET", undefined, session.access_token);
+  if (!user || !user.id) throw new Error("Сессия Supabase недействительна. Нужно войти заново.");
+  session.user = user;
+  Keychain.set(SESSION_KEY, JSON.stringify(session));
+  return session;
+}
 async function ensureSession() {
   let s = readSession();
-  if (!s || !s.access_token) {
+  if (!s || !s.refresh_token) {
+    Keychain.remove(SESSION_KEY);
     const ok = await signIn();
     if (!ok) return null;
     s = readSession();
+    return await validateSession(s);
   }
-  if (Number(s.expires_at || 0) < Math.floor(Date.now() / 1000) + 90) {
-    try { s = await refreshSession(s); }
-    catch (e) { Keychain.remove(SESSION_KEY); const ok = await signIn(); if (!ok) return null; s = readSession(); }
+  try {
+    s = await refreshSession(s);
+    return await validateSession(s);
+  } catch (e) {
+    Keychain.remove(SESSION_KEY);
+    const ok = await signIn();
+    if (!ok) return null;
+    s = readSession();
+    try {
+      return await validateSession(s);
+    } catch (validationError) {
+      Keychain.remove(SESSION_KEY);
+      throw new Error("Не удалось подтвердить вход в Supabase: " + (validationError.message || validationError));
+    }
   }
-  return s;
 }
 async function rpcWithSession(name, args, session) {
   return await requestJSON(SUPABASE_URL + "/rest/v1/rpc/" + name, "POST", args || {}, session.access_token);
