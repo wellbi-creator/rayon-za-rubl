@@ -214,7 +214,7 @@ el("prev").onclick=function(){step(-1)};el("next").onclick=function(){step(1)};
 el("gear").onclick=function(){el("modal").classList.add("on")};el("close").onclick=function(){el("modal").classList.remove("on")};
 if(window.Telegram&&Telegram.WebApp){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}}
 /* ===== Этап 2: тетрадка и ремонт с таймерами ===== */
-S.done={};S.rep={};S.xp=0;S.tools={hammer:1,screw:1,clean:1};S.cl={};S.sp=0;S.tb=0;S.tk=0;S.ea=0;S.dd={};S.dr={};S.mg={};S.mgc=0;S.bz={};S.ev=null;S.evc=0;S.lte=0;S.set={snd:1,mus:1,vib:1};S.tut=0;S.cars=[];S.msgs=[];S.pay=[];S.news=[];S.hist=[];S.nf=null;S.lb=null;S.pt=0;S.srv=[];S.dl={last:"",streak:0,hist:[],unl:[]};S.rl={};S.rpb=0;S.rpl=1;S.ach={};S.sh=[];S.achn=0;S.pf={nick:"",bio:"",nt:0,av:{k:"sys",id:"a1"},fr:"f0",reg:Date.now(),un:{},pv:{bio:1,stats:1,coll:1,room:1,visits:1,list:1}};
+S.done={};S.rep={};S.xp=0;S.tools={hammer:1,screw:1,clean:1};S.cl={};S.sp=0;S.tb=0;S.tk=0;S.ea=0;S.dd={};S.dr={};S.mg={};S.mgc=0;S.bz={};S.ev=null;S.evc=0;S.lte=0;S.set={snd:1,mus:1,vib:1};S.tut=0;S.cars=[];S.msgs=[];S.pay=[];S.news=[];S.hist=[];S.nf=null;S.lb=null;S.pt=0;S.srv=[];S.dl={last:"",streak:0,hist:[],unl:[]};S.unl=[];S.rl={};S.rpb=0;S.rpl=1;S.ach={};S.sh=[];S.achn=0;S.pf={nick:"",bio:"",nt:0,av:{k:"sys",id:"a1"},fr:"f0",reg:Date.now(),un:{},pv:{bio:1,stats:1,coll:1,room:1,visits:1,list:1}};
 // Локально сохраняются только настройки интерфейса и оформление профиля.
 try{var _prefs=JSON.parse(localStorage.getItem("rzr_prefs")||"null");if(_prefs){if(_prefs.set)S.set=_prefs.set;if(_prefs.tut!=null)S.tut=_prefs.tut;if(_prefs.pf)S.pf=_prefs.pf}}catch(e){}
 function save(){try{localStorage.setItem("rzr_prefs",JSON.stringify({set:S.set,tut:S.tut,pf:S.pf}))}catch(e){}try{if(socialClient)syncOnlineProfile().catch(function(e){console.warn("Profile sync:",e)})}catch(e){}}
@@ -888,8 +888,28 @@ h+="<div class='chips' style='padding:0;margin-top:10px'><button class='chip on'
 var pv=S.pf.pv;h+="<div class='pcg'><b>🔒 Приватность профиля</b>"+[["bio","Показывать описание"],["stats","Показывать статистику"],["coll","Показывать коллекции"],["room","Разрешить выставочную комнату"],["visits","Показывать мои посещения другим"],["list","Показывать список посетителей мне"]].map(function(x){return "<label class='pvl'><span>"+x[1]+"</span><input type='checkbox' data-pv='"+x[0]+"'"+(pv[x[0]]?" checked":"")+"></label>"}).join("")+"<small style='display:block;margin-top:6px;color:#cbbfe0'>Настройки сохраняются и применятся, когда профиль смогут открывать другие игроки.</small></div></div>";
 s.innerHTML=h;s.classList.add("on");if(socialClient)socVisitors();el("pfb").onclick=function(){pfo=false;s.classList.remove("on")};el("pfi").onclick=function(){toast("Все показатели считаются по реальным игровым действиям")};
 el("pfav").onclick=function(){avSel=null;avOpen()};el("pfnk").onclick=nickEdit;el("pfbi").onclick=bioEdit;el("pfsh").onclick=function(){pfo=false;s.classList.remove("on");ash="shelf";ashe=true;acOpen()};el("pft1").onclick=function(){pfo=false;s.classList.remove("on");ash="mine";acOpen()};
-el("pft2").onclick=function(){socVisitors()};el("pft3").onclick=function(){socMyRatings()};el("pft4").onclick=function(){toast("Коллекции появятся в следующем обновлении")};
+el("pft2").onclick=function(){socVisitors()};el("pft3").onclick=function(){socMyRatings()};el("pft4").onclick=function(){collOpen()};
 s.querySelectorAll("[data-pv]").forEach(function(c){c.onchange=function(){S.pf.pv[c.dataset.pv]=c.checked?1:0;save()}})}
+/* Коллекции игрока — награды, выданные сервером */
+var collTab="all";
+function collOpen(tab){
+ collTab=tab||collTab||"all";
+ var box=el("socbox");if(!box)return;
+ var rows=Array.isArray(S.unl)?S.unl:[];
+ var names={item:"Предметы",trophy:"Кубки",title:"Титулы"};
+ var filtered=rows.filter(function(u){return collTab==="all"||u.kind===collTab});
+ var counts={all:rows.length,item:0,trophy:0,title:0};rows.forEach(function(u){if(counts[u.kind]!=null)counts[u.kind]++});
+ var html="<b>🎁 Мои коллекции</b><div class='chips' style='padding:8px 0;display:flex;flex-wrap:wrap;gap:6px'>"+
+ [["all","Все"],["item","💎 Предметы"],["trophy","🏆 Кубки"],["title","👑 Титулы"]].map(function(t){return "<button class='chip"+(collTab===t[0]?" on":"")+"' data-ct='"+t[0]+"'>"+t[1]+" · "+counts[t[0]]+"</button>"}).join("")+"</div>";
+ if(!filtered.length)html+="<div class='pcg' style='text-align:center;padding:18px 10px'><div style='font-size:34px'>🎁</div><b>Пока коллекция пуста</b><br><small>Предметы, кубки и титулы можно получать за ежедневные награды и серии входов.</small></div>";
+ else html+="<div style='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px'>"+filtered.map(function(u){
+  var kind=u.kind,ref=String(u.ref||""),item=kind==="item",trophy=kind==="trophy",emoji=item?(ref==="epic"?"🔮":"💎"):trophy?"🏆":"👑";
+  var label=item?(ref==="epic"?"Эпический предмет":"Редкий предмет"):trophy?({week:"Кубок недели",streak7:"Кубок серии 7 дней",streak100:"Кубок серии 100 дней",rep10:"Кубок репутации"}[ref]||"Коллекционный кубок"):({regular:"Постоянный житель",veteran:"Ветеран района",head:"Глава квартала"}[ref]||"Почётный титул");
+  var src=String(u.source||"").replace(/^daily/,"Ежедневная награда · день ").replace(/^streak/,"Серия входов · ");
+  return "<div class='pcg' style='margin:0;text-align:center;min-width:0'><div style='font-size:34px;margin:4px'>"+emoji+"</div><b>"+label+"</b><br><small style='color:var(--mut)'>"+(src||"Награда района")+"</small></div>";
+ }).join("")+"</div>";
+ box.innerHTML=html;box.querySelectorAll("[data-ct]").forEach(function(b){b.onclick=function(){collOpen(b.dataset.ct)}});
+}
 /* Подключение социальных функций Supabase */
 var socialClient=null,marketClient=null,gameClient=null,socialError="",profileSyncKey="",lastSocialMetric="earned";
 async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg"},kind=a.k==="img"?"img":a.k==="sys"?"sys":"tg",data=kind==="img"?(a.d||""):kind==="sys"?(a.id||"a1"):null;if(data&&data.length>900000){toast("Фото слишком большое для онлайн-профиля");data=null;kind="tg"}var p={display_name:S.pf.nick||null,bio:S.pf.bio||"",avatar_kind:kind,avatar_data:data,avatar_frame:S.pf.fr||null},key=JSON.stringify(p);if(key===profileSyncKey)return;await socialClient.updateMyProfile(p);profileSyncKey=key}
@@ -909,12 +929,13 @@ function applyServerBootstrap(data){
  S.cars=(data.cars||[]).map(function(c){return {u:c.id,m:c.model_id,g:c.garage_id,cond:Number(c.condition||0),status:c.status}});
  S.pend=0;S.pay=(data.rent||[]).map(function(x){return {id:x.id,src:x.source,amt:Number(x.amount||0),t:x.created_at,cl:0}});S.msgs=(data.notifications||[]).map(function(x){return {k:(x.kind==="message"||x.kind==="rent"?"m":"n"),av:x.kind==="rent"?"💵":x.kind==="alert"?"⚠️":"🔔",from:x.from_name||"Район",text:String(x.body||""),t:x.created_at?new Date(x.created_at).getTime():Date.now(),read:!!x.read_at,act:null}});S.cl={};(data.claims||[]).forEach(function(x){S.cl[x.period&&x.period!=="1970-01-01"?x.task_id+"@"+String(x.period).slice(0,10):x.task_id]=1});
  if(data.streak)S.dl={last:data.streak.last_day||"",streak:Number(data.streak.streak||0),hist:[],unl:[]};
+ S.unl=(data.unlocks||[]).map(function(u){return {id:u.id,kind:u.kind,ref:u.ref,source:u.source}});
  if(data.business)S.bz=data.business;
  if(data.rep){S.rpb=Number(data.rep.points||0);S.rpl=Math.max(1,Number(data.rep.level||1));S.rl={};for(var repLevel=2;repLevel<=S.rpl;repLevel++)S.rl[repLevel]=1;}
  save();render();tick();tasks();
 }
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=business-reputation-level-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.js?v=collections-server-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   var eventStatus=await gameClient.getRandomEvent(wxcur,season()==="winter");if(eventStatus&&eventStatus.available&&eventStatus.event_id){S.ev={id:eventStatus.event_id,i:Number(eventStatus.event_key)};evShow()}var mgStatus=await gameClient.minigameStatus();S.mgc=Number(mgStatus.games_played||0);if(S.db)S.db.mg=Number(mgStatus.daily_base||0);S.mg={};Object.keys(mgStatus.games||{}).forEach(function(k){S.mg[k]=new Date(mgStatus.games[k]).getTime()});
   var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});S.sh=await gameClient.myAchievementShelf();render();
