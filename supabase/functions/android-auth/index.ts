@@ -23,8 +23,13 @@ function response(body: unknown, status = 200) {
 }
 
 function isTelegramAccount(email: string | null | undefined): email is string {
-  return typeof email === "string" &&
-    /^telegram_[0-9]+@users\.telegram\.local$/i.test(email);
+  // Production Telegram accounts were originally created with the legacy
+  // tg<ID>@telegram.local address. Accept that format as well as the newer
+  // telegram_<ID>@users.telegram.local format without changing any accounts.
+  return typeof email === "string" && (
+    /^tg[0-9]+@telegram\.local$/i.test(email) ||
+    /^telegram_[0-9]+@users\.telegram\.local$/i.test(email)
+  );
 }
 
 function bearerToken(req: Request): string | null {
