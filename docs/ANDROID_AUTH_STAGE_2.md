@@ -35,7 +35,7 @@ Allow an existing Telegram player to authorize the Android app without creating 
 
 ## Deliberate limitations
 
-- The Telegram screen for displaying a pairing code and the Android sign-in screen are not wired into the main UI in this stage. The reusable client functions and server endpoint are prepared first; UI integration is the next stage.
+- The Telegram profile now includes a button to create and copy a pairing code. The Capacitor Android app shows a dedicated sign-in screen when no valid Supabase session is stored. After a successful first login, the session is reused on later launches.
 - This change does not deploy the migration or Edge Function to production.
 - The Telegram authentication function, main game HTML, player data, and Scriptable admin panel are not modified.
 - Android login should be tested against a staging/local environment before enabling the production migration and deploying the Edge Function.
