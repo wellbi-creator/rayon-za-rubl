@@ -351,10 +351,14 @@ async function notificationScreen(targetUser) {
   const kind = await ask("Тип уведомления","Например: info, reward, warning, event.","info","info");
   if (kind === null) return;
   const target = targetUser || null;
+  if (!target) {
+    const confirm = await choose("Подтвердить рассылку","Сообщение будет отправлено всем игрокам. Продолжить?",["Отправить всем","Отмена"]);
+    if (confirm !== 0) return;
+  }
   const result = await rpc("admin_send_notification",{
     p_kind:kind.trim() || "info",p_title:title,p_body:body,p_target_user:target
   });
-  await showMessage("Уведомление отправлено",target ? "Сообщение отправлено выбранному игроку." : "Рассылка отправлена всем игрокам. ID: " + result.id);
+  await showMessage("Уведомление отправлено",target ? "Сообщение отправлено выбранному игроку." : "Получателей: " + fmt(result.sent));
 }
 async function auditScreen() {
   const data = await rpc("admin_list_audit",{p_limit:50,p_offset:0});
