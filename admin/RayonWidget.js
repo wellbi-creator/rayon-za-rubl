@@ -111,7 +111,7 @@ function addMetric(parent, icon, value, label, valueSize) {
   card.backgroundColor = new Color("#14243B");
   card.cornerRadius = 11;
   card.setPadding(6, 9, 5, 8);
-  card.size = new Size(0, 47);
+  card.size = new Size(151, 47);
 
   const top = card.addStack();
   top.centerAlignContent();
