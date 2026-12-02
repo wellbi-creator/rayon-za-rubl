@@ -1,0 +1,62 @@
+begin;
+select plan(10);
+
+insert into auth.users (id, aud, role, email)
+values (
+  '00000000-0000-0000-0000-00000000a201',
+  'authenticated',
+  'authenticated',
+  'telegram_9201@users.telegram.local'
+);
+
+insert into public.android_link_codes (code_hash, user_id, expires_at)
+values
+  (repeat('a', 64), '00000000-0000-0000-0000-00000000a201', now() + interval '10 minutes'),
+  (repeat('b', 64), '00000000-0000-0000-0000-00000000a201', now() - interval '1 minute');
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.android_link_codes'::regclass),
+  'link codes table has RLS enabled'
+);
+select ok(
+  not has_table_privilege('anon', 'public.android_link_codes', 'SELECT'),
+  'anon cannot read link codes'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.android_link_codes', 'SELECT'),
+  'authenticated cannot read link codes'
+);
+select ok(
+  not has_function_privilege('anon', 'public.consume_android_link_code(text)', 'EXECUTE'),
+  'anon cannot consume link codes'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.consume_android_link_code(text)', 'EXECUTE'),
+  'authenticated cannot consume link codes'
+);
+select ok(
+  has_function_privilege('service_role', 'public.consume_android_link_code(text)', 'EXECUTE'),
+  'service_role can consume link codes'
+);
+select ok(
+  has_table_privilege('service_role', 'public.android_link_codes', 'INSERT'),
+  'service_role can create link codes'
+);
+select is(
+  public.consume_android_link_code(repeat('a', 64)),
+  '00000000-0000-0000-0000-00000000a201'::uuid,
+  'valid code returns the existing player UUID'
+);
+select is(
+  public.consume_android_link_code(repeat('a', 64)),
+  null::uuid,
+  'a consumed code cannot be reused'
+);
+select is(
+  public.consume_android_link_code(repeat('b', 64)),
+  null::uuid,
+  'an expired code is rejected'
+);
+
+select * from finish();
+rollback;
