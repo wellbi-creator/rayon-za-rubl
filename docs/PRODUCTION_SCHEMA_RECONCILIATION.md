@@ -153,3 +153,18 @@ The next candidate keeps all 44 exact production migration version/name pairs in
 This allows a clean local reset to replay the no-op historical version markers, then create the current production schema from the snapshot, while preserving the version inventory expected by the remote database. It avoids `migration repair` and avoids any production migration-history mutation.
 
 This revised approach is still a candidate until both the local schema comparison and production `db push --dry-run` succeed. The commit/archive step is gated behind those checks.
+
+
+## Revised baseline verification — passed
+
+The compatibility candidate passed on GitHub Actions run [46958596961](https://github.com/wellbi-creator/rayon-za-rubl/actions/runs/46958596961):
+
+- Fresh local Supabase stack started successfully on PostgreSQL 17.
+- `supabase db reset` completed successfully, including the static catalog seed.
+- Rebuilt schema matched the production snapshot for 47 tables, 95 functions, 42 policies, 4 custom public triggers, 47 RLS-enabled tables, 33 explicit index definitions, and 194 constraints.
+- Production `supabase db push --dry-run` returned: `Remote database is up to date.`
+- No production migration was pushed and no production migration-history row was changed.
+
+The verified baseline and compatibility version markers were committed to `rustore-android` at commit `390898ecb1e34249abc142091904fa4ae931857c`. The active migration directory now has 44 versioned files: 43 comment-only placeholders matching the existing production history, plus the full schema baseline at version `20261202174811`. The original 43 SQL migration files remain preserved in `supabase/migrations_archive/legacy-20261202/`.
+
+The `main` branch has not been merged or changed by this baseline commit. `admin/RayonAdmin.js` is byte-for-byte unchanged between `main` and `rustore-android` (same Git blob SHA). Production game data, Auth records, admin roles, and admin RPCs were not modified.
