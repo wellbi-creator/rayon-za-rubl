@@ -147,3 +147,8 @@ $function$;
 
 revoke all on function public.admin_racing_monitoring_snapshot(integer,integer) from public, anon;
 grant execute on function public.admin_racing_monitoring_snapshot(integer,integer) to authenticated;
+
+create index if not exists player_racing_results_created_at_idx
+  on public.player_racing_results(created_at desc);
+create index if not exists player_racing_sessions_started_status_idx
+  on public.player_racing_sessions(started_at desc,status);
