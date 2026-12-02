@@ -399,7 +399,7 @@ round()}
 var bzo=false,BZ=[{id:"kiosk",n:"Киоск",i:"🏪",d:"Пресса, вода, семечки.",c:60000,r:1500,lv:3},{id:"pick",n:"Пункт выдачи",i:"📮",d:"Посылки со всего города.",c:100000,r:2500,lv:4},{id:"work",n:"Мастерская",i:"🔧",d:"Ремонт всего подряд.",c:150000,r:3800,lv:5},{id:"shop",n:"Продуктовый магазин",i:"🛒",d:"Хлеб, молоко, пельмени.",c:200000,r:5000,lv:5},{id:"cafe",n:"Кафе «У Зины»",i:"☕",d:"Пирожки и чай из самовара.",c:350000,r:9000,lv:7}];
 TK.push({id:"n8",c:"Обычные",n:"Открыть первый бизнес",d:"Киоск или любое предприятие в «Бизнесе».",k:"bz",t:1,b:15000,x:40},{id:"n9",c:"Обычные",n:"Помочь району",d:"Решите три события в районе.",k:"evc",t:3,b:10000,x:30},{id:"l8",c:"Долгосрочные",n:"Предприниматель",d:"Откройте три предприятия.",k:"bz",t:3,b:100000,x:150});
 function brate(){return BZ.reduce(function(a,b){return a+(S.bz[b.id]||0)*b.r},0)}
-function bzr(){bzo=true;var s=el("bz"),lv=Math.floor(S.xp/100)+1,h="<div class='art' style='background:#3b3347;height:80px'><button class='back' id='bk'>← Назад</button></div><div class='sb'><h2 style='margin:0'>Бизнес района</h2><small style='color:var(--mut)'>Пассивный доход идёт в общую аренду (накапливается до 8 часов). Улучшения до 3 уровня.</small>";
+function bzr(){bzo=true;var s=el("bz"),lv=Number(S.rpl||1),h="<div class='art' style='background:#3b3347;height:80px'><button class='back' id='bk'>← Назад</button></div><div class='sb'><h2 style='margin:0'>Бизнес района</h2><small style='color:var(--mut)'>Пассивный доход идёт в общую аренду (накапливается до 8 часов). Улучшения до 3 уровня.</small>";
 BZ.forEach(function(b){var l=S.bz[b.id]|0,up=Math.round(b.c*.8*l),a;
 if(!l)a=lv<b.lv?"<small>🔒 Откроется на "+b.lv+" уровне</small>":"<button class='btn' data-b='"+b.id+"' "+(S.bal<b.c?"disabled":"")+">Открыть · "+fmt(b.c)+" ₽</button>";
 else a="<small>Ур. "+l+" · +"+fmt(b.r*l)+" ₽/ч</small>"+(l>=3?"<button class='btn' disabled>Максимум</button>":"<button class='btn' data-b='"+b.id+"' "+(S.bal<up?"disabled":"")+">Улучшить · "+fmt(up)+" ₽</button>");
@@ -914,7 +914,7 @@ function applyServerBootstrap(data){
  save();render();tick();tasks();
 }
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=business-server-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.js?v=business-reputation-level-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   var eventStatus=await gameClient.getRandomEvent(wxcur,season()==="winter");if(eventStatus&&eventStatus.available&&eventStatus.event_id){S.ev={id:eventStatus.event_id,i:Number(eventStatus.event_key)};evShow()}var mgStatus=await gameClient.minigameStatus();S.mgc=Number(mgStatus.games_played||0);if(S.db)S.db.mg=Number(mgStatus.daily_base||0);S.mg={};Object.keys(mgStatus.games||{}).forEach(function(k){S.mg[k]=new Date(mgStatus.games[k]).getTime()});
   var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});S.sh=await gameClient.myAchievementShelf();render();
