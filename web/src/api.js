@@ -48,6 +48,7 @@ export const api = {
   claimRent: (id = null) => call("claim_rent", { p_id: id }),
   startDistrict: (id) => call("start_district", { p_obj: id }),
   buyBusiness: (id) => call("buy_business", { p_business: id }),
+  setMyTitle: (title) => call("set_my_title", { p_title: title }),
   talk: () => call("bump_talk"),
   readAll: () => call("mark_notifications_read"),
   resetMyGame: () => call("reset_my_game"),
