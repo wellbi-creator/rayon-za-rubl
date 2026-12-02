@@ -739,7 +739,25 @@ function medal(a,got,sz){return "<svg viewBox='0 0 100 100' style='width:"+sz+"p
 function acCard(a){var got=!!S.ach[a.id],sec=a.sec&&!got,v=Math.min(a.t,AM(a.k)),rc=RC[a.r],bg=got?"linear-gradient(160deg,"+rc+"ee,"+rc+"88)":"#3a3149",col=got?"#2a1a05":"#d3c8e6";
 return "<div class='ak' data-ad='"+a.id+"' style='background:"+bg+";color:"+col+";border:2px solid "+(got?rc:"#51456a")+"'>"+(got&&a.tier!=null?"<span class='tb2'>"+TN[a.tier]+"</span>":"")+medal(a,got,58)+"<b>"+(sec?"Секретное достижение":a.n)+"</b><div>"+(sec?"Условия скрыты":a.d)+"</div>"+(got?"<span class='stp'>★ Получено</span><div>"+new Date(S.ach[a.id]).toLocaleDateString("ru-RU")+"</div>":sec?"<div style='margin-top:4px'>🔒</div>":"<div class='bar' style='margin-top:5px;height:9px'><i style='width:"+Math.round(v/a.t*100)+"%'></i></div><div>"+fmt(v)+" / "+fmt(a.t)+"</div>")+"</div>"}
 function acDetail(id){var a=ACI(id),got=!!S.ach[id],sec=a.sec&&!got,m=el("lvm");m.innerHTML="<div class='box lvb'><div style='display:flex;justify-content:center'>"+medal(a,got,110)+"</div><h2 style='margin:6px 0 0'>"+(sec?"Секретное достижение":a.n)+"</h2><div style='color:"+RC[a.r]+";font-weight:700'>"+RN[a.r]+(a.tier!=null?" · "+TN[a.tier]:"")+" · "+a.cat+"</div><p style='margin:8px 0'>"+(sec?"Условия скрыты до получения":a.d)+"</p><div class='pcg'>Награда: 💰 "+fmt(a.m)+" ₽ · ⭐ "+a.x+" · 🏘 +"+a.p+" реп.<br><small>"+(got?"Получено "+new Date(S.ach[id]).toLocaleDateString("ru-RU"):sec?"Секретное":"Прогресс: "+fmt(Math.min(a.t,AM(a.k)))+" / "+fmt(a.t))+"</small></div><button class='btn' style='width:100%' id='lvo'>Закрыть</button></div>";m.classList.add("on");el("lvo").onclick=function(){m.classList.remove("on")}}
-function acCheck(){/* Награды достижений начисляет сервер. */}function shelfSvg(){var cx=[70,180,290],ys=[100,200],h="<svg viewBox='0 0 360 230' style='width:100%;display:block;border-radius:18px;box-shadow:0 6px 14px #0006'><defs><linearGradient id='sw' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#7a5440'/><stop offset='1' stop-color='#4a3226'/></linearGradient></defs><rect width='360' height='230' fill='url(#sw)'/>";
+var acChecking=false;
+async function acCheck(){
+ if(!gameClient||acChecking)return;
+ acChecking=true;
+ try{
+  var result=await gameClient.checkAchievements();
+  var fresh=await gameClient.myAchievements();
+  var prev=S.ach||{},next={};
+  (fresh||[]).forEach(function(a){next[a.achievement_id]=a.earned_at});
+  S.ach=next;
+  var newly=(result&&result.new)||[];
+  newly.forEach(function(a){
+   var info=ACI(a.id),name=info?info.n:a.id;
+   msg("Достижение получено","🏆 Вы получили достижение «"+name+"»! Награда: "+fmt(Number(a.reward||0))+" ₽, ⭐ "+Number(a.xp||0)+", 🏘 +"+Number(a.rep||0)+" к репутации.","🏆","ach","n");
+  });
+  if(newly.length){toast("🏆 Получено достижение: "+((ACI(newly[0].id)||{}).n||newly[0].id));render();if(aco)acBody();avCheck()}
+ }catch(e){console.warn("Achievement check:",e)}
+ finally{acChecking=false}
+}function shelfSvg(){var cx=[70,180,290],ys=[100,200],h="<svg viewBox='0 0 360 230' style='width:100%;display:block;border-radius:18px;box-shadow:0 6px 14px #0006'><defs><linearGradient id='sw' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#7a5440'/><stop offset='1' stop-color='#4a3226'/></linearGradient></defs><rect width='360' height='230' fill='url(#sw)'/>";
 for(var r=0;r<2;r++){h+="<rect x='10' y='"+ys[r]+"' width='340' height='10' rx='3' fill='#8a5a2a'/><rect x='10' y='"+(ys[r]+10)+"' width='340' height='5' fill='#3a2418'/>";for(var c=0;c<3;c++){var id=S.sh[r*3+c],a=id&&ACI(id),x=cx[c];if(a)h+="<polygon points='"+(x-10)+",0 "+(x+10)+",0 "+(x+46)+","+ys[r]+" "+(x-46)+","+ys[r]+"' fill='#ffe9a8' opacity='.13'/><svg x='"+(x-34)+"' y='"+(ys[r]-70)+"' width='68' height='68' viewBox='0 0 100 100'>"+medalInner(a,true)+"</svg>";else h+="<circle cx='"+x+"' cy='"+(ys[r]-34)+"' r='24' fill='none' stroke='#ffffff44' stroke-dasharray='4 4' stroke-width='2'/><text x='"+x+"' y='"+(ys[r]-26)+"' font-size='22' text-anchor='middle' fill='#ffffff66'>+</text>"}}
 return h+"<g fill='#3f8a4a'><ellipse cx='20' cy='92' rx='9' ry='16'/><ellipse cx='340' cy='192' rx='9' ry='16'/></g></svg>"}
 function acShelf(){S.sh=S.sh.filter(function(id,i){return S.ach[id]&&S.sh.indexOf(id)===i}).slice(0,6);var got=ACH.filter(function(a){return S.ach[a.id]}),h="<div style='text-align:center'><span class='pill' style='display:inline-block;margin:8px 0'>Моя выставочная <b style='color:#ffd45a'>полка</b> · "+S.sh.length+"/6</span></div>"+shelfSvg()+"<div class='pcg' style='display:flex;gap:10px;align-items:center;margin-top:8px'><small style='flex:1'>Выберите достижения, которые будут отображаться на вашей полке</small><button class='btn' id='ase' style='padding:8px 12px'>"+(ashe?"Готово":"Настроить")+"</button></div>";
@@ -892,7 +910,7 @@ function applyServerBootstrap(data){
  save();render();tick();tasks();
 }
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=tasks-fix-20261205");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.js?v=achievements-live-20261206");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});render();
   var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";await syncOnlineProfile();socVisitors();
