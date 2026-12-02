@@ -768,13 +768,14 @@ function acAll(){return "<input class='ac-in' id='acs' placeholder='🔍 Пои�
 function acList(){var q=acq.toLowerCase(),L=ACH.filter(function(a){var got=!!S.ach[a.id];if(acf.c&&a.cat!==acf.c)return false;if(acf.r!==""&&String(a.r)!==acf.r)return false;if(acf.s==="g"&&!got)return false;if(acf.s==="l"&&got)return false;if(q){var t=(a.sec&&!got)?"секретное достижение":(a.n+" "+a.d).toLowerCase();if(t.indexOf(q)<0)return false}return true});
 el("acl").innerHTML=(L.length?"<div class='ag'>"+L.map(acCard).join("")+"</div>":"<div class='pcg' style='margin-top:8px'>Ничего не найдено.</div>");bindAd()}
 function bindAd(){el("ac").querySelectorAll("[data-ad]").forEach(function(b){b.onclick=function(){acDetail(b.dataset.ad)}})}
+async function persistAchievementShelf(){if(!gameClient)throw new Error("Нет подключения к серверу");S.sh=await gameClient.setAchievementShelf(S.sh);return S.sh}
 function acBody(){var m=el("acm");m.innerHTML=ash==="shelf"?acShelf():ash==="mine"?acMine():acAll();
 if(ash==="all"){acList();el("acs").oninput=function(){acq=this.value;acList()};el("acc").onchange=function(){acf.c=this.value;acList()};el("acr").onchange=function(){acf.r=this.value;acList()};el("acz").onchange=function(){acf.s=this.value;acList()}}else bindAd();
 var se=el("ase");if(se)se.onclick=function(){ashe=!ashe;acBody()};
-m.querySelectorAll("[data-sa]").forEach(function(b){b.onclick=function(){var id=b.dataset.sa;if(S.ach[id]&&S.sh.length<6&&S.sh.indexOf(id)<0){S.sh.push(id);save();acBody()}else if(S.sh.length>=6)toast("На полке только 6 мест")}});
-m.querySelectorAll("[data-sx]").forEach(function(b){b.onclick=function(){S.sh.splice(+b.dataset.sx,1);save();acBody()}});
-m.querySelectorAll("[data-sl]").forEach(function(b){b.onclick=function(){var i=+b.dataset.sl;if(i>0){var t=S.sh[i];S.sh[i]=S.sh[i-1];S.sh[i-1]=t;save();acBody()}}});
-m.querySelectorAll("[data-sr]").forEach(function(b){b.onclick=function(){var i=+b.dataset.sr;if(i<S.sh.length-1){var t=S.sh[i];S.sh[i]=S.sh[i+1];S.sh[i+1]=t;save();acBody()}}})}
+m.querySelectorAll("[data-sa]").forEach(function(b){b.onclick=async function(){var id=b.dataset.sa;if(!S.ach[id]||S.sh.indexOf(id)>=0)return;if(S.sh.length>=6){toast("На полке только 6 мест");return}S.sh.push(id);b.disabled=true;try{await persistAchievementShelf();acBody()}catch(e){S.sh.pop();toast(e.message||"Не удалось сохранить полку");acBody()}}});
+m.querySelectorAll("[data-sx]").forEach(function(b){b.onclick=async function(){var old=S.sh.slice();S.sh.splice(+b.dataset.sx,1);b.disabled=true;try{await persistAchievementShelf();acBody()}catch(e){S.sh=old;toast(e.message||"Не удалось сохранить полку");acBody()}}});
+m.querySelectorAll("[data-sl]").forEach(function(b){b.onclick=async function(){var i=+b.dataset.sl;if(i>0){var old=S.sh.slice(),t=S.sh[i];S.sh[i]=S.sh[i-1];S.sh[i-1]=t;b.disabled=true;try{await persistAchievementShelf();acBody()}catch(e){S.sh=old;toast(e.message||"Не удалось сохранить порядок");acBody()}}}});
+m.querySelectorAll("[data-sr]").forEach(function(b){b.onclick=async function(){var i=+b.dataset.sr;if(i<S.sh.length-1){var old=S.sh.slice(),t=S.sh[i];S.sh[i]=S.sh[i+1];S.sh[i+1]=t;b.disabled=true;try{await persistAchievementShelf();acBody()}catch(e){S.sh=old;toast(e.message||"Не удалось сохранить порядок");acBody()}}}})}
 function acOpen(){aco=true;S.achn=0;save();var s=el("ac"),got=Object.keys(S.ach).length;s.innerHTML=hd2("Достижения","acb","aci")+"<div class='sb'><div class='chips' style='padding:0'>"+[["shelf","🏆 Полка"],["mine","⭐ Мои ("+got+")"],["all","🎁 Все ("+ACH.length+")"]].map(function(a){return "<button class='chip"+(a[0]===ash?" on":"")+"' data-at='"+a[0]+"'>"+a[1]+"</button>"}).join("")+"</div><div id='acm'></div></div>";s.classList.add("on");
 el("acb").onclick=function(){aco=false;s.classList.remove("on")};el("aci").onclick=function(){toast("Достижения выдаёт автоматически система, один раз за каждое")};
 s.querySelectorAll("[data-at]").forEach(function(b){b.onclick=function(){ash=b.dataset.at;acOpen()}});acBody()}
@@ -910,9 +911,9 @@ function applyServerBootstrap(data){
  save();render();tick();tasks();
 }
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=achievements-live-20261206");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.js?v=achievement-shelf-20261207");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
-  var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});render();
+  var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});S.sh=await gameClient.myAchievementShelf();render();
   var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";await syncOnlineProfile();socVisitors();
  }catch(e){socialError=e.message||"Ошибка входа";var st=el("socstatus");if(st)st.textContent="⚠ "+socialError;console.warn("Social connection:",e);
   var b=el("socbox");if(b)b.innerHTML="<b>👥 Посетители</b><br><small>Открой игру через Telegram для подключения. "+esc(e.message||"Ошибка входа")+"</small>";}
