@@ -9,6 +9,7 @@ on:
       - "package.json"
       - "capacitor.config.json"
       - "scripts/build-mobile.mjs"
+      - "scripts/configure-android-release.mjs"
       - ".github/workflows/android-build.yml"
 
 permissions:
@@ -66,6 +67,25 @@ jobs:
 
       - name: Build debug APK
         run: cd android && ./gradlew --no-daemon assembleDebug
+
+      - name: Configure unsigned RuStore release metadata
+        env:
+          VERSION_NAME: "1.0.0"
+          VERSION_CODE: "1"
+        run: node scripts/configure-android-release.mjs
+
+      - name: Build unsigned release APK and AAB
+        run: cd android && ./gradlew --no-daemon assembleRelease bundleRelease
+
+      - name: Upload unsigned RuStore release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: rayon-za-rubl-rustore-unsigned
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14
 
       # GitHub-hosted runners may not expose hardware KVM acceleration.
       # Force QEMU software emulation for this one diagnostic attempt.
