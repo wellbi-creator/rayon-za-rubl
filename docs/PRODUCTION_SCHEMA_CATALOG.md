@@ -19,6 +19,13 @@ Purpose: preserve a machine-derived inventory to reconstruct migrations safely. 
 - Columns: 337
 - Primary key definitions: 47
 - Foreign-key relationships reported: 82
+- Indexes: 89
+- Constraints: 194
+- Custom function definitions: 95
+- Function EXECUTE grants to non-owner roles: 89
+- Relation owner entries: 50
+- Triggers in public/internal/private/auth/storage: 15
+- RLS policies in public/internal/private/auth/storage: 42
 - Live migration records: 44
 - Extensions available in the Postgres build: 78 (installed in this project: 5)
 - Active Edge Functions: 1
@@ -364,6 +371,10 @@ The management API reports 78 extensions available in this Postgres build. Only 
 - `supabase_vault` (0.3.2)
 - `pg_stat_statements` (1.11)
 - `plpgsql` (1.0)
+
+## Read-only inventory coverage
+
+The checked SQL inventory was re-run successfully after extending it to capture custom policies and triggers on Supabase-managed `auth` and `storage` tables, relation/function owners, and non-owner function EXECUTE grants. The resulting object counts are recorded above. This remains metadata-only; it does not export user rows.
 
 ## Edge Functions
 
