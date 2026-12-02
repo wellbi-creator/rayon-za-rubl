@@ -12,7 +12,7 @@ end;
 $$;
 grant usage on schema public to authenticated;
 revoke all on function public.admin_dashboard_stats() from public, anon;
-grant execute on function public.admin_dashboard_stats() to authenticated;
+grant execute on function public.admin_dashboard_stats() to authenticated, authenticator;
 revoke all on function public.admin_dashboard_stats(uuid) from public, anon;
 grant execute on function public.admin_dashboard_stats(uuid) to authenticated;
 notify pgrst, 'reload schema';
