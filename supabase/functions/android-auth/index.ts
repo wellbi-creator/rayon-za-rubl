@@ -12,7 +12,7 @@ const corsHeaders = {
 };
 
 const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-const CODE_LENGTH = 12;
+const CODE_LENGTH = 6;
 const CODE_TTL_SECONDS = 10 * 60;
 
 function response(body: unknown, status = 200) {
@@ -158,6 +158,23 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body?.action === "redeem_code") {
+      // Six-character codes are protected by a database-backed per-IP attempt limit.
+      // Hash the address before storage so raw client IPs are never persisted.
+      const forwardedFor = req.headers.get("x-forwarded-for") ?? "";
+      const clientIp = (req.headers.get("cf-connecting-ip") ?? forwardedFor.split(",")[0] ?? "").trim() || "unknown";
+      const ipHash = await sha256Hex(clientIp);
+      const { data: allowed, error: rateLimitError } = await admin.rpc(
+        "consume_android_link_attempt",
+        { p_ip_hash: ipHash },
+      );
+      if (rateLimitError) {
+        console.error("android-auth rate limit failed:", rateLimitError.message);
+        return response({ error: "rate_limit_unavailable" }, 503);
+      }
+      if (allowed !== true) {
+        return response({ error: "too_many_attempts" }, 429);
+      }
+
       const code = typeof body.code === "string"
         ? body.code.toUpperCase().replace(/[\s-]/g, "")
         : "";
