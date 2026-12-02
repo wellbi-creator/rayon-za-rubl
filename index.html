@@ -753,8 +753,8 @@ async function raceFinish(reason){
   try{raceStats=await gameClient.racingStats();tasks()}catch(e){console.warn("Racing task progress:",e)}
   await raceRenderResult(result);
  }catch(e){
-  if(e.code==="racing_not_finished"&&reason==="finish"){
-   raceFinishing=false;raceLoopId=requestAnimationFrame(raceTick);return;
+  if(e.code==="racing_not_finished"&&(reason==="finish"||reason==="timeout")){
+   raceFinishing=false;setTimeout(function(){if(raceSession&&!racePaused)raceFinish(reason)},200);return;
   }
   raceFinishing=false;
   el("race").innerHTML="<div class='art' style='background:#3b3347;height:70px'><button class='back' id='race-error-back'>← Назад</button></div><div class='sb' style='text-align:center'><h2>Не удалось сохранить заезд</h2><p>"+esc(e.message||"Ошибка сервера")+"</p><button class='btn' id='race-error-abandon'>Завершить без награды</button></div>";
