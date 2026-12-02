@@ -81,10 +81,10 @@ jobs:
         env:
           VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
           VERSION_CODE: ${{ inputs.version_code || '1' }}
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+          ANDROID_KEY_ALIAS: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_KEY_ALIAS || '' }}
+          ANDROID_KEY_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_KEY_PASSWORD || '' }}
         run: |
           set -euo pipefail
           if [ -z "$ANDROID_KEYSTORE_BASE64" ] && [ -z "$ANDROID_KEYSTORE_PASSWORD" ] && [ -z "$ANDROID_KEY_ALIAS" ] && [ -z "$ANDROID_KEY_PASSWORD" ]; then
@@ -112,8 +112,8 @@ jobs:
       - name: Collect release files and checksums
         shell: bash
         env:
-          VERSION_NAME: ${{ inputs.version_name }}
-          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+          VERSION_CODE: ${{ inputs.version_code || '1' }}
         run: |
           set -euo pipefail
           OUT="release-artifacts"
@@ -146,7 +146,7 @@ jobs:
       - name: Upload RuStore release candidate
         uses: actions/upload-artifact@v4
         with:
-          name: rayon-za-rubl-rustore-${{ inputs.version_name }}
+          name: rayon-za-rubl-rustore-${{ inputs.version_name || '1.0.0' }}
           path: release-artifacts/
           if-no-files-found: error
           retention-days: 30
