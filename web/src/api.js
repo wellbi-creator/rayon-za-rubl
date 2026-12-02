@@ -84,4 +84,6 @@ export const market = {
   cancelListing: (listingId) => call("market_cancel_listing", { p_listing_id: listingId }),
   buyListing: (listingId) => call("market_buy_listing", { p_listing_id: listingId }),
   buyCar: (model) => call("buy_car", { p_model: model }),
+  moveCar: (carId, garageId) => call("move_car", { p_car: carId, p_garage: garageId }),
+  tradeIn: (carId) => call("trade_in", { p_car: carId }),
 };
