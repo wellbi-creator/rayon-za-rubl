@@ -94,7 +94,7 @@ async function signIn() {
   const data = await requestJSON(SUPABASE_URL + "/auth/v1/token?grant_type=password", "POST", {email:email,password:password}, null);
   saveSession(data);
   const s = readSession();
-  await rpcWithSession("admin_dashboard_stats", {}, s);
+  await rpcWithSession("admin_dashboard_snapshot_v2", {}, s);
   return true;
 }
 async function refreshSession(session) {
@@ -162,7 +162,7 @@ function playerTitle(p) {
 }
 async function dashboard() {
   const s = readSession();
-  const d = await rpcWithSession("admin_dashboard_stats", {}, s);
+  const d = await rpcWithSession("admin_dashboard_snapshot_v2", {}, s);
   const message =
     "Игроков: " + fmt(d.total_players) + "\n" +
     "Сейчас онлайн: " + fmt(d.online_players) + "\n" +
