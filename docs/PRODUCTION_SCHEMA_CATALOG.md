@@ -20,7 +20,7 @@ Purpose: preserve a machine-derived inventory to reconstruct migrations safely. 
 - Primary key definitions: 47
 - Foreign-key relationships reported: 82
 - Live migration records: 44
-- Extensions reported by extension inventory: 78
+- Extensions available in the Postgres build: 78 (installed in this project: 5)
 - Active Edge Functions: 1
 
 ## Tables and columns
@@ -357,94 +357,13 @@ Purpose: preserve a machine-derived inventory to reconstruct migrations safely. 
 
 ## Extension inventory
 
-The API lists 78 extensions available in this Postgres build; only these 5 are installed in the project:
+The management API reports 78 extensions available in this Postgres build. Only these 5 are installed in the project:
 
 - `pgcrypto` (1.3)
 - `uuid-ossp` (1.1)
 - `supabase_vault` (0.3.2)
 - `pg_stat_statements` (1.11)
 - `plpgsql` (1.0)
-
-Other available extensions are not installed. They are intentionally not listed here.
-
- (default 2.6, installed not reported)
-- `hypopg` (default 1.4.1, installed not reported)
-- `http` (default 1.6, installed not reported)
-- `amcheck` (default 1.4, installed not reported)
-- `fuzzystrmatch` (default 1.2, installed not reported)
-- `postgis` (default 3.3.7, installed not reported)
-- `pgaudit` (default 17.1, installed not reported)
-- `pg_buffercache` (default 1.5, installed not reported)
-- `tcn` (default 1.0, installed not reported)
-- `pg_cron` (default 1.6.4, installed not reported)
-- `postgis_tiger_geocoder` (default 3.3.7, installed not reported)
-- `lo` (default 1.1, installed not reported)
-- `pg_trgm` (default 1.6, installed not reported)
-- `postgis_raster` (default 3.3.7, installed not reported)
-- `cube` (default 1.5, installed not reported)
-- `postgis_topology` (default 3.3.7, installed not reported)
-- `rum` (default 1.3, installed not reported)
-- `pgrouting` (default 3.4.1, installed not reported)
-- `hstore` (default 1.8, installed not reported)
-- `pg_visibility` (default 1.2, installed not reported)
-- `pgjwt` (default 0.2.0, installed not reported)
-- `pgcrypto` (default 1.3, installed 1.3)
-- `vector` (default 0.8.2, installed not reported)
-- `refint` (default 1.0, installed not reported)
-- `tsm_system_time` (default 1.0, installed not reported)
-- `dict_int` (default 1.0, installed not reported)
-- `uuid-ossp` (default 1.1, installed 1.1)
-- `sslinfo` (default 1.2, installed not reported)
-- `wrappers` (default 0.6.3, installed not reported)
-- `supabase_vault` (default 0.3.2, installed 0.3.2)
-- `autoinc` (default 1.0, installed not reported)
-- `pg_partman` (default 5.3.1, installed not reported)
-- `isn` (default 1.2, installed not reported)
-- `address_standardizer_data_us` (default 3.3.7, installed not reported)
-- `pg_freespacemap` (default 1.2, installed not reported)
-- `pg_graphql` (default 1.6.3, installed not reported)
-- `plpgsql_check` (default 2.8, installed not reported)
-- `intarray` (default 1.5, installed not reported)
-- `pg_stat_monitor` (default 2.1, installed not reported)
-- `postgis_sfcgal` (default 3.3.7, installed not reported)
-- `address_standardizer` (default 3.3.7, installed not reported)
-- `index_advisor` (default 0.2.1, installed not reported)
-- `pg_hashids` (default 1.3.0-cd0e1b31d52b394a0df64079406a14a4f7387cd6, installed not reported)
-- `dblink` (default 1.2, installed not reported)
-- `pg_tle` (default 1.4.0, installed not reported)
-- `pageinspect` (default 1.12, installed not reported)
-- `bloom` (default 1.0, installed not reported)
-- `pg_walinspect` (default 1.1, installed not reported)
-- `seg` (default 1.4, installed not reported)
-- `moddatetime` (default 1.0, installed not reported)
-- `pgrowlocks` (default 1.2, installed not reported)
-- `pgstattuple` (default 1.5, installed not reported)
-- `pg_net` (default 0.20.4, installed not reported)
-- `btree_gist` (default 1.7, installed not reported)
-- `tsm_system_rows` (default 1.0, installed not reported)
-- `pgtap` (default 1.3.3, installed not reported)
-- `file_fdw` (default 1.0, installed not reported)
-- `postgres_fdw` (default 1.1, installed not reported)
-- `ltree` (default 1.3, installed not reported)
-- `unaccent` (default 1.1, installed not reported)
-- `pgmq` (default 1.5.1, installed not reported)
-- `btree_gin` (default 1.3, installed not reported)
-- `pgsodium` (default 3.1.8, installed not reported)
-- `earthdistance` (default 1.2, installed not reported)
-- `citext` (default 1.6, installed not reported)
-- `dict_xsyn` (default 1.0, installed not reported)
-- `insert_username` (default 1.0, installed not reported)
-- `pg_repack` (default 1.5.2, installed not reported)
-- `pg_stat_statements` (default 1.11, installed 1.11)
-- `intagg` (default 1.1, installed not reported)
-- `pg_prewarm` (default 1.2, installed not reported)
-- `pgroonga` (default 3.2.5, installed not reported)
-- `xml2` (default 1.1, installed not reported)
-- `tablefunc` (default 1.0, installed not reported)
-- `plpgsql` (default 1.0, installed 1.0)
-- `pgroonga_database` (default 3.2.5, installed not reported)
-- `pg_jsonschema` (default 0.3.3, installed not reported)
-- `pg_surgery` (default 1.0, installed not reported)
 
 ## Edge Functions
 
