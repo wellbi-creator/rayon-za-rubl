@@ -168,3 +168,16 @@ The compatibility candidate passed on GitHub Actions run [46958596961](https://g
 The verified baseline and compatibility version markers were committed to `rustore-android` at commit `390898ecb1e34249abc142091904fa4ae931857c`. The active migration directory now has 44 versioned files: 43 comment-only placeholders matching the existing production history, plus the full schema baseline at version `20261202174811`. The original 43 SQL migration files remain preserved in `supabase/migrations_archive/legacy-20261202/`.
 
 The `main` branch has not been merged or changed by this baseline commit. `admin/RayonAdmin.js` is byte-for-byte unchanged between `main` and `rustore-android` (same Git blob SHA). Production game data, Auth records, admin roles, and admin RPCs were not modified.
+
+
+## Routine CI after baseline recovery — passed
+
+After restoring routine database CI, GitHub Actions run [46960081934, attempt 2](https://github.com/wellbi-creator/rayon-za-rubl/actions/runs/46960081934) completed successfully:
+
+- Web syntax checks: passed.
+- Telegram Edge Function type-check: passed.
+- `supabase start`: passed.
+- `supabase db reset`: passed using the 44 version markers, production baseline, and static seed.
+- pgTAP economy tests: **9/9 passed**.
+
+The existing economy test file had three incorrect `throws_ok` expectations: it treated the application error message as the SQLSTATE. The assertions now correctly expect SQLSTATE `P0001` and the respective application error messages (`story_property`, `already_owned`, `already_started`). This was a test-only correction; game RPC implementation was not changed.
