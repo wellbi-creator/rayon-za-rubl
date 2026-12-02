@@ -500,7 +500,7 @@ var raceMode="endless",raceDifficulty="easy",raceSelectedCar=null,raceStats=null
 var raceSession=null,raceActions=[],raceObjects=[],raceObjectIndex=0,raceLane=1,raceLaneVisual=1;
 var raceStartPerf=0,raceCurrentDistance=0,raceCoinsCount=0,raceCoinsValue=0,raceCollisions=0;
 var raceLoopId=null,racePaused=false,racePauseReason="manual",raceFinishing=false,racePauseBusy=false;
-var raceCanvas=null,raceCtx=null,raceLastActionAt=0,raceVisibilityHandler=null,raceTouchX=null;
+var raceCanvas=null,raceCtx=null,raceLastActionAt=0,raceVisibilityHandler=null,raceResizeHandler=null,raceTouchX=null;
 var RACE_DIFF=[["easy","Лёгкий"],["medium","Средний"],["hard","Сложный"],["expert","Экспертный"]];
 var RACE_CLASS={economy:"Эконом",comfort:"Комфорт",business:"Бизнес",suv:"Внедорожник",sport:"Спорт",premium:"Премиум"};
 function raceRecord(mode,difficulty){var a=(raceStats&&raceStats.records)||[];return a.filter(function(x){return x.mode===mode&&x.difficulty===difficulty})[0]||null}
@@ -579,7 +579,7 @@ function raceRenderGame(){
  s.innerHTML=h;s.classList.add("on");
  raceCanvas=el("race-canvas");raceCtx=raceCanvas.getContext("2d");
  function sizeCanvas(){var rect=raceCanvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);raceCanvas.width=Math.max(1,Math.floor(rect.width*dpr));raceCanvas.height=Math.max(1,Math.floor(rect.height*dpr));raceCtx.setTransform(dpr,0,0,dpr,0,0)}
- sizeCanvas();
+ sizeCanvas();raceResizeHandler=sizeCanvas;window.addEventListener("resize",raceResizeHandler);
  el("race-pause-btn").onclick=function(){racePause(false)};
  el("race-game-back").onclick=function(){racePause(false)};
  el("race-left").onclick=function(){raceMove(-1)};
@@ -718,6 +718,7 @@ async function raceAbandon(){
 function raceCleanup(){
  if(raceLoopId)cancelAnimationFrame(raceLoopId);raceLoopId=null;
  if(raceVisibilityHandler){document.removeEventListener("visibilitychange",raceVisibilityHandler);raceVisibilityHandler=null}
+ if(raceResizeHandler){window.removeEventListener("resize",raceResizeHandler);raceResizeHandler=null}
  raceSession=null;racePaused=false;raceFinishing=false;raceActions=[];raceObjects=[];raceCanvas=null;raceCtx=null;
 }
 function raceShowExpired(){
@@ -745,8 +746,9 @@ async function raceRenderResult(result){
  var medal=result.medal==="gold"?"🥇 Золото":result.medal==="silver"?"🥈 Серебро":result.medal==="bronze"?"🥉 Бронза":"";
  var s=el("race");
  if(raceVisibilityHandler){document.removeEventListener("visibilitychange",raceVisibilityHandler);raceVisibilityHandler=null}
+ if(raceResizeHandler){window.removeEventListener("resize",raceResizeHandler);raceResizeHandler=null}
  raceSession=null;raceFinishing=false;racePaused=false;
- s.innerHTML="<div class='art' style='background:linear-gradient(135deg,#344d5b,#252f42);height:70px'><button class='back' id='race-result-menu'>← Гонки</button></div><div class='sb' style='text-align:center'><div style='font-size:54px'>"+(result.successful?"🏆":"🚧")+"</div><h2 style='margin:0'>"+title+"</h2>"+(medal?"<div class='race-result-number'>"+medal+"</div>":"")+"<div class='race-card' style='text-align:left'><div class='row'><span>Дистанция</span><b>"+fmt(result.distance_m||0)+" м</b></div><div class='row'><span>Время</span><b>"+raceFmtTime(result.elapsed_ms||0)+"</b></div><div class='row'><span>Монеты</span><b>"+fmt(result.coins_count||0)+" · "+fmt(result.coins_value||0)+" ₽</b></div><div class='row'><span>Столкновения</span><b>"+(result.collisions||0)+"</b></div><div class='row'><span>Награда</span><b style='color:var(--acc)'>+"+fmt(result.reward||0)+" ₽</b></div><div class='row'><span>Рекорд</span><b>"+((result.new_record&&(result.mode!=="time"||result.successful))?"Новый рекорд!":"Сохранён")+"</b></div></div><button class='btn' id='race-repeat'>Повторить заезд</button><button class='btn' style='background:#51465f' id='race-result-back'>В меню гонок</button></div>";
+ s.innerHTML="<div class='art' style='background:linear-gradient(135deg,#344d5b,#252f42);height:70px'><button class='back' id='race-result-menu'>← Гонки</button></div><div class='sb' style='text-align:center'><div style='font-size:54px'>"+(result.successful?"🏆":"🚧")+"</div><h2 style='margin:0'>"+title+"</h2>"+(medal?"<div class='race-result-number'>"+medal+"</div>":"")+"<div class='race-card' style='text-align:left'><div class='row'><span>Дистанция</span><b>"+fmt(result.distance_m||0)+" м</b></div><div class='row'><span>Время</span><b>"+raceFmtTime(result.elapsed_ms||0)+"</b></div><div class='row'><span>Монеты</span><b>"+fmt(result.coins_count||0)+" · "+fmt(result.coins_value||0)+" ₽</b></div><div class='row'><span>Столкновения</span><b>"+(result.collisions||0)+"</b></div><div class='row'><span>Награда</span><b style='color:var(--acc)'>+"+fmt(result.reward||0)+" ₽</b></div><div class='row'><span>Рекорд</span><b>"+((result.new_record&&(result.mode!=="time"||result.successful)&&(result.mode!=="coins"||Number(result.coins_value)>0))?"Новый рекорд!":"Сохранён")+"</b></div></div><button class='btn' id='race-repeat'>Повторить заезд</button><button class='btn' style='background:#51465f' id='race-result-back'>В меню гонок</button></div>";
  el("race-result-menu").onclick=raceRenderModes;el("race-result-back").onclick=raceRenderModes;
  el("race-repeat").onclick=function(){raceChoose(raceMode)};
  try{raceStats=await gameClient.racingStats()}catch(e){}
