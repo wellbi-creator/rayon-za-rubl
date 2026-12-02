@@ -322,7 +322,6 @@ async function showDashboard(d) {
    <div class="item"><span>Журнал действий</span><span class="arrow">›</span></div>
   </div>
   <div class="panel"><b>Состояние панели</b><div class="status">Статистика загружается из Supabase при открытии панели.</div>
-   <button class="button" onclick="window.close()">Перейти к управлению</button>
   </div>
   </body></html>`;
   const web = new WebView();
