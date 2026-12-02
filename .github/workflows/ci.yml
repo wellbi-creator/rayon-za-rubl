@@ -73,7 +73,7 @@ jobs:
           cp supabase/migrations/*.sql /tmp/rayon-legacy-migrations/
           rm -f /tmp/rayon-baseline-candidate/supabase/migrations/*.sql
           while IFS='|' read -r version name; do
-            [[ -z "$version" || "$version" == \\#* ]] && continue
+            [[ -z "$version" || "$version" == \#* ]] && continue
             target="/tmp/rayon-baseline-candidate/supabase/migrations/${version}_${name}.sql"
             if [[ "$version" == "20261202174811" ]]; then
               cp /tmp/production-schema/production-schema.sql "$target"
@@ -171,7 +171,7 @@ jobs:
           mkdir -p supabase/migrations_archive/legacy-20261202
           git mv supabase/migrations/*.sql supabase/migrations_archive/legacy-20261202/
           while IFS='|' read -r version name; do
-            [[ -z "$version" || "$version" == \\#* ]] && continue
+            [[ -z "$version" || "$version" == \#* ]] && continue
             target="supabase/migrations/${version}_${name}.sql"
             if [[ "$version" == "20261202174811" ]]; then
               cp /tmp/production-schema/production-schema.sql "$target"
