@@ -77,6 +77,7 @@ export const api = {
   }),
   pauseRace: (sessionId) => call("pause_race", { p_session_id: sessionId }),
   resumeRace: (sessionId) => call("resume_race", { p_session_id: sessionId }),
+  abandonRace: (sessionId) => call("abandon_race", { p_session_id: sessionId }),
   racingStats: () => call("get_my_racing_stats"),
   racingLeaderboard: (metric = "distance", limit = 20) => call("get_racing_leaderboard", {
     p_metric: metric, p_limit: limit,
