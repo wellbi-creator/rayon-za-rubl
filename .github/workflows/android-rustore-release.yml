@@ -1,0 +1,134 @@
+name: Android RuStore release candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Версия приложения, например 1.0.0"
+        required: true
+        default: "1.0.0"
+        type: string
+      version_code:
+        description: "Целое число версии (при каждой публикации увеличивать)"
+        required: true
+        default: "1"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: false
+          packages: platform-tools
+
+      - name: Install Android build packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          fi
+          test -x "$SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare the same game web bundle
+        run: npm run build:mobile
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Configure version and optional release signing
+        shell: bash
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] && [ -z "$ANDROID_KEYSTORE_PASSWORD" ] && [ -z "$ANDROID_KEY_ALIAS" ] && [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "No Android signing secrets configured; producing unsigned release files."
+          elif [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            mkdir -p "$RUNNER_TEMP/android-signing"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/android-signing/release.keystore"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/android-signing/release.keystore" >> "$GITHUB_ENV"
+          else
+            echo "Android signing secrets are incomplete. Configure all four secrets or none." >&2
+            exit 1
+          fi
+          node scripts/configure-android-release.mjs
+
+      - name: Build release APK and Android App Bundle
+        run: cd android && ./gradlew --no-daemon clean assembleRelease bundleRelease
+
+      - name: Collect release files and checksums
+        shell: bash
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          OUT="release-artifacts"
+          mkdir -p "$OUT"
+          APK_DIR="android/app/build/outputs/apk/release"
+          AAB_DIR="android/app/build/outputs/bundle/release"
+          if [ -f "$APK_DIR/app-release.apk" ]; then
+            cp "$APK_DIR/app-release.apk" "$OUT/rayon-za-rubl-${VERSION_NAME}.apk"
+            echo "APK_SIGNING=signed" >> "$GITHUB_ENV"
+          elif [ -f "$APK_DIR/app-release-unsigned.apk" ]; then
+            cp "$APK_DIR/app-release-unsigned.apk" "$OUT/rayon-za-rubl-${VERSION_NAME}-unsigned.apk"
+            echo "APK_SIGNING=unsigned" >> "$GITHUB_ENV"
+          else
+            echo "Release APK was not produced" >&2
+            exit 1
+          fi
+          test -f "$AAB_DIR/app-release.aab"
+          cp "$AAB_DIR/app-release.aab" "$OUT/rayon-za-rubl-${VERSION_NAME}.aab"
+          {
+            echo "Application: com.rayonzarubl.game"
+            echo "Version name: $VERSION_NAME"
+            echo "Version code: $VERSION_CODE"
+            echo "APK signing: ${APK_SIGNING:-see filename}"
+            echo "AAB signing: signed only when Android signing secrets were configured"
+          } > "$OUT/build-info.txt"
+          (cd "$OUT" && sha256sum * > SHA256SUMS.txt)
+
+      - name: Upload RuStore release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: rayon-za-rubl-rustore-${{ inputs.version_name }}
+          path: release-artifacts/
+          if-no-files-found: error
+          retention-days: 30
