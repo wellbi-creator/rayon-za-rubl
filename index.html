@@ -123,6 +123,27 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
 .t .tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.t b{font-size:15px}.t small{color:var(--mut);font-size:12px}
 .pips{display:flex;gap:4px}.pips i{width:18px;height:6px;border-radius:3px;background:#443d52}.pips i.on{background:var(--acc)}
 .t .btn{padding:9px;font-size:13px;margin-top:4px}
+
+/* Гонки: лёгкий 2D-интерфейс в стиле района */
+.race-card{background:var(--card);border:1px solid #ffffff12;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 5px 16px #0002}
+.race-card .race-hero{height:94px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:58px;background:linear-gradient(135deg,#405b66,#273d4b);overflow:hidden}
+.race-card h3{margin:0;font-size:17px}.race-card p{margin:0;color:var(--mut);font-size:12px;line-height:1.4}
+.race-meta{display:flex;gap:7px;flex-wrap:wrap}.race-meta span{background:#ffffff0d;border-radius:10px;padding:5px 8px;font-size:11px;color:var(--mut)}
+.race-car{background:var(--card);border:1px solid #ffffff12;border-radius:16px;padding:10px;display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center}
+.race-car.selected{outline:2px solid var(--acc)}.race-car-art{height:70px;border-radius:12px;background:#3b3347;display:flex;align-items:center;justify-content:center}
+.race-car-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:5px}.race-car-stats span{font-size:10px;color:var(--mut)}
+.race-hud{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:6px;align-items:center}
+.race-hud>div{background:var(--card);border-radius:11px;padding:7px 5px;text-align:center;font-size:11px}
+.race-hud b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.race-track-wrap{position:relative;background:#253c30;border-radius:18px;overflow:hidden;border:2px solid #ffffff16}
+#race-canvas{display:block;width:100%;height:min(53vh,480px);touch-action:none}
+.race-controls{display:flex;gap:12px;justify-content:center;margin-top:10px}
+.race-controls button{flex:1;max-width:150px;height:48px;border:0;border-radius:15px;background:#51465f;color:#fff;font-size:24px;font-weight:800;box-shadow:0 4px 0 #211d29}
+.race-overlay{position:absolute;inset:0;background:#111c;display:flex;align-items:center;justify-content:center;padding:18px;z-index:3}
+.race-overlay-card{width:100%;max-width:300px;background:var(--bg);border:1px solid #ffffff24;border-radius:18px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.race-overlay-card h3{margin:0}.race-result-number{font-size:26px;font-weight:900;color:var(--acc)}
+.race-difficulty{display:flex;gap:6px;flex-wrap:wrap}.race-difficulty .chip{flex:1}
+
 </style></head><body>
 <div id="app">
  <div class="top">
@@ -169,7 +190,7 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
   <section class="screen" id="s3"><h2>Магазин инструментов</h2><p class="sub">Каждый уровень ускоряет нужные ремонты</p><div id="shop"></div><div class="stub" style="display:none"><div>🛠</div><h2>Магазин инструментов</h2><p>Покупка и улучшение до 5 уровней.<br>Будет в этапе 7.</p></div></section>
   <section class="screen" id="s4"><h2>Задания</h2><div class="chips" id="tchips"></div><div id="tasks"></div><div class="stub" style="display:none"><div>📋</div><h2>Задания</h2><p>Сюжетные, обычные, ежедневные, долгосрочные.<br>Будет в этапе 8.</p></div></section>
   <div class="toast" id="toast"></div>
-  <div class="sheet" id="pf"></div><div class="sheet" id="av"></div><div class="modal" id="avm"></div><input type="file" id="avf" accept="image/jpeg,image/png,image/webp" style="display:none"><div class="sheet" id="ac"></div><div class="sheet" id="dl"></div><div class="sheet" id="rp"></div><div class="modal" id="lvm"></div><div class="phone" id="ph"></div><div id="tut" style="display:none"></div><div class="sheet" id="gd"></div><div class="sheet" id="cs"></div><div class="modal" id="evm"></div><div class="sheet" id="bz"></div><div class="sheet" id="mg"></div><div class="sheet" id="ds"></div><div class="sheet" id="hd"></div><div class="modal" id="modal"><div class="box"><h2 style="margin:0 0 6px">Настройки</h2>
+  <div class="sheet" id="pf"></div><div class="sheet" id="av"></div><div class="modal" id="avm"></div><input type="file" id="avf" accept="image/jpeg,image/png,image/webp" style="display:none"><div class="sheet" id="ac"></div><div class="sheet" id="dl"></div><div class="sheet" id="rp"></div><div class="modal" id="lvm"></div><div class="phone" id="ph"></div><div id="tut" style="display:none"></div><div class="sheet" id="gd"></div><div class="sheet" id="cs"></div><div class="modal" id="evm"></div><div class="sheet" id="bz"></div><div class="sheet" id="mg"></div><div class="sheet" id="race"></div><div class="sheet" id="ds"></div><div class="sheet" id="hd"></div><div class="modal" id="modal"><div class="box"><h2 style="margin:0 0 6px">Настройки</h2>
    <label>Звук <input type="checkbox" id="s_snd"></label><label>Музыка <input type="checkbox" id="s_mus"></label><label>Вибрация <input type="checkbox" id="s_vib"></label><label>Погодные анимации <input type="checkbox" id="s_fx"></label><label>Сезон (предпросмотр) <select id="s_se"><option value="">Авто</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option><option value="winter">Зима</option></select></label>
    <details><summary>Помощь</summary>Ремонт запускается в «Тетрадке», инструменты ускоряют работы, награды — в «Заданиях». Отремонтированные дома заселяются и приносят аренду.</details><details><summary>Об игре</summary>«Район за рубль» — экономический симулятор. Все рубли игровые, реальных платежей нет. Версия превью.</details><details><summary>Политика конфиденциальности</summary>Сейчас прогресс хранится только в вашем браузере. Личные данные не собираются и никуда не отправляются.</details><button class="btn sm" id="s_tut">Перезапустить обучение</button><button class="btn sm" id="s_rst" style="margin-bottom:10px">Сбросить весь прогресс</button>
    <button class="btn" style="width:100%" id="close">Закрыть</button></div></div>
@@ -361,9 +382,9 @@ var MG=[{id:"wire",n:"Электрика",i:"⚡",d:"Протяни провод
 TK.push({id:"d6",c:"Ежедневные",n:"Сыграть в мини-игру",d:"Любая из четырёх игр в «Играх».",k:"mg",t:1,b:2000,x:10},{id:"l7",c:"Долгосрочные",n:"Мастер на все руки",d:"Сыграйте 20 раз в мини-игры.",k:"mg",t:20,b:60000,x:100});
 function sh(a){return a.sort(function(){return Math.random()-.5})}
 function mgOpen(){var s=el("mg");s.innerHTML="<div class='art' style='background:#3b3347;height:70px'><button class='back' id='mb'>← Назад</button></div><div id='mgb'></div>";s.classList.add("on");el("mb").onclick=function(){if(gt)clearInterval(gt);gt=null;s.classList.remove("on")};mgm()}
-async function mgm(){var n=Date.now();if(gameClient){try{var st=await gameClient.minigameStatus();S.mgc=Number(st.games_played||0);if(S.db)S.db.mg=Number(st.daily_base||0);Object.keys(S.mg).forEach(function(k){delete S.mg[k]});Object.keys(st.games||{}).forEach(function(k){S.mg[k]=new Date(st.games[k]).getTime()})}catch(e){toast(e.message||"Не удалось получить статус мини-игр")}}var h="<div class='sb'><h2 style='margin:0'>Мини-игры</h2><small style='color:var(--mut)'>Дополнительный заработок. После каждой игры пауза 3 минуты.</small>";
+async function mgm(){var n=Date.now();if(gameClient){try{var st=await gameClient.minigameStatus();S.mgc=Number(st.games_played||0);if(S.db)S.db.mg=Number(st.daily_base||0);Object.keys(S.mg).forEach(function(k){delete S.mg[k]});Object.keys(st.games||{}).forEach(function(k){S.mg[k]=new Date(st.games[k]).getTime()})}catch(e){toast(e.message||"Не удалось получить статус мини-игр")}}var h="<div class='sb'><h2 style='margin:0'>Игры</h2><small style='color:var(--mut)'>Выберите развлечение в районе.</small><div class='t'><div class='ic'>🏁</div><div class='tb'><b>Гонка</b><small>Три автомобильных режима: бесконечная дорога, гонка на время и сбор денег.</small><button class='btn' id='race-entry'>Открыть гонки</button></div></div>";
 MG.forEach(function(g){var w=(S.mg[g.id]||0)+CD-n;h+="<div class='t'><div class='ic'>"+g.i+"</div><div class='tb'><b>"+g.n+"</b><small>"+g.d+"</small><small>Награда: 0–3 000 ₽ в зависимости от результата</small><button class='btn' data-g='"+g.id+"' "+(w>0?"disabled":"")+">"+(w>0?"Пауза "+fm(w/1000):"Играть")+"</button></div></div>"});
-el("mgb").innerHTML=h+"</div>";el("mgb").querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){beginMg(b.dataset.g)}})}
+el("mgb").innerHTML=h+"</div>";el("race-entry").onclick=raceOpen;el("mgb").querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){beginMg(b.dataset.g)}})}
 async function beginMg(id){if(!gameClient){toast("Откройте игру через Telegram для подключения");return}try{var session=await gameClient.startMinigame(id);activeMgSession=session.session_id;({wire:gWire2,leak:gLeak,trash:gTrash,del:gDel})[id]()}catch(e){toast(e.message||"Не удалось запустить мини-игру")}}
 async function fin(id,sc){if(gt)clearInterval(gt);gt=null;sc=Math.max(0,Math.min(1,sc));var score=Math.max(0,Math.min(100,Math.round(sc*100))),reward=0;try{if(!gameClient||!activeMgSession)throw new Error("Нет активной игровой сессии");var result=await gameClient.finishMinigame(activeMgSession,score);activeMgSession=null;reward=Number(result.reward||0);S.mg[id]=new Date(result.completed_at).getTime();S.mgc=Number(result.games_played||S.mgc||0);applyServerBootstrap(await gameClient.bootstrap())}catch(e){activeMgSession=null;el("mgb").innerHTML="<div class='sb' style='text-align:center'><h2>Не удалось сохранить результат</h2><p>"+esc(e.message||"Ошибка сервера")+"</p><button class='btn' id='mr'>В меню</button></div>";el("mr").onclick=mgm;return}
 var grade=score===100?"🏆":score>=50?"👍":score>=25?"🙂":"😅";el("mgb").innerHTML="<div class='sb' style='text-align:center'><div style='font-size:70px'>"+grade+"</div><h2 style='margin:0'>Результат: "+score+"%</h2><p>Награда: +"+fmt(reward)+" ₽</p><button class='btn' id='mr' style='width:100%'>В меню</button></div>";el("mr").onclick=mgm;render()}
@@ -473,6 +494,262 @@ var CT=[["eco","Эконом"],["com","Комфорт"],["biz","Бизнес"],[
 var CARS=[{id:"c1",n:"Муравей Городской",k:"eco",p:45000,hp:68,c:"#e8c547",b:"h"},{id:"c2",n:"Бёрёзка Седан",k:"eco",p:60000,hp:82,c:"#c0392b",b:"s"},{id:"c3",n:"Волна Семейный",k:"com",p:150000,hp:110,c:"#3498db",b:"s"},{id:"c4",n:"Кросс Сити",k:"com",p:210000,hp:135,c:"#16a085",b:"v"},{id:"c5",n:"Император Люкс",k:"biz",p:450000,hp:210,c:"#2c3e50",b:"s"},{id:"c6",n:"Статус Внедорожник",k:"biz",p:520000,hp:240,c:"#34495e",b:"v"},{id:"c7",n:"Тайга Вездеход",k:"suv",p:380000,hp:190,c:"#6b8e23",b:"v"},{id:"c8",n:"Простор 4x4",k:"suv",p:330000,hp:170,c:"#a0522d",b:"v"},{id:"c9",n:"Молния Купе",k:"spo",p:800000,hp:320,c:"#e74c3c",b:"c"},{id:"c10",n:"Ураган Спорт",k:"spo",p:950000,hp:380,c:"#f39c12",b:"c"},{id:"c11",n:"Версаль Люкс",k:"pre",p:1500000,hp:420,c:"#ecf0f1",b:"s"},{id:"c12",n:"Монарх SUV",k:"pre",p:1800000,hp:450,c:"#8e44ad",b:"v"}];
 var CB={h:"M10 50 Q10 38 24 36 L44 22 Q52 18 66 18 L102 18 Q116 18 124 30 L142 36 Q152 40 152 50Z",s:"M6 50 Q6 40 20 38 L42 24 Q50 18 66 18 L104 18 Q118 20 126 32 L146 38 Q156 42 156 50Z",v:"M8 52 Q8 38 20 36 L32 16 L122 16 L136 36 Q154 40 154 52Z",c:"M6 50 Q6 42 22 40 L56 24 Q64 19 80 19 L106 21 Q124 25 132 38 L152 42 Q158 46 156 50Z"};
 function carSvg(c,b){return "<svg viewBox='0 0 160 72' style='width:100%;height:100%'><ellipse cx='80' cy='64' rx='64' ry='5' fill='#0004'/><path d='"+CB[b]+"' fill='"+c+"' stroke='#0006' stroke-width='1.5'/><path d='M48 36 L58 24 L102 24 L118 36Z' fill='#cde8f5' opacity='.9'/><rect x='146' y='40' width='8' height='4' rx='2' fill='#ffe58a'/><rect x='6' y='40' width='6' height='4' rx='2' fill='#e0554b'/><circle cx='36' cy='54' r='11' fill='#222'/><circle cx='36' cy='54' r='5' fill='#999'/><circle cx='124' cy='54' r='11' fill='#222'/><circle cx='124' cy='54' r='5' fill='#999'/></svg>"}
+
+/* ===== Этапы 3–4: выбор режима, автомобиля и 2D-гонка ===== */
+var raceMode="endless",raceDifficulty="easy",raceSelectedCar=null,raceStats=null;
+var raceSession=null,raceActions=[],raceObjects=[],raceObjectIndex=0,raceLane=1,raceLaneVisual=1;
+var raceStartPerf=0,raceCurrentDistance=0,raceCoinsCount=0,raceCoinsValue=0,raceCollisions=0;
+var raceLoopId=null,racePaused=false,racePauseReason="manual",raceFinishing=false,racePauseBusy=false;
+var raceCanvas=null,raceCtx=null,raceLastActionAt=0,raceVisibilityHandler=null,raceTouchX=null;
+var RACE_DIFF=[["easy","Лёгкий"],["medium","Средний"],["hard","Сложный"],["expert","Экспертный"]];
+var RACE_CLASS={economy:"Эконом",comfort:"Комфорт",business:"Бизнес",suv:"Внедорожник",sport:"Спорт",premium:"Премиум"};
+function raceRecord(mode,difficulty){var a=(raceStats&&raceStats.records)||[];return a.filter(function(x){return x.mode===mode&&x.difficulty===difficulty})[0]||null}
+function raceFmtTime(ms){if(!ms)return"—";var s=ms/1000;return s.toFixed(2).replace(".",",")+" сек"}
+async function raceOpen(){
+ if(!gameClient){toast("Откройте игру через Telegram для подключения");return}
+ el("race").classList.add("on");
+ try{raceStats=await gameClient.racingStats()}catch(e){raceStats=null;toast(e.message||"Не удалось загрузить гоночную статистику")}
+ raceRenderModes();
+}
+function raceBackGames(){if(raceSession&&!raceFinishing){racePause(true);return}el("race").classList.remove("on");if(el("mg"))el("mg").classList.add("on")}
+function raceRenderModes(){
+ var s=el("race"),st=(raceStats&&raceStats.statistics)||{},end=raceRecord("endless","normal"),coin=raceRecord("coins","normal"),time=(raceStats&&raceStats.records||[]).filter(function(x){return x.mode==="time"&&x.best_elapsed_ms}).sort(function(a,b){return a.best_elapsed_ms-b.best_elapsed_ms})[0];
+ var h="<div class='art' style='background:linear-gradient(135deg,#344d5b,#252f42);height:78px'><button class='back' id='race-back'>← Игры</button><div style='position:absolute;right:14px;top:17px;color:#fff;font-weight:900;letter-spacing:2px'>🏁 ГОНКИ</div></div><div class='sb'><h2 style='margin:0'>Выбери режим</h2><small style='color:var(--mut)'>Управляй своей машиной. Результаты и награды проверяет сервер.</small>";
+ h+="<div class='race-card'><div class='race-hero' style='background:linear-gradient(135deg,#31564c,#253f39)'>🛣️</div><h3>Бесконечная дорога</h3><p>Продержись как можно дольше, объезжай машины и собирай деньги!</p><div class='race-meta'><span>Рекорд: "+fmt(end?end.best_distance_m:0)+" м</span><span>Монеты: "+fmt(end?end.best_coins_value:0)+" ₽</span></div><button class='btn' data-race-mode='endless'>Играть</button></div>";
+ h+="<div class='race-card'><div class='race-hero' style='background:linear-gradient(135deg,#7a4d3c,#3d3449)'>🏎️</div><h3>Гонка на время</h3><p>Доберись до финиша, пока не закончилось время. Четыре уровня сложности.</p><div class='race-meta'><span>Пройдено: "+fmt(st.time_trials_completed||0)+"</span><span>Лучшее время: "+(time?raceFmtTime(time.best_elapsed_ms):"—")+"</span></div><button class='btn' data-race-mode='time'>Выбрать трассу</button></div>";
+ h+="<div class='race-card'><div class='race-hero' style='background:linear-gradient(135deg,#5b4b2f,#3e3548)'>🪙</div><h3>Сбор денег</h3><p>Собери как можно больше монет за 90 секунд и не попади в аварию.</p><div class='race-meta'><span>Рекорд: "+fmt(coin?coin.best_coins_value:0)+" ₽</span><span>Монет: "+fmt(coin?coin.best_coins_count:0)+"</span></div><button class='btn' data-race-mode='coins'>Играть</button></div>";
+ h+="<div class='race-meta'><span>Всего заездов: "+fmt(st.total_runs||0)+"</span><span>Дистанция: "+fmt(st.total_distance_m||0)+" м</span><span>Монет: "+fmt(st.total_coins||0)+"</span></div></div>";
+ s.innerHTML=h;s.classList.add("on");el("race-back").onclick=raceBackGames;
+ s.querySelectorAll("[data-race-mode]").forEach(function(b){b.onclick=function(){raceChoose(b.dataset.raceMode)}})
+}
+function raceChoose(mode){
+ raceMode=mode;raceSelectedCar=null;
+ if(mode==="time"){raceRenderDifficulty();return}
+ raceDifficulty="normal";raceRenderCars();
+}
+function raceRenderDifficulty(){
+ var s=el("race"),h="<div class='art' style='background:#3b3347;height:70px'><button class='back' id='race-diff-back'>← Назад</button></div><div class='sb'><h2 style='margin:0'>Сложность трассы</h2><small style='color:var(--mut)'>Чем сложнее трасса, тем выше награда.</small><div class='race-difficulty'>";
+ RACE_DIFF.forEach(function(d){h+="<button class='chip' data-diff='"+d[0]+"'>"+d[1]+"</button>"});
+ h+="</div></div>";s.innerHTML=h;el("race-diff-back").onclick=raceRenderModes;
+ s.querySelectorAll("[data-diff]").forEach(function(b){b.onclick=function(){raceDifficulty=b.dataset.diff;raceRenderCars()}})
+}
+function raceCarStats(car,model){
+ var hp=Number(model.hp||0),cond=Number(car.cond||0),cl=({eco:"economy",com:"comfort",biz:"business",suv:"suv",spo:"sport",pre:"premium"})[model.k]||"economy";
+ var speedBase=raceMode==="time"?({easy:30,medium:34,hard:38,expert:42})[raceDifficulty]:22+hp/100;
+ var factor=raceMode==="time"?(0.9+Math.min(500,Math.max(50,hp))/1000)*(0.75+cond*.0025):(0.75+cond*.0025);
+ var handling=({economy:72,comfort:78,business:75,suv:66,sport:91,premium:84})[cl]||72;
+ var accel=Math.round((hp/5)*(0.75+cond*.0025));
+ return {className:RACE_CLASS[cl]||"Эконом",speed:Math.round(speedBase*factor*3.6),handling:Math.round(handling*(0.7+cond*.003)),accel:accel,condition:cond};
+}
+function raceRenderCars(){
+ var s=el("race"),cars=(S.cars||[]).filter(function(c){return c.status==="parked"&&Number(c.cond)>0});
+ var modeName=raceMode==="endless"?"Бесконечная дорога":raceMode==="coins"?"Сбор денег":"Гонка на время";
+ var h="<div class='art' style='background:#3b3347;height:70px'><button class='back' id='race-cars-back'>← Назад</button></div><div class='sb'><h2 style='margin:0'>Выбери автомобиль</h2><small style='color:var(--mut)'>"+modeName+(raceMode==="time"?" · "+(RACE_DIFF.filter(function(x){return x[0]===raceDifficulty})[0][1]):"")+" </small>";
+ if(!cars.length){
+  h+="<div class='race-card' style='text-align:center'><div style='font-size:48px'>🚘</div><h3>У тебя пока нет машины</h3><p>Загляни в автосалон, купи автомобиль и возвращайся на трассу.</p><button class='btn' id='race-dealer'>Открыть автосалон</button></div>";
+ }else{
+  cars.forEach(function(car){var model=CAR(car.m);if(!model)return;var stats=raceCarStats(car,model);
+   h+="<div class='race-car'><div class='race-car-art'>"+carSvg(model.c,model.b)+"</div><div><b>"+model.n+"</b><small style='display:block;color:var(--mut)'>"+stats.className+" · "+model.hp+" л.с.</small><div class='race-car-stats'><span>⚡ Скорость: "+stats.speed+" км/ч</span><span>↔️ Управление: "+stats.handling+"</span><span>🚀 Разгон: "+stats.accel+"</span><span>🔧 Состояние: "+stats.condition+"%</span></div><button class='btn' style='width:100%' data-race-car='"+car.u+"'>Выбрать машину</button></div></div>";
+  });
+ }
+ h+="</div>";s.innerHTML=h;el("race-cars-back").onclick=raceMode==="time"?raceRenderDifficulty:raceRenderModes;
+ if(el("race-dealer"))el("race-dealer").onclick=cs;
+ s.querySelectorAll("[data-race-car]").forEach(function(b){b.onclick=function(){var car=(S.cars||[]).filter(function(x){return x.u===b.dataset.raceCar})[0];if(car)raceStartGame(car)}})
+}
+async function raceStartGame(car){
+ if(!gameClient||raceFinishing)return;
+ var model=CAR(car.m);if(!model){toast("Эта модель пока отсутствует в каталоге");return}
+ try{
+  var sentAt=performance.now();
+  var session=await gameClient.startRace(raceMode,raceDifficulty,car.u);
+  var receivedAt=performance.now();
+  raceSession=session;raceStartPerf=sentAt+(receivedAt-sentAt)/2;
+  raceActions=[];raceObjects=(session.objects||[]).map(function(o){return Object.assign({},o,{processed:false})});
+  raceObjectIndex=0;raceLane=Number(session.initial_lane||1);raceLaneVisual=raceLane;
+  raceCurrentDistance=0;raceCoinsCount=0;raceCoinsValue=0;raceCollisions=0;
+  raceFinishing=false;racePaused=false;racePauseBusy=false;raceLastActionAt=0;
+  raceRenderGame();raceLoopId=requestAnimationFrame(raceTick);
+ }catch(e){toast(e.message||"Не удалось начать заезд")}
+}
+function raceRenderGame(){
+ var s=el("race");
+ var title=raceMode==="endless"?"Бесконечная дорога":raceMode==="coins"?"Сбор денег":"Гонка на время";
+ var timeText=raceMode==="time"?fmt(raceSession.distance_m)+" м":"90 сек";
+ var h="<div class='art' style='background:linear-gradient(135deg,#344d5b,#252f42);height:54px'><button class='back' id='race-game-back'>Ⅱ Пауза</button><div style='position:absolute;right:14px;top:15px;color:#fff;font-weight:800'>"+title+"</div></div><div class='sb'><div class='race-hud'><div>📏<b id='race-hud-distance'>0 м</b></div><div>🚗<b id='race-hud-speed'>0</b></div><div>🪙<b id='race-hud-coins'>0 ₽</b></div><button class='btn' id='race-pause-btn'>Ⅱ</button></div><div class='race-track-wrap' id='race-track-wrap'><canvas id='race-canvas'></canvas><div class='race-overlay' id='race-pause-panel' style='display:none'><div class='race-overlay-card'><h3>Заезд на паузе</h3><p style='margin:0;color:var(--mut);font-size:12px'>Время гонки остановлено.</p><button class='btn' id='race-resume'>Продолжить</button><button class='btn' style='background:#59434a' id='race-abandon'>Выйти из заезда</button></div></div></div><div class='race-controls'><button id='race-left'>◀</button><button id='race-right'>▶</button></div><small style='text-align:center;color:var(--mut)'>Свайпни влево или вправо, чтобы сменить полосу.</small></div>";
+ s.innerHTML=h;s.classList.add("on");
+ raceCanvas=el("race-canvas");raceCtx=raceCanvas.getContext("2d");
+ function sizeCanvas(){var rect=raceCanvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);raceCanvas.width=Math.max(1,Math.floor(rect.width*dpr));raceCanvas.height=Math.max(1,Math.floor(rect.height*dpr));raceCtx.setTransform(dpr,0,0,dpr,0,0)}
+ sizeCanvas();
+ el("race-pause-btn").onclick=function(){racePause(false)};
+ el("race-game-back").onclick=function(){racePause(false)};
+ el("race-left").onclick=function(){raceMove(-1)};
+ el("race-right").onclick=function(){raceMove(1)};
+ el("race-resume").onclick=raceResume;
+ el("race-abandon").onclick=raceAbandon;
+ raceCanvas.addEventListener("pointerdown",function(e){raceTouchX=e.clientX;});
+ raceCanvas.addEventListener("pointerup",function(e){if(raceTouchX===null)return;var dx=e.clientX-raceTouchX;raceTouchX=null;if(Math.abs(dx)>24)raceMove(dx<0?-1:1)});
+ raceVisibilityHandler=function(){if(document.hidden){if(!racePaused)racePause(true)}else if(racePaused&&racePauseReason==="visibility")raceResume()};
+ document.addEventListener("visibilitychange",raceVisibilityHandler);
+}
+function raceDistanceAt(ms){
+ var sec=Math.max(0,Math.floor(ms))/1000,hp=Number(raceSession.car.hp||0),cond=Number(raceSession.car.condition||0);
+ var condFactor=.75+Math.min(100,Math.max(0,cond))*.0025;
+ if(raceMode==="time"){
+  var base=({easy:30,medium:34,hard:38,expert:42})[raceDifficulty]||30;
+  return sec*base*(.9+Math.min(500,Math.max(50,hp))/1000)*condFactor;
+ }
+ return (sec*(22+Math.min(500,Math.max(50,hp))/100)+.09*Math.pow(Math.min(sec,60),2)+Math.max(sec-60,0)*10.8)*condFactor;
+}
+function raceSpeedAt(ms){
+ var sec=Math.max(0,ms)/1000,hp=Number(raceSession.car.hp||0),cond=Number(raceSession.car.condition||0),cf=.75+Math.min(100,Math.max(0,cond))*.0025;
+ if(raceMode==="time")return Math.round((({easy:30,medium:34,hard:38,expert:42})[raceDifficulty]||30)*(.9+Math.min(500,Math.max(50,hp))/1000)*cf*3.6);
+ return Math.round((22+Math.min(500,Math.max(50,hp))/100+.18*Math.min(sec,60))*cf*3.6);
+}
+function raceLaneAtDistance(distance){
+ var lane=1;
+ for(var i=0;i<raceActions.length;i++){if(raceDistanceAt(raceActions[i].t)<=distance)lane=raceActions[i].lane;else break}
+ return lane;
+}
+function raceMove(delta){
+ if(!raceSession||racePaused||raceFinishing)return;
+ var next=Math.max(0,Math.min(3,raceLane+delta));if(next===raceLane)return;
+ var now=performance.now(),elapsed=Math.max(0,Math.floor(now-raceStartPerf));
+ var model=CAR(raceSession.car.model_id),cl=model?({eco:"economy",com:"comfort",biz:"business",suv:"suv",spo:"sport",pre:"premium"})[model.k]:"economy";
+ var cooldown=({economy:220,comfort:190,suv:210,business:180,sport:140,premium:165})[cl]||200;
+ if(elapsed-raceLastActionAt<cooldown){return}
+ raceLastActionAt=elapsed;raceLane=next;raceActions.push({t:elapsed,lane:next});
+}
+function raceProcessObjects(){
+ while(raceObjectIndex<raceObjects.length&&Number(raceObjects[raceObjectIndex].distance_m)<=raceCurrentDistance){
+  var o=raceObjects[raceObjectIndex],lane=raceLaneAtDistance(Number(o.distance_m));
+  raceObjectIndex++;o.processed=true;
+  if(["car","truck","bus"].includes(o.kind)&&lane===Number(o.lane)){
+   raceCollisions=1;raceFinish("collision");return;
+  }
+  if(["coin","silver","gold"].includes(o.kind)&&lane===Number(o.lane)){
+   raceCoinsCount++;raceCoinsValue+=Number(o.value||0);
+   if(navigator.vibrate&&S.set.vib)try{navigator.vibrate(12)}catch(e){}
+  }
+ }
+}
+function raceTick(){
+ if(!raceSession||racePaused||raceFinishing)return;
+ var elapsed=Math.max(0,performance.now()-raceStartPerf),limit=raceMode==="time"?Number(raceSession.time_limit_ms):Number(raceSession.duration_ms);
+ raceCurrentDistance=Math.floor(raceDistanceAt(Math.min(elapsed,limit)));
+ raceProcessObjects();
+ if(raceFinishing)return;
+ raceDraw();
+ var distanceLabel=raceMode==="time"?Math.max(0,Number(raceSession.distance_m)-raceCurrentDistance):raceCurrentDistance;
+ el("race-hud-distance").textContent=fmt(distanceLabel)+" м";
+ el("race-hud-speed").textContent=raceSpeedAt(elapsed)+" км/ч";
+ el("race-hud-coins").textContent=fmt(raceCoinsValue)+" ₽";
+ if(raceMode==="time"&&raceCurrentDistance>=Number(raceSession.distance_m)){raceFinish("finish");return}
+ if(elapsed>=limit){raceFinish("timeout");return}
+ raceLoopId=requestAnimationFrame(raceTick);
+}
+function raceRoundRect(ctx,x,y,w,h,r,fill,stroke){
+ r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
+}
+function raceDrawCar(ctx,x,y,w,h,color,truck){
+ raceRoundRect(ctx,x-w/2,y-h/2,w,h,Math.min(8,w*.18),color,"#111b");
+ raceRoundRect(ctx,x-w*.32,y-h*.28,w*.64,h*.28,4,"#b8d5df","#2235");
+ raceRoundRect(ctx,x-w*.32,y+h*.06,w*.64,h*.22,4,"#7f9eaa","#2235");
+ ctx.fillStyle="#222";ctx.fillRect(x-w*.57,y-h*.28,w*.12,h*.2);ctx.fillRect(x+w*.45,y-h*.28,w*.12,h*.2);ctx.fillRect(x-w*.57,y+h*.1,w*.12,h*.2);ctx.fillRect(x+w*.45,y+h*.1,w*.12,h*.2);
+ if(truck){ctx.fillStyle="#f3d37a";ctx.fillRect(x-w*.34,y-h*.43,w*.68,h*.1)}
+}
+function raceDraw(){
+ if(!raceCtx||!raceCanvas)return;
+ var ctx=raceCtx,w=raceCanvas.clientWidth,h=raceCanvas.clientHeight,roadW=w*.78,left=(w-roadW)/2,laneW=roadW/4,playerY=h*.79;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle="#47754a";ctx.fillRect(0,0,w,h);
+ ctx.fillStyle="#65915a";for(var g=0;g<16;g++){var yy=(g*57-(raceCurrentDistance*1.1)%57);ctx.fillRect(8+(g%2)*18,yy,5,16);ctx.fillRect(w-20-(g%2)*13,yy+22,4,12)}
+ var grd=ctx.createLinearGradient(left,0,left+roadW,0);grd.addColorStop(0,"#34383d");grd.addColorStop(.5,"#4a4e52");grd.addColorStop(1,"#34383d");ctx.fillStyle=grd;ctx.fillRect(left,0,roadW,h);
+ ctx.fillStyle="#d6c6a0";ctx.fillRect(left-4,0,4,h);ctx.fillRect(left+roadW,0,4,h);
+ var dash=(raceCurrentDistance*1.8)%62;
+ ctx.strokeStyle="#e9e5d7";ctx.lineWidth=2;ctx.setLineDash([26,24]);ctx.lineDashOffset=-dash;
+ for(var lane=1;lane<4;lane++){ctx.beginPath();ctx.moveTo(left+laneW*lane,0);ctx.lineTo(left+laneW*lane,h);ctx.stroke()}
+ ctx.setLineDash([]);
+ for(var i=raceObjectIndex;i<raceObjects.length;i++){
+  var o=raceObjects[i],dy=playerY-(Number(o.distance_m)-raceCurrentDistance)*1.65;
+  if(dy<-50||dy>h+50)continue;
+  var x=left+laneW*(Number(o.lane)+.5);
+  if(["car","truck","bus"].includes(o.kind)){
+   var col=o.kind==="truck"?"#d49a3c":o.kind==="bus"?"#e0c65e":"#4d8fc2";
+   raceDrawCar(ctx,x,dy,laneW*(o.kind==="car"?.5:.63),o.kind==="truck"?60:o.kind==="bus"?67:48,col,o.kind==="truck");
+  }else{
+   ctx.beginPath();ctx.arc(x,dy,13,0,Math.PI*2);ctx.fillStyle=o.kind==="gold"?"#ffcf39":o.kind==="silver"?"#cbd4dd":"#f2b94b";ctx.fill();ctx.strokeStyle="#fff6";ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle="#fff";ctx.font="bold 14px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("₽",x,dy+1);
+  }
+ }
+ raceLaneVisual+=(raceLane-raceLaneVisual)*.28;
+ var px=left+laneW*(raceLaneVisual+.5),model=CAR(raceSession.car.model_id),color=model?model.c:"#e5b94c";
+ raceDrawCar(ctx,px,playerY,laneW*.54,54,color,false);
+ ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.textAlign="center";ctx.fillText("ТЫ",px,playerY+39);
+}
+async function racePause(fromVisibility){
+ if(!raceSession||raceFinishing||racePaused||racePauseBusy)return;
+ racePauseBusy=true;racePaused=true;racePauseReason=fromVisibility?"visibility":"manual";
+ if(raceLoopId)cancelAnimationFrame(raceLoopId);raceLoopId=null;
+ try{
+  await gameClient.pauseRace(raceSession.session_id);
+  if(!fromVisibility){el("race-pause-panel").style.display="flex"}
+ }catch(e){
+  racePaused=false;racePauseReason="manual";raceLoopId=requestAnimationFrame(raceTick);
+  if(!fromVisibility)toast(e.message||"Не удалось поставить гонку на паузу");
+ }finally{racePauseBusy=false}
+}
+async function raceResume(){
+ if(!raceSession||!racePaused||racePauseBusy)return;
+ racePauseBusy=true;
+ try{
+  var r=await gameClient.resumeRace(raceSession.session_id);
+  if(!r.resumed){raceShowExpired();return}
+  raceStartPerf+=Number(r.paused_ms||0);
+  racePaused=false;racePauseReason="manual";
+  if(el("race-pause-panel"))el("race-pause-panel").style.display="none";
+  raceLoopId=requestAnimationFrame(raceTick);
+ }catch(e){toast(e.message||"Не удалось продолжить гонку")}finally{racePauseBusy=false}
+}
+async function raceAbandon(){
+ if(!raceSession)return;
+ try{await gameClient.abandonRace(raceSession.session_id)}catch(e){toast(e.message||"Не удалось завершить заезд")}
+ raceCleanup();raceRenderModes();
+}
+function raceCleanup(){
+ if(raceLoopId)cancelAnimationFrame(raceLoopId);raceLoopId=null;
+ if(raceVisibilityHandler){document.removeEventListener("visibilitychange",raceVisibilityHandler);raceVisibilityHandler=null}
+ raceSession=null;racePaused=false;raceFinishing=false;raceActions=[];raceObjects=[];raceCanvas=null;raceCtx=null;
+}
+function raceShowExpired(){
+ raceCleanup();el("race").innerHTML="<div class='art' style='background:#3b3347;height:70px'><button class='back' id='race-expired-back'>← Назад</button></div><div class='sb' style='text-align:center'><h2>Заезд завершён</h2><p>Время паузы истекло. Запусти новую гонку.</p><button class='btn' id='race-expired-menu'>В меню гонок</button></div>";
+ el("race-expired-back").onclick=raceRenderModes;el("race-expired-menu").onclick=raceRenderModes;
+}
+async function raceFinish(reason){
+ if(!raceSession||raceFinishing)return;
+ raceFinishing=true;if(raceLoopId)cancelAnimationFrame(raceLoopId);raceLoopId=null;
+ try{
+  var result=await gameClient.finishRace(raceSession.session_id,raceActions);
+  try{applyServerBootstrap(await gameClient.bootstrap())}catch(e){console.warn("Racing bootstrap refresh:",e)}
+  raceRenderResult(result);
+ }catch(e){
+  if(e.code==="racing_not_finished"&&reason==="finish"){
+   raceFinishing=false;raceLoopId=requestAnimationFrame(raceTick);return;
+  }
+  raceFinishing=false;
+  el("race").innerHTML="<div class='art' style='background:#3b3347;height:70px'><button class='back' id='race-error-back'>← Назад</button></div><div class='sb' style='text-align:center'><h2>Не удалось сохранить заезд</h2><p>"+esc(e.message||"Ошибка сервера")+"</p><button class='btn' id='race-error-abandon'>Завершить без награды</button></div>";
+  el("race-error-back").onclick=raceRenderModes;el("race-error-abandon").onclick=raceAbandon;
+ }
+}
+function raceRenderResult(result){
+ var title=raceMode==="endless"?"Дорога окончена":raceMode==="coins"?"Сбор завершён":result.successful?"Финиш!":"Не удалось добраться до финиша";
+ var medal=result.medal==="gold"?"🥇 Золото":result.medal==="silver"?"🥈 Серебро":result.medal==="bronze"?"🥉 Бронза":"";
+ var s=el("race");
+ if(raceVisibilityHandler){document.removeEventListener("visibilitychange",raceVisibilityHandler);raceVisibilityHandler=null}
+ raceSession=null;raceFinishing=false;racePaused=false;
+ s.innerHTML="<div class='art' style='background:linear-gradient(135deg,#344d5b,#252f42);height:70px'><button class='back' id='race-result-menu'>← Гонки</button></div><div class='sb' style='text-align:center'><div style='font-size:54px'>"+(result.successful?"🏆":"🚧")+"</div><h2 style='margin:0'>"+title+"</h2>"+(medal?"<div class='race-result-number'>"+medal+"</div>":"")+"<div class='race-card' style='text-align:left'><div class='row'><span>Дистанция</span><b>"+fmt(result.distance_m||0)+" м</b></div><div class='row'><span>Время</span><b>"+raceFmtTime(result.elapsed_ms||0)+"</b></div><div class='row'><span>Монеты</span><b>"+fmt(result.coins_count||0)+" · "+fmt(result.coins_value||0)+" ₽</b></div><div class='row'><span>Столкновения</span><b>"+(result.collisions||0)+"</b></div><div class='row'><span>Награда</span><b style='color:var(--acc)'>+"+fmt(result.reward||0)+" ₽</b></div><div class='row'><span>Рекорд</span><b>"+(result.new_record?"Новый рекорд!":"Сохранён")+"</b></div></div><button class='btn' id='race-repeat'>Повторить заезд</button><button class='btn' style='background:#51465f' id='race-result-back'>В меню гонок</button></div>";
+ el("race-result-menu").onclick=raceRenderModes;el("race-result-back").onclick=raceRenderModes;
+ el("race-repeat").onclick=function(){raceChoose(raceMode)};
+ try{raceStats=await gameClient.racingStats()}catch(e){}
+}
 TK.push({id:"n10",c:"Обычные",n:"Купить гараж",d:"Вкладка «Гаражи» в «Дома».",k:"gar",t:1,b:10000,x:30},{id:"n11",c:"Обычные",n:"Первый автомобиль",d:"Купите машину в автосалоне.",k:"car",t:1,b:15000,x:40});
 function CAR(id){return CARS.filter(function(c){return c.id===id})[0]}
 function slotsG(){return H.filter(function(h){return h.g&&S.owned[h.id]})}
@@ -1011,7 +1288,7 @@ function applyDynamicCatalog(catalog){
  });
 }
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=object-builder-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.js?v=racing-foundation-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   try{applyDynamicCatalog(await gameClient.catalog())}catch(catalogError){console.warn("Catalog sync:",catalogError)}
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   var eventStatus=await gameClient.getRandomEvent(wxcur,season()==="winter");if(eventStatus&&eventStatus.available&&eventStatus.event_id){S.ev={id:eventStatus.event_id,i:Number(eventStatus.event_key)};evShow()}var mgStatus=await gameClient.minigameStatus();S.mgc=Number(mgStatus.games_played||0);if(S.db)S.db.mg=Number(mgStatus.daily_base||0);S.mg={};Object.keys(mgStatus.games||{}).forEach(function(k){S.mg[k]=new Date(mgStatus.games[k]).getTime()});
