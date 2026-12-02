@@ -99,7 +99,7 @@ with items as (
          case when roles is not null and cardinality(roles)>0 then ' to ' || array_to_string(roles, ', ') else '' end ||
          case when qual is not null then ' using (' || qual || ')' else '' end ||
          case when with_check is not null then ' with check (' || with_check || ')' else '' end || ';'
-  from pg_policies where schemaname in ('public','internal','private')
+  from pg_policies where schemaname in ('public','internal','private','auth','storage')
 
   union all
 
@@ -107,7 +107,7 @@ with items as (
   from pg_trigger t
   join pg_class c on c.oid=t.tgrelid
   join pg_namespace n on n.oid=c.relnamespace
-  where not t.tgisinternal and n.nspname in ('public','internal','private')
+  where not t.tgisinternal and n.nspname in ('public','internal','private','auth','storage')
 
   union all
 
@@ -135,6 +135,42 @@ with items as (
          case when extnamespace is not null then ' with schema ' || quote_ident(ns.nspname) else '' end || ';'
   from pg_extension e
   left join pg_namespace ns on ns.oid=e.extnamespace
+
+  union all
+
+  select 'relation_owner', n.nspname, c.relname,
+         'alter ' || case when c.relkind='S' then 'sequence ' else 'table ' end ||
+         quote_ident(n.nspname) || '.' || quote_ident(c.relname) ||
+         ' owner to ' || quote_ident(pg_get_userbyid(c.relowner)) || ';'
+  from pg_class c
+  join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname in ('public','internal','private') and c.relkind in ('r','p','v','m','S')
+
+  union all
+
+  select 'function_owner', n.nspname, p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')',
+         'alter function ' || quote_ident(n.nspname) || '.' || quote_ident(p.proname) ||
+         '(' || pg_get_function_identity_arguments(p.oid) || ') owner to ' ||
+         quote_ident(pg_get_userbyid(p.proowner)) || ';'
+  from pg_proc p
+  join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname in ('public','internal','private')
+
+  union all
+
+  select 'function_grant', n.nspname,
+         p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ').' ||
+         case when acl.grantee=0 then 'PUBLIC' else pg_get_userbyid(acl.grantee) end || '.' || acl.privilege_type,
+         'grant ' || acl.privilege_type || ' on function ' || quote_ident(n.nspname) || '.' ||
+         quote_ident(p.proname) || '(' || pg_get_function_identity_arguments(p.oid) || ') to ' ||
+         case when acl.grantee=0 then 'public' else quote_ident(pg_get_userbyid(acl.grantee)) end ||
+         case when acl.is_grantable then ' with grant option' else '' end || ';'
+  from pg_proc p
+  join pg_namespace n on n.oid=p.pronamespace
+  cross join lateral aclexplode(coalesce(p.proacl, acldefault('f',p.proowner))) acl
+  where n.nspname in ('public','internal','private')
+    and acl.privilege_type='EXECUTE'
+    and acl.grantee <> p.proowner
 
   union all
 
