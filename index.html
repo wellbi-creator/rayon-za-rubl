@@ -17,7 +17,7 @@ main{flex:1;min-height:0;min-width:0;position:relative;overflow:hidden;overscrol
 .screen{position:absolute;inset:0;min-width:0;min-height:0;display:none;flex-direction:column;overflow:hidden;overscroll-behavior:none}
 .screen.on{display:flex;animation:screenFade .16s ease both}@keyframes screenFade{from{opacity:0}to{opacity:1}}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-nav{display:flex;background:#15121b;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid #352f40}
+nav{position:relative;z-index:30;flex:none;display:flex;background:#15121b;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid #352f40}
 nav button{flex:1;background:none;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px}
 nav button span{font-size:21px}
 nav button.on{color:var(--acc);background:#2a2533}
@@ -250,7 +250,18 @@ c.innerHTML='<div class="art" style="background:'+BG[h.id]+'">'+A[h.id]+'</div><
 c.querySelector(".art").onclick=function(){hd(h.id)};c.querySelector("h3").onclick=function(){hd(h.id)};r.appendChild(c)});
 r.querySelectorAll("[data-b]").forEach(function(b){b.onclick=async function(){var h=H.filter(function(x){return x.id===b.dataset.b})[0];if(S.owned[h.id]||S.bal<h.price)return;if(!gameClient){toast("Подключитесь к серверу: офлайн-покупки отключены");return}if(socialClient){b.disabled=true;try{await gameClient.buyProperty(h.id);applyServerBootstrap(await gameClient.bootstrap());toast("Куплено на сервере: "+h.name);el("ev").textContent="📜 Куплен "+h.name+" за "+fmt(h.price)+" ₽";}catch(e){toast(e.message||"Сервер отклонил покупку");b.disabled=false}return}toast("Покупка доступна только через сервер");}})}
 function toast(t){lastT={t:t,at:Date.now()};snd("n");var x=el("toast");x.textContent=t;x.classList.add("on");setTimeout(function(){x.classList.remove("on")},1800)}
-function go(i){document.querySelectorAll(".screen").forEach(function(s,k){s.classList.toggle("on",k===i)});document.querySelectorAll("nav button").forEach(function(b,k){b.classList.toggle("on",k===i)})}
+function go(i){
+ document.querySelectorAll(".screen").forEach(function(s,k){s.classList.toggle("on",k===i)});
+ document.querySelectorAll(".sheet.on").forEach(function(s){s.classList.remove("on")});
+ document.querySelectorAll(".modal.on").forEach(function(s){s.classList.remove("on")});
+ var mgSheet=el("mg");if(mgSheet)mgSheet.classList.remove("on");
+ var raceSheet=el("race");if(raceSheet)raceSheet.classList.remove("on");
+ if(raceSession){var oldRaceId=raceSession.session_id;raceCleanup();if(gameClient)gameClient.abandonRace(oldRaceId).catch(function(e){console.warn("Race abandon:",e)})}
+ if(gt){clearInterval(gt);gt=null}
+ activeMgSession=null;
+ try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.enableVerticalSwipes)Telegram.WebApp.enableVerticalSwipes()}catch(e){}
+ document.querySelectorAll("nav button").forEach(function(b,k){b.classList.toggle("on",k===i)});
+}
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(+b.dataset.i);tadv("nav"+b.dataset.i)}});
 function say(){el("say").textContent=pick();S.li++;var b=el("bub");b.style.animation="none";b.offsetWidth;b.style.animation="fade .25s"}
 el("zina2").onclick=talk;el("bub").onclick=talk;
@@ -410,12 +421,22 @@ TK.push({id:"d6",c:"Ежедневные",n:"Сыграть в мини-игру
 {id:"rd4",c:"Ежедневные",n:"Пройти гонку на время",d:"Успешно завершите одну гонку на время за день.",k:"race_time",t:1,b:2500,x:15},
 {id:"rd5",c:"Ежедневные",n:"Чистый заезд",d:"Завершите гоночный заезд без столкновений.",k:"race_clean",t:1,b:3500,x:20});
 function sh(a){return a.sort(function(){return Math.random()-.5})}
-function mgOpen(){var s=el("mg");s.innerHTML="<div class='art' style='background:#3b3347;height:70px'><button class='back' id='mb'>← Назад</button></div><div id='mgb'></div>";s.classList.add("on");el("mb").onclick=function(){if(gt)clearInterval(gt);gt=null;s.classList.remove("on")};mgm()}
+function mgOpen(){var s=el("mg");s.innerHTML="<div class='art' style='background:#3b3347;height:70px'><button class='back' id='mb'>← Назад</button></div><div id='mgb'></div>";s.classList.add("on");el("mb").onclick=function(){if(gt)clearInterval(gt);gt=null;activeMgSession=null;try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.enableVerticalSwipes)Telegram.WebApp.enableVerticalSwipes()}catch(e){}s.classList.remove("on")};mgm()}
 async function mgm(){var n=Date.now();if(gameClient){try{var st=await gameClient.minigameStatus();S.mgc=Number(st.games_played||0);if(S.db)S.db.mg=Number(st.daily_base||0);Object.keys(S.mg).forEach(function(k){delete S.mg[k]});Object.keys(st.games||{}).forEach(function(k){S.mg[k]=new Date(st.games[k]).getTime()})}catch(e){toast(e.message||"Не удалось получить статус мини-игр")}}var h="<div class='sb'><h2 style='margin:0'>Игры</h2><small style='color:var(--mut)'>Выберите развлечение в районе.</small><div class='t'><div class='ic'>🏁</div><div class='tb'><b>Гонка</b><small>Три автомобильных режима: бесконечная дорога, гонка на время и сбор денег.</small><button class='btn' id='race-entry'>Открыть гонки</button></div></div>";
 MG.forEach(function(g){var w=(S.mg[g.id]||0)+CD-n;h+="<div class='t'><div class='ic'>"+g.i+"</div><div class='tb'><b>"+g.n+"</b><small>"+g.d+"</small><small>Награда: 0–3 000 ₽ в зависимости от результата</small><button class='btn' data-g='"+g.id+"' "+(w>0?"disabled":"")+">"+(w>0?"Пауза "+fm(w/1000):"Играть")+"</button></div></div>"});
 el("mgb").innerHTML=h+"</div>";el("race-entry").onclick=raceOpen;el("mgb").querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){beginMg(b.dataset.g)}})}
-async function beginMg(id){if(!gameClient){toast("Откройте игру через Telegram для подключения");return}try{var session=await gameClient.startMinigame(id);activeMgSession=session.session_id;({wire:gWire2,leak:gLeak,trash:gTrash,del:gDel})[id]()}catch(e){toast(e.message||"Не удалось запустить мини-игру")}}
-async function fin(id,sc){if(gt)clearInterval(gt);gt=null;sc=Math.max(0,Math.min(1,sc));var score=Math.max(0,Math.min(100,Math.round(sc*100))),reward=0;try{if(!gameClient||!activeMgSession)throw new Error("Нет активной игровой сессии");var result=await gameClient.finishMinigame(activeMgSession,score);activeMgSession=null;reward=Number(result.reward||0);S.mg[id]=new Date(result.completed_at).getTime();S.mgc=Number(result.games_played||S.mgc||0);applyServerBootstrap(await gameClient.bootstrap())}catch(e){activeMgSession=null;el("mgb").innerHTML="<div class='sb' style='text-align:center'><h2>Не удалось сохранить результат</h2><p>"+esc(e.message||"Ошибка сервера")+"</p><button class='btn' id='mr'>В меню</button></div>";el("mr").onclick=mgm;return}
+async function beginMg(id){
+ if(!gameClient){toast("Откройте игру через Telegram для подключения");return}
+ try{
+  if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.disableVerticalSwipes)Telegram.WebApp.disableVerticalSwipes();
+  var session=await gameClient.startMinigame(id);activeMgSession=session.session_id;
+  ({wire:gWire2,leak:gLeak,trash:gTrash,del:gDel})[id]();
+ }catch(e){
+  try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.enableVerticalSwipes)Telegram.WebApp.enableVerticalSwipes()}catch(x){}
+  toast(e.message||"Не удалось запустить мини-игру")
+ }
+}
+async function fin(id,sc){if(gt)clearInterval(gt);gt=null;try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.enableVerticalSwipes)Telegram.WebApp.enableVerticalSwipes()}catch(x){}sc=Math.max(0,Math.min(1,sc));var score=Math.max(0,Math.min(100,Math.round(sc*100))),reward=0;try{if(!gameClient||!activeMgSession)throw new Error("Нет активной игровой сессии");var result=await gameClient.finishMinigame(activeMgSession,score);activeMgSession=null;reward=Number(result.reward||0);S.mg[id]=new Date(result.completed_at).getTime();S.mgc=Number(result.games_played||S.mgc||0);applyServerBootstrap(await gameClient.bootstrap())}catch(e){activeMgSession=null;el("mgb").innerHTML="<div class='sb' style='text-align:center'><h2>Не удалось сохранить результат</h2><p>"+esc(e.message||"Ошибка сервера")+"</p><button class='btn' id='mr'>В меню</button></div>";el("mr").onclick=mgm;return}
 var grade=score===100?"🏆":score>=50?"👍":score>=25?"🙂":"😅";el("mgb").innerHTML="<div class='sb' style='text-align:center'><div style='font-size:70px'>"+grade+"</div><h2 style='margin:0'>Результат: "+score+"%</h2><p>Награда: +"+fmt(reward)+" ₽</p><button class='btn' id='mr' style='width:100%'>В меню</button></div>";el("mr").onclick=mgm;render()}
 function gWire(){var C=["#e74c3c","#3498db","#f1c40f","#2ecc71","#9b59b6"],rd=0,er=0,t0=Date.now(),sel=null,cn=0;
 function wb(i,side){var b=document.createElement("button");b.style.cssText="width:92px;height:44px;border:0;border-radius:22px;background:"+C[i]+";box-shadow:0 3px 0 #0006";b.onclick=function(){if(b.disabled)return;if(side==="l"){sel=i;document.querySelectorAll("#wl button").forEach(function(x){x.style.outline=""});b.style.outline="3px solid #fff"}else{if(sel===null){toast("Сначала выбери провод слева");return}
@@ -445,9 +466,11 @@ function round(){cn=0;dn=[];R=sh([0,1,2,3,4]);var s="";for(var k=0;k<5;k++){var 
 s+="<rect x='300' y='"+(y-6)+"' width='40' height='12' fill='"+C[R[k]]+"'/><circle cx='292' cy='"+y+"' r='19' fill='#1c1b22' stroke='"+C[R[k]]+"' stroke-width='5'/><circle cx='292' cy='"+y+"' r='8' fill='#0b0b10'/>"}
 el("mgb").innerHTML="<div class='sb'><h3 style='margin:0'>Раунд "+(rd+1)+" из 3</h3><small style='color:var(--mut)'>Потяни провод от левой клеммы к розетке того же цвета и отпусти. Неверный цвет даёт короткое замыкание.</small><svg id='ws' viewBox='0 0 340 360' style='width:100%;touch-action:none;background:linear-gradient(#34323f,#25242d);border-radius:18px;margin-top:8px;display:block'>"+s+"<g id='cab' style='pointer-events:none'></g><g id='drg' style='pointer-events:none'></g></svg></div>";
 svg=el("ws");cab=el("cab");
-svg.onpointerdown=function(e){var t=e.target;if(t.dataset&&t.dataset.i!==undefined&&!t.dataset.d){drag=+t.dataset.i;try{svg.setPointerCapture(e.pointerId)}catch(x){}var p=pt(e);el("drg").innerHTML=cable(drag,p.x,p.y)}};
-svg.onpointermove=function(e){if(drag===null)return;var p=pt(e);el("drg").innerHTML=cable(drag,p.x,p.y)};
-svg.onpointerup=function(e){up(e,true)};svg.onpointercancel=function(e){up(e,false)}}
+svg.style.touchAction="none";
+svg.addEventListener("contextmenu",function(e){e.preventDefault()});
+svg.onpointerdown=function(e){e.preventDefault();var t=e.target;if(t.dataset&&t.dataset.i!==undefined&&!t.dataset.d){drag=+t.dataset.i;try{svg.setPointerCapture(e.pointerId)}catch(x){}var p=pt(e);el("drg").innerHTML=cable(drag,p.x,p.y)}};
+svg.onpointermove=function(e){if(drag===null)return;e.preventDefault();var p=pt(e);el("drg").innerHTML=cable(drag,p.x,p.y)};
+svg.onpointerup=function(e){e.preventDefault();up(e,true)};svg.onpointercancel=function(e){e.preventDefault();up(e,false)}}
 round()}
 /* бизнес */
 var bzo=false,BZ=[{id:"kiosk",n:"Киоск",i:"🏪",d:"Пресса, вода, семечки.",c:60000,r:1500,lv:3},{id:"pick",n:"Пункт выдачи",i:"📮",d:"Посылки со всего города.",c:100000,r:2500,lv:4},{id:"work",n:"Мастерская",i:"🔧",d:"Ремонт всего подряд.",c:150000,r:3800,lv:5},{id:"shop",n:"Продуктовый магазин",i:"🛒",d:"Хлеб, молоко, пельмени.",c:200000,r:5000,lv:5},{id:"cafe",n:"Кафе «У Зины»",i:"☕",d:"Пирожки и чай из самовара.",c:350000,r:9000,lv:7}];
@@ -683,7 +706,7 @@ function raceTick(){
  raceDraw();
  var distanceLabel=raceMode==="time"?Math.max(0,Number(raceSession.distance_m)-raceCurrentDistance):raceCurrentDistance;
  el("race-hud-distance").textContent=fmt(distanceLabel)+" м";
- el("race-hud-speed").textContent=raceSpeedAt(elapsed)+" км/ч";
+ el("race-hud-speed").textContent=fmt(raceSpeedAt(elapsed));
  el("race-hud-time").textContent=fm(Math.max(0,limit-elapsed)/1000);
  el("race-hud-coins").textContent=fmt(raceCoinsCount)+" · "+fmt(raceCoinsValue)+" ₽";
  if(raceMode==="time"&&raceCurrentDistance>=Number(raceSession.distance_m)){raceFinish("finish");return}
