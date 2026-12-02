@@ -622,8 +622,7 @@ function raceRenderGame(){
  raceCanvas=el("race-canvas");raceCtx=raceCanvas.getContext("2d");
  function sizeCanvas(){var rect=raceCanvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);raceCanvas.width=Math.max(1,Math.floor(rect.width*dpr));raceCanvas.height=Math.max(1,Math.floor(rect.height*dpr));raceCtx.setTransform(dpr,0,0,dpr,0,0)}
  sizeCanvas();raceResizeHandler=sizeCanvas;window.addEventListener("resize",raceResizeHandler);
- el("race-pause-btn").onclick=function(){racePause(false)};
- el("race-game-back").onclick=function(){racePause(false)};
+  el("race-game-back").onclick=function(){racePause(false)};
  el("race-left").onclick=function(){raceMove(-1)};
  el("race-right").onclick=function(){raceMove(1)};
  el("race-resume").onclick=raceResume;
