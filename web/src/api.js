@@ -30,7 +30,7 @@ const ERR = {
   minigame_cooldown: "Эта мини-игра пока на паузе. Подождите 3 минуты.", minigame_in_progress: "Сначала завершите текущую мини-игру.", minigame_session_expired: "Время игровой сессии истекло. Запустите игру заново.",
   minigame_too_fast: "Слишком быстро. Завершите мини-игру до конца.",
   bad_event_choice: "Такого варианта нет", event_not_active: "Это событие уже завершено или устарело.",
-  unknown_business: "Такого предприятия нет в каталоге", level_too_low: "Пока не хватает уровня репутации для этого бизнеса", max_level: "Предприятие уже улучшено до максимального уровня",
+  unknown_business: "Такого предприятия нет в каталоге", object_unavailable: "Этот объект временно снят с продажи", level_too_low: "Пока не хватает уровня репутации для этого бизнеса", max_level: "Предприятие уже улучшено до максимального уровня",
   locked_avatar: "Этот аватар ещё не разблокирован", locked_frame: "Эта рамка ещё не разблокирована",
   invalid_avatar: "Неизвестный системный аватар", invalid_avatar_frame: "Неизвестная рамка",
   invalid_avatar_data: "Не удалось проверить изображение аватара", invalid_avatar_kind: "Неизвестный тип аватара",
@@ -71,8 +71,10 @@ export const api = {
     return data || [];
   },
   catalog: async () => {
-    const t = ["cat_properties", "cat_works", "cat_tools", "cat_tasks", "cat_cars"];
+    const t = ["cat_properties", "cat_works", "cat_tools", "cat_tasks", "cat_cars", "cat_business"];
     const r = await Promise.all(t.map((n) => sb.from(n).select("*")));
+    const failed = r.find((x) => x.error);
+    if (failed) throw failed.error;
     return Object.fromEntries(t.map((n, i) => [n, r[i].data || []]));
   },
 };
