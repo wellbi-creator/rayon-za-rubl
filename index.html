@@ -889,7 +889,7 @@ function applyServerBootstrap(data){
  if(data.streak)S.dl={last:data.streak.last_day||"",streak:Number(data.streak.streak||0),hist:[],unl:[]};
  if(data.business)S.bz=data.business;
  if(data.rep){S.rpb=Number(data.rep.points||0);S.rpl=Math.max(1,Number(data.rep.level||1));S.rl={};for(var repLevel=2;repLevel<=S.rpl;repLevel++)S.rl[repLevel]=1;}
- save();render();tick();
+ save();render();tick();tasks();
 }
 async function socialConnect(){
  try{var mod=await import("./web/src/api.js?v=tasks-fix-20261205");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
