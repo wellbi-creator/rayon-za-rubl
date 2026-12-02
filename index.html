@@ -314,8 +314,8 @@ var TK=[
 {id:"l5",c:"Долгосрочные",n:"Прокачать инструменты",d:"Десять покупок и улучшений.",k:"tb",t:10,b:40000,x:80}];
 var tc="Сюжет";
 function dk(){return new Date().toISOString().slice(0,10)}
-function M(k){if(k.indexOf("w:")==0)return S.done[k.slice(2)]?1:0;return k==="done"?Object.keys(S.done).length:k==="sp"?S.sp:k==="tb"?S.tb:k==="tk"?S.tk:k==="car"?S.cars.length:k==="gar"?H.filter(function(h){return h.g&&S.owned[h.id]}).length:k==="bz"?Object.keys(S.bz).length:k==="evc"?S.evc|0:k==="mg"?S.mgc|0:k==="dd"?Object.keys(S.dd).length:k==="houses"?H.filter(function(h){return !h.g&&!h.story&&S.owned[h.id]}).length:k==="rest"?H.filter(function(h){return h.pr===100&&!h.g}).length:Math.floor(S.xp/100)+1}
-function dayChk(){if(!S.db||S.db.k!==dk())S.db={k:dk(),done:M("done"),sp:M("sp"),tb:M("tb"),tk:M("tk"),mg:M("mg")}}
+function M(k){if(k.indexOf("w:")==0)return S.done[k.slice(2)]?1:0;var rm=(raceStats&&raceStats.daily_metrics)||{};return k==="done"?Object.keys(S.done).length:k==="sp"?S.sp:k==="tb"?S.tb:k==="tk"?S.tk:k==="car"?S.cars.length:k==="gar"?H.filter(function(h){return h.g&&S.owned[h.id]}).length:k==="bz"?Object.keys(S.bz).length:k==="evc"?S.evc|0:k==="mg"?S.mgc|0:k==="dd"?Object.keys(S.dd).length:k==="houses"?H.filter(function(h){return !h.g&&!h.story&&S.owned[h.id]}).length:k==="rest"?H.filter(function(h){return h.pr===100&&!h.g}).length:k==="race_distance"?Number(rm.race_distance||0):k==="race_coins"?Number(rm.race_coins||0):k==="race_runs"?Number(rm.race_runs||0):k==="race_time"?Number(rm.race_time||0):k==="race_clean"?Number(rm.race_clean||0):Math.floor(S.xp/100)+1}
+function dayChk(){if(!S.db||S.db.k!==dk())S.db={k:dk(),done:M("done"),sp:M("sp"),tb:M("tb"),tk:M("tk"),mg:M("mg")};var rb=(raceStats&&raceStats.daily_base)||{};["race_distance","race_coins","race_runs","race_time","race_clean"].forEach(function(k){if(S.db[k]==null&&rb[k]!=null)S.db[k]=Number(rb[k]||0)})}
 function pg(t){return Math.min(t.t,Math.max(0,M(t.k)-(t.c==="Ежедневные"?(S.db[t.k]|0):0)))}
 function ck(t){return t.c==="Ежедневные"?t.id+"@"+S.db.k:t.id}
 async function talk(){try{if(!gameClient)throw new Error("Подключитесь к серверу");await gameClient.talk();applyServerBootstrap(await gameClient.bootstrap());say();tasks();tadv("zina")}catch(e){toast(e.message||"Не удалось поговорить с Бабой Зиной")}}
@@ -379,7 +379,12 @@ if(!d.trash)s+="<g fill='#3a3340'><ellipse cx='40' cy='150' rx='22' ry='8'/><ell
 el("dec").innerHTML=s;var p=Math.min(1,repv(H.filter(function(h){return h.pr===100}).length)/80);el("scn").style.filter="saturate("+(0.55+0.45*p)+") brightness("+(0.85+0.15*p)+")"}
 /* ===== Этап 7: мини-игры ===== */
 var MG=[{id:"wire",n:"Электрика",i:"⚡",d:"Протяни провода к клеммам того же цвета. 3 раунда.",max:3000},{id:"leak",n:"Сантехника",i:"🚰",d:"Затыкай протечки, пока не затопило. 20 секунд.",max:3000},{id:"trash",n:"Уборка",i:"🧹",d:"Рассортируй мусор по бакам.",max:3000},{id:"del",n:"Доставка",i:"📦",d:"Неси материалы в нужную квартиру. 20 секунд.",max:3000}],gt=null,CD=180000,activeMgSession=null;
-TK.push({id:"d6",c:"Ежедневные",n:"Сыграть в мини-игру",d:"Любая из четырёх игр в «Играх».",k:"mg",t:1,b:2000,x:10},{id:"l7",c:"Долгосрочные",n:"Мастер на все руки",d:"Сыграйте 20 раз в мини-игры.",k:"mg",t:20,b:60000,x:100});
+TK.push({id:"d6",c:"Ежедневные",n:"Сыграть в мини-игру",d:"Любая из четырёх игр в «Играх».",k:"mg",t:1,b:2000,x:10},{id:"l7",c:"Долгосрочные",n:"Мастер на все руки",d:"Сыграйте 20 раз в мини-игры.",k:"mg",t:20,b:60000,x:100},
+{id:"rd1",c:"Ежедневные",n:"Проехать 1 000 метров",d:"Наберите суммарно 1 000 метров в гоночных заездах за день.",k:"race_distance",t:1000,b:2000,x:10},
+{id:"rd2",c:"Ежедневные",n:"Собрать 10 монет",d:"Подберите 10 монет в любых гоночных режимах за день.",k:"race_coins",t:10,b:2000,x:10},
+{id:"rd3",c:"Ежедневные",n:"Завершить 3 заезда",d:"Завершите три гоночных заезда за день.",k:"race_runs",t:3,b:3000,x:15},
+{id:"rd4",c:"Ежедневные",n:"Пройти гонку на время",d:"Успешно завершите одну гонку на время за день.",k:"race_time",t:1,b:2500,x:15},
+{id:"rd5",c:"Ежедневные",n:"Чистый заезд",d:"Завершите гоночный заезд без столкновений.",k:"race_clean",t:1,b:3500,x:20});
 function sh(a){return a.sort(function(){return Math.random()-.5})}
 function mgOpen(){var s=el("mg");s.innerHTML="<div class='art' style='background:#3b3347;height:70px'><button class='back' id='mb'>← Назад</button></div><div id='mgb'></div>";s.classList.add("on");el("mb").onclick=function(){if(gt)clearInterval(gt);gt=null;s.classList.remove("on")};mgm()}
 async function mgm(){var n=Date.now();if(gameClient){try{var st=await gameClient.minigameStatus();S.mgc=Number(st.games_played||0);if(S.db)S.db.mg=Number(st.daily_base||0);Object.keys(S.mg).forEach(function(k){delete S.mg[k]});Object.keys(st.games||{}).forEach(function(k){S.mg[k]=new Date(st.games[k]).getTime()})}catch(e){toast(e.message||"Не удалось получить статус мини-игр")}}var h="<div class='sb'><h2 style='margin:0'>Игры</h2><small style='color:var(--mut)'>Выберите развлечение в районе.</small><div class='t'><div class='ic'>🏁</div><div class='tb'><b>Гонка</b><small>Три автомобильных режима: бесконечная дорога, гонка на время и сбор денег.</small><button class='btn' id='race-entry'>Открыть гонки</button></div></div>";
@@ -731,6 +736,7 @@ async function raceFinish(reason){
  try{
   var result=await gameClient.finishRace(raceSession.session_id,raceActions);
   try{applyServerBootstrap(await gameClient.bootstrap())}catch(e){console.warn("Racing bootstrap refresh:",e)}
+  try{raceStats=await gameClient.racingStats();tasks()}catch(e){console.warn("Racing task progress:",e)}
   await raceRenderResult(result);
  }catch(e){
   if(e.code==="racing_not_finished"&&reason==="finish"){
@@ -1294,6 +1300,8 @@ async function socialConnect(){
  try{var mod=await import("./web/src/api.js?v=racing-foundation-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   try{applyDynamicCatalog(await gameClient.catalog())}catch(catalogError){console.warn("Catalog sync:",catalogError)}
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
+  try{raceStats=await gameClient.racingStats()}catch(raceStatsError){raceStats=null;console.warn("Racing stats:",raceStatsError)}
+  tasks();
   var eventStatus=await gameClient.getRandomEvent(wxcur,season()==="winter");if(eventStatus&&eventStatus.available&&eventStatus.event_id){S.ev={id:eventStatus.event_id,i:Number(eventStatus.event_key)};evShow()}var mgStatus=await gameClient.minigameStatus();S.mgc=Number(mgStatus.games_played||0);if(S.db)S.db.mg=Number(mgStatus.daily_base||0);S.mg={};Object.keys(mgStatus.games||{}).forEach(function(k){S.mg[k]=new Date(mgStatus.games[k]).getTime()});
   var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});S.sh=await gameClient.myAchievementShelf();render();setTimeout(acCheck,0);
   var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";await syncOnlineProfile();avCheck();if(socialView==="leaderboard")socLeaderboard(lastSocialMetric);else if(socialView==="visitors")socVisitors();else if(socialView==="ratings")socMyRatings();else if(socialView==="collections")collOpen("all");
