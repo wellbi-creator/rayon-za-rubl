@@ -373,6 +373,22 @@ The management API reports 78 extensions available in this Postgres build. Only 
 
 The generated Supabase client type snapshot is stored at `web/src/database.types.ts`. It is generated from the live public schema and is intended for client typing, not as a substitute for SQL DDL.
 
+## Бесплатная автоматическая выгрузка полного custom schema dump
+
+Добавлен ручной GitHub Actions workflow: `.github/workflows/schema-dump.yml`.
+
+Он запускает официальный Supabase CLI и выполняет только schema dump:
+
+```bash
+supabase db dump --db-url "$SUPABASE_DB_URL" --file production-schema.sql
+```
+
+По документации Supabase, обычный dump не включает строки таблиц и custom roles; управляемые схемы `auth`, `storage` и схемы расширений исключаются CLI. Поэтому custom-триггеры и RLS-настройки в управляемых схемах надо отдельно сверить с каталоговым inventory. Артефакт workflow хранится 7 дней и не коммитится в Git.
+
+Для запуска владелец репозитория должен один раз добавить в GitHub Actions repository secrets секрет `SUPABASE_DB_URL` (connection string PostgreSQL из Supabase Dashboard → Connect, предпочтительно session pooler), затем вручную запустить workflow **Export production schema (manual, read-only)** из ветки `rustore-android`. Секрет не вставлять в код, issue, чат или workflow inputs.
+
+Workflow только подключается и читает схему; он не запускает миграции, не меняет migration history и не пишет в production. Сейчас workflow подготовлен, но не запускался: в инструментах нет доступа к пользовательским GitHub secrets, и значение connection string не запрашивалось.
+
 ## Next safe reconstruction steps
 
 1. Obtain a schema-only `supabase db dump` (the Supabase CLI filters managed schemas and excludes table data by default).
