@@ -936,8 +936,8 @@ async function collEquip(title){
  }catch(e){toast(e.message||"Не удалось изменить титул");}
 }
 /* Подключение социальных функций Supabase */
-var socialClient=null,marketClient=null,gameClient=null,socialError="",profileSyncKey="",lastSocialMetric="earned";
-async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg"},kind=a.k==="img"?"img":a.k==="sys"?"sys":"tg",data=kind==="img"?(a.d||""):kind==="sys"?(a.id||"a1"):null;if(data&&data.length>900000){toast("Фото слишком большое для онлайн-профиля");data=null;kind="tg"}var p={display_name:S.pf.nick||null,bio:S.pf.bio||"",avatar_kind:kind,avatar_data:data,avatar_frame:S.pf.fr||null},key=JSON.stringify(p);if(key===profileSyncKey)return;await socialClient.updateMyProfile(p);profileSyncKey=key}
+var socialClient=null,marketClient=null,gameClient=null,socialError="",profileSyncKey="",profileSynced=null,lastSocialMetric="earned";
+async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg"},kind=a.k==="img"?"img":a.k==="sys"?"sys":"tg",data=kind==="img"?(a.d||""):kind==="sys"?(a.id||"a1"):null;if(data&&data.length>900000){toast("Фото слишком большое для онлайн-профиля");data=null;kind="tg"}var p={display_name:S.pf.nick||null,bio:S.pf.bio||"",avatar_kind:kind,avatar_data:data,avatar_frame:S.pf.fr||null},key=JSON.stringify(p);if(key===profileSyncKey)return;try{await socialClient.updateMyProfile(p);profileSyncKey=key;profileSynced=p}catch(e){var code=e.code||e.message;if(["locked_avatar","locked_frame","invalid_avatar","invalid_avatar_frame","invalid_avatar_data","invalid_avatar_kind"].indexOf(code)>=0){var prev=profileSynced||{avatar_kind:"tg",avatar_data:null,avatar_frame:null};S.pf.av=prev.avatar_kind==="img"&&prev.avatar_data?{k:"img",d:prev.avatar_data}:prev.avatar_kind==="sys"?{k:"sys",id:prev.avatar_data||"a1"}:{k:"tg"};S.pf.fr=prev.avatar_frame||null;try{localStorage.setItem("rzr_prefs",JSON.stringify({set:S.set,tut:S.tut,pf:S.pf}))}catch(x){}toast(e.message||"Аватар или рамка недоступны")}throw e}}
 
 function applyServerBootstrap(data){
  if(!data||!data.state)throw new Error("Сервер не вернул игровой прогресс");
