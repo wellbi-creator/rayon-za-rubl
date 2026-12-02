@@ -507,7 +507,7 @@ function raceRecord(mode,difficulty){var a=(raceStats&&raceStats.records)||[];re
 function raceFmtTime(ms){if(!ms)return"—";var s=ms/1000;return s.toFixed(2).replace(".",",")+" сек"}
 async function raceOpen(){
  if(!gameClient){toast("Откройте игру через Telegram для подключения");return}
- el("race").classList.add("on");
+ var s=el("race");s.innerHTML="<div class='sb'><h2>🏁 Гонки</h2><small>Загружаем твои рекорды…</small></div>";s.classList.add("on");
  try{raceStats=await gameClient.racingStats()}catch(e){raceStats=null;toast(e.message||"Не удалось загрузить гоночную статистику")}
  raceRenderModes();
 }
