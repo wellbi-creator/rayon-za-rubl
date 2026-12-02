@@ -1,0 +1,1 @@
+alter table public.player_event_state alter column next_event_at set default (now() + interval '2 minutes');

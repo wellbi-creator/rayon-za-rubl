@@ -1,27 +1,44 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_database_reset:
+        description: "Run full local Supabase reset and pgTAP tests on manual dispatch"
+        required: true
+        default: false
+        type: boolean
+
 jobs:
   web:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with:
+          node-version: 20
       - run: node scripts/check-web.mjs
-      - run: node --check web/src/api.js || true
+      - run: node --input-type=module --check < web/src/api.js
+
   edge:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
-        with: { deno-version: v2.x }
+        with:
+          deno-version: v2.x
       - run: deno check supabase/functions/telegram-auth/index.ts
+
+  # Full local PostgreSQL 17 rebuild and pgTAP tests now run on every push/PR.
   database:
+    if: github.event_name != 'workflow_dispatch' || inputs.run_database_reset
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
+        with:
+          version: latest
       - run: supabase start
       - run: supabase db reset
       - run: supabase test db

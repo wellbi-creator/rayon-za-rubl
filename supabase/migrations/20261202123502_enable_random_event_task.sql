@@ -1,1 +1,4 @@
-update public.cat_tasks set enabled=true where id='n9' and metric='evc';
+-- Historical version placeholder: its final schema state is captured by
+-- 20261202174811_allow_switching_from_abandoned_minigame.sql.
+-- Original SQL is preserved in supabase/migrations_archive/legacy-20261202/.
+-- Do not add schema changes here; create a new timestamped migration instead.

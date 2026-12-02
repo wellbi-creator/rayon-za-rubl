@@ -26,8 +26,12 @@ function hex(buffer: ArrayBuffer): string {
 }
 
 async function hmac(key: Uint8Array, value: string): Promise<ArrayBuffer> {
+  // Copy into a fresh ArrayBuffer so Deno's WebCrypto BufferSource typings
+  // do not widen the backing store to ArrayBufferLike.
+  const keyData = new ArrayBuffer(key.byteLength);
+  new Uint8Array(keyData).set(key);
   const cryptoKey = await crypto.subtle.importKey(
-    "raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+    "raw", keyData, { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
   );
   return crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(value));
 }
