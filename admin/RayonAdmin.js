@@ -96,12 +96,16 @@ function clearSession() {
   }
 }
 async function signIn() {
+  const intro = await choose("Панель управления",
+    "Управление игроками, балансом, каталогами и экономикой района.\n\nЗащищённое подключение к Supabase.",
+    ["Войти в аккаунт администратора"]);
+  if (intro !== 0) return false;
   const a = new Alert();
-  a.title = "Вход в RAYON ADMIN";
-  a.message = "Войди под аккаунтом, который добавлен в admin_users в Supabase.";
+  a.title = "RAYON ADMIN";
+  a.message = "Введи данные администратора Supabase.";
   a.addTextField("Email администратора");
   a.addSecureTextField("Пароль");
-  a.addAction("Войти");
+  a.addAction("Продолжить");
   a.addCancelAction("Отмена");
   const index = await a.presentAlert();
   if (index !== 0) return false;
@@ -158,19 +162,72 @@ async function rpc(name, args) {
   return await rpcWithSession(name, args, s);
 }
 async function showMessage(title, message) {
-  const a = new Alert();
-  a.title = title;
-  a.message = String(message || "");
-  a.addAction("ОК");
-  await a.presentAlert();
+  const table = new UITable();
+  table.showSeparators = false;
+  table.backgroundColor = new Color("#101114");
+  const row = new UITableRow();
+  row.height = 130;
+  row.backgroundColor = new Color("#202228");
+  row.isHeader = true;
+  const cell = row.addText(String(title || "RAYON ADMIN"), String(message || ""));
+  cell.titleColor = new Color("#FFFFFF");
+  cell.titleFont = Font.boldSystemFont(18);
+  cell.subtitleColor = new Color("#B7BFCC");
+  cell.subtitleFont = Font.systemFont(13);
+  table.addRow(row);
+  const close = new UITableRow();
+  close.height = 52;
+  close.dismissOnSelect = true;
+  close.backgroundColor = new Color("#101114");
+  const closeCell = close.addText("Понятно");
+  closeCell.titleColor = new Color("#4B83FF");
+  closeCell.titleFont = Font.mediumSystemFont(15);
+  table.addRow(close);
+  await table.present();
 }
 async function choose(title, message, options) {
-  const a = new Alert();
-  a.title = title;
-  a.message = message || "";
-  options.forEach(function(x) { a.addAction(x); });
-  a.addCancelAction("Назад");
-  return await a.presentSheet();
+  // Dark, branded native Scriptable menu. No external dependencies.
+  const table = new UITable();
+  table.showSeparators = false;
+  table.backgroundColor = new Color("#101114");
+  let selected = -1;
+
+  const header = new UITableRow();
+  header.height = 92;
+  header.backgroundColor = new Color("#101114");
+  header.isHeader = true;
+  const heading = header.addText("RAYON ADMIN  /  " + String(title || ""));
+  heading.titleColor = new Color("#FFFFFF");
+  heading.titleFont = Font.boldSystemFont(19);
+  heading.subtitle = String(message || "");
+  heading.subtitleColor = new Color("#A6ADBB");
+  heading.subtitleFont = Font.systemFont(12);
+  table.addRow(header);
+
+  options.forEach(function(label, index) {
+    const row = new UITableRow();
+    row.height = 58;
+    row.backgroundColor = new Color("#202228");
+    row.dismissOnSelect = true;
+    const cell = row.addText(String(label));
+    cell.titleColor = new Color("#F4F6FA");
+    cell.titleFont = Font.mediumSystemFont(15);
+    row.onSelect = function() { selected = index; };
+    table.addRow(row);
+  });
+
+  const back = new UITableRow();
+  back.height = 48;
+  back.backgroundColor = new Color("#101114");
+  back.dismissOnSelect = true;
+  const backCell = back.addText("‹  Назад");
+  backCell.titleColor = new Color("#4B83FF");
+  backCell.titleFont = Font.mediumSystemFont(14);
+  back.onSelect = function() { selected = -1; };
+  table.addRow(back);
+
+  await table.present();
+  return selected;
 }
 async function ask(title, message, placeholder, initial, secure) {
   const a = new Alert();
