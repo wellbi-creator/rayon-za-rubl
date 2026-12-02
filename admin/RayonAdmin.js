@@ -317,6 +317,43 @@ async function catalogItemScreen(key,item) {
     await showMessage("Сохранено","Изменение записано на сервер. Игра получает новые значения из Supabase.");
   }
 }
+async function configScreen() {
+  const result = await rpc("admin_get_config",{});
+  const items = result.items || [];
+  const labels = {
+    start_balance:"Стартовый баланс (новые игроки)",
+    market_commission:"Комиссия авторынка",
+    rent_cap_hours:"Лимит часов аренды",
+    rent_cap_payments:"Лимит платежей аренды"
+  };
+  const index = await choose("Общие настройки экономики",
+    "Эти параметры влияют на глобальную экономику. Стартовый баланс меняется только для новых аккаунтов.",
+    items.map(function(x) {
+      let value = x.value;
+      if (x.key === "market_commission") value = (Number(value) * 100) + "%";
+      else value = fmt(value);
+      return (labels[x.key] || x.key) + " · " + value;
+    }));
+  if (index < 0) return;
+  const item = items[index];
+  const initial = item.key === "market_commission" ? String(Number(item.value) * 100) : String(item.value);
+  const raw = await ask(labels[item.key] || item.key,
+    item.key === "market_commission" ? "Введи процент комиссии от 0 до 50. Например 5 = 5%." :
+    "Введи новое целое значение.", "Новое значение", initial);
+  if (raw === null) return;
+  let value = Number(raw.replace(",", ".").replace(/\s/g,""));
+  if (!Number.isFinite(value)) throw new Error("Введи корректное число.");
+  if (item.key === "market_commission") value = value / 100;
+  else if (!Number.isSafeInteger(value)) throw new Error("Для этого параметра нужно целое число.");
+  const reason = await askReason("Причина изменения настройки");
+  if (!reason) return;
+  await rpc("admin_update_config",{
+    p_key:item.key,p_value:value,p_reason:reason,p_request_id:makeId()
+  });
+  await showMessage("Настройка сохранена",
+    item.key === "market_commission" ? "Новая комиссия: " + (value * 100) + "%" :
+    "Новое значение: " + fmt(value));
+}
 async function marketScreen() {
   const data = await rpc("admin_market_overview",{p_limit:50});
   const listings = data.active_listings || [];
@@ -379,15 +416,16 @@ async function main() {
     while (true) {
       const stats = await dashboard();
       const i = await choose("RAYON ADMIN",stats,
-        ["Игроки","Экономика и каталоги","Авторынок","Рассылка уведомлений","Журнал действий","Обновить статистику","Выйти из аккаунта"]);
+        ["Игроки","Экономика и каталоги","Общие настройки экономики","Авторынок","Рассылка уведомлений","Журнал действий","Обновить статистику","Выйти из аккаунта"]);
       if (i < 0) break;
       if (i === 0) await playersScreen();
       else if (i === 1) await catalogScreen();
-      else if (i === 2) await marketScreen();
-      else if (i === 3) await notificationScreen(null);
-      else if (i === 4) await auditScreen();
-      else if (i === 5) continue;
-      else if (i === 6) { Keychain.remove(SESSION_KEY); await showMessage("Выход","Сессия удалена с устройства."); break; }
+      else if (i === 2) await configScreen();
+      else if (i === 3) await marketScreen();
+      else if (i === 4) await notificationScreen(null);
+      else if (i === 5) await auditScreen();
+      else if (i === 6) continue;
+      else if (i === 7) { Keychain.remove(SESSION_KEY); await showMessage("Выход","Сессия удалена с устройства."); break; }
     }
   } catch (e) {
     await showMessage("RAYON ADMIN · Ошибка",e.message || String(e));
