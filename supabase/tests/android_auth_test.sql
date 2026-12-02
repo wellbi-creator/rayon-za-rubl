@@ -6,10 +6,10 @@ values
   ('00000000-0000-0000-0000-00000000a201', 'authenticated', 'authenticated', 'telegram_9201@users.telegram.local'),
   ('00000000-0000-0000-0000-00000000a202', 'authenticated', 'authenticated', 'telegram_9202@users.telegram.local');
 
-insert into public.android_link_codes (code_hash, user_id, expires_at)
+insert into public.android_link_codes (code_hash, user_id, created_at, expires_at)
 values
-  (repeat('a', 64), '00000000-0000-0000-0000-00000000a201', now() + interval '10 minutes'),
-  (repeat('b', 64), '00000000-0000-0000-0000-00000000a202', now() - interval '1 minute');
+  (repeat('a', 64), '00000000-0000-0000-0000-00000000a201', now(), now() + interval '10 minutes'),
+  (repeat('b', 64), '00000000-0000-0000-0000-00000000a202', now() - interval '2 minutes', now() - interval '1 minute');
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.android_link_codes'::regclass),
