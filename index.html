@@ -523,9 +523,23 @@ function raceRenderModes(){
  h+="<div class='race-card'><div class='race-hero' style='background:linear-gradient(135deg,#31564c,#253f39)'>🛣️</div><h3>Бесконечная дорога</h3><p>Продержись как можно дольше, объезжай машины и собирай деньги!</p><div class='race-meta'><span>Рекорд: "+fmt(end?end.best_distance_m:0)+" м</span><span>Монеты: "+fmt(end?end.best_coins_value:0)+" ₽</span></div><button class='btn' data-race-mode='endless'>Играть</button></div>";
  h+="<div class='race-card'><div class='race-hero' style='background:linear-gradient(135deg,#7a4d3c,#3d3449)'>🏎️</div><h3>Гонка на время</h3><p>Доберись до финиша, пока не закончилось время. Четыре уровня сложности.</p><div class='race-meta'><span>Пройдено: "+fmt(st.time_trials_completed||0)+"</span><span>Лучшее время: "+(time?raceFmtTime(time.best_elapsed_ms):"—")+"</span></div><button class='btn' data-race-mode='time'>Выбрать трассу</button></div>";
  h+="<div class='race-card'><div class='race-hero' style='background:linear-gradient(135deg,#5b4b2f,#3e3548)'>🪙</div><h3>Сбор денег</h3><p>Собери как можно больше монет за 90 секунд и не попади в аварию.</p><div class='race-meta'><span>Рекорд: "+fmt(coin?coin.best_coins_value:0)+" ₽</span><span>Монет: "+fmt(coin?coin.best_coins_count:0)+"</span></div><button class='btn' data-race-mode='coins'>Играть</button></div>";
- h+="<div class='race-meta'><span>Всего заездов: "+fmt(st.total_runs||0)+"</span><span>Дистанция: "+fmt(st.total_distance_m||0)+" м</span><span>Монет: "+fmt(st.total_coins||0)+"</span></div></div>";
- s.innerHTML=h;s.classList.add("on");el("race-back").onclick=raceBackGames;
+ h+="<div class='race-meta'><span>Всего заездов: "+fmt(st.total_runs||0)+"</span><span>Дистанция: "+fmt(st.total_distance_m||0)+" м</span><span>Монет: "+fmt(st.total_coins||0)+"</span></div><button class='btn' id='race-leaderboard'>🏆 Рейтинг гонщиков</button></div>";
+ s.innerHTML=h;s.classList.add("on");el("race-back").onclick=raceBackGames;el("race-leaderboard").onclick=function(){raceLeaderboard("distance")};
  s.querySelectorAll("[data-race-mode]").forEach(function(b){b.onclick=function(){raceChoose(b.dataset.raceMode)}})
+}
+async function raceLeaderboard(metric){
+ if(!gameClient){toast("Подключитесь к серверу");return}
+ var s=el("race"),names={distance:"Дистанция",time:"Время",coins:"Сбор денег"};
+ s.innerHTML="<div class='art' style='background:#3b3347;height:70px'><button class='back' id='race-rank-back'>← Назад</button></div><div class='sb'><h2 style='margin:0'>🏆 Рейтинг гонщиков</h2><div class='race-difficulty'><button class='chip' data-rank='distance'>Дистанция</button><button class='chip' data-rank='time'>Время</button><button class='chip' data-rank='coins'>Монеты</button></div><small style='color:var(--mut)'>Загрузка: "+names[metric]+"</small><div id='race-rank-list'></div></div>";
+ el("race-rank-back").onclick=raceRenderModes;
+ s.querySelectorAll("[data-rank]").forEach(function(b){b.classList.toggle("on",b.dataset.rank===metric);b.onclick=function(){raceLeaderboard(b.dataset.rank)}});
+ try{
+  var data=await gameClient.racingLeaderboard(metric,50),rows=data.entries||[],list=el("race-rank-list");
+  if(!rows.length){list.innerHTML="<div class='race-card'><b>Пока нет результатов</b><small style='color:var(--mut)'>Стань первым гонщиком в рейтинге!</small></div>";return}
+  list.innerHTML=rows.map(function(x){var value=metric==="time"?raceFmtTime(x.value):metric==="distance"?fmt(x.value)+" м":fmt(x.value)+" ₽";
+   return "<div class='t'><div class='ic'>"+(x.rank<=3?["🥇","🥈","🥉"][x.rank-1]:x.rank)+"</div><div class='tb'><b>"+esc(x.display_name||"Игрок")+"</b><small>"+value+"</small></div></div>"
+  }).join("");
+ }catch(e){var list=el("race-rank-list");if(list)list.innerHTML="<small>"+esc(e.message||"Не удалось загрузить рейтинг")+"</small>"}
 }
 function raceChoose(mode){
  raceMode=mode;raceSelectedCar=null;
