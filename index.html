@@ -214,7 +214,7 @@ el("prev").onclick=function(){step(-1)};el("next").onclick=function(){step(1)};
 el("gear").onclick=function(){el("modal").classList.add("on")};el("close").onclick=function(){el("modal").classList.remove("on")};
 if(window.Telegram&&Telegram.WebApp){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}}
 /* ===== Этап 2: тетрадка и ремонт с таймерами ===== */
-S.done={};S.rep={};S.xp=0;S.tools={hammer:1,screw:1,clean:1};S.cl={};S.sp=0;S.tb=0;S.tk=0;S.ea=0;S.dd={};S.dr={};S.mg={};S.mgc=0;S.bz={};S.ev=null;S.evc=0;S.lte=0;S.set={snd:1,mus:1,vib:1};S.tut=0;S.cars=[];S.msgs=[];S.pay=[];S.news=[];S.hist=[];S.nf=null;S.lb=null;S.pt=0;S.srv=[];S.dl={last:"",streak:0,hist:[],unl:[]};S.rl={};S.rpb=0;S.ach={};S.sh=[];S.achn=0;S.pf={nick:"",bio:"",nt:0,av:{k:"sys",id:"a1"},fr:"f0",reg:Date.now(),un:{},pv:{bio:1,stats:1,coll:1,room:1,visits:1,list:1}};
+S.done={};S.rep={};S.xp=0;S.tools={hammer:1,screw:1,clean:1};S.cl={};S.sp=0;S.tb=0;S.tk=0;S.ea=0;S.dd={};S.dr={};S.mg={};S.mgc=0;S.bz={};S.ev=null;S.evc=0;S.lte=0;S.set={snd:1,mus:1,vib:1};S.tut=0;S.cars=[];S.msgs=[];S.pay=[];S.news=[];S.hist=[];S.nf=null;S.lb=null;S.pt=0;S.srv=[];S.dl={last:"",streak:0,hist:[],unl:[]};S.rl={};S.rpb=0;S.rpl=1;S.ach={};S.sh=[];S.achn=0;S.pf={nick:"",bio:"",nt:0,av:{k:"sys",id:"a1"},fr:"f0",reg:Date.now(),un:{},pv:{bio:1,stats:1,coll:1,room:1,visits:1,list:1}};
 // Локально сохраняются только настройки интерфейса и оформление профиля.
 try{var _prefs=JSON.parse(localStorage.getItem("rzr_prefs")||"null");if(_prefs){if(_prefs.set)S.set=_prefs.set;if(_prefs.tut!=null)S.tut=_prefs.tut;if(_prefs.pf)S.pf=_prefs.pf}}catch(e){}
 function save(){try{localStorage.setItem("rzr_prefs",JSON.stringify({set:S.set,tut:S.tut,pf:S.pf}))}catch(e){}try{if(socialClient)syncOnlineProfile().catch(function(e){console.warn("Profile sync:",e)})}catch(e){}}
@@ -681,8 +681,8 @@ function upDl(){var d=el("dld");if(d)d.style.display=dlInfo().can?"block":"none"
 el("dlbtn").onclick=dlOpen;
 /* репутация */
 var REP=[["Новичок",0,0],["Знакомый района",50,5000],["Уважаемый житель",150,10000],["Надёжный хозяин",300,15000],["Известный предприниматель",500,25000,"предмет коллекции",{t:"item",rar:"rare"}],["Авторитет района",800,30000],["Глава квартала",1200,40000,"титул",{t:"title",id:"head"}],["Почётный житель",1800,50000],["Легенда города",2600,75000],["Символ района",3600,100000,"кубок",{t:"trophy",id:"rep10"}],["Хранитель района",5000,150000],["Покровитель города",7000,200000]];
-function rpTot(){var rs=H.filter(function(h){return h.pr===100}).length,st=TK.filter(function(t){return t.c==="Сюжет"&&S.cl[t.id]}).length;return repv(rs)+st*6+Object.keys(S.bz).length*15+Math.min(S.evc|0,30)+(S.rpb|0)}
-function repLv(){var p=rpTot(),l=1;REP.forEach(function(r,i){if(p>=r[1])l=i+1});return l}
+function rpTot(){return Math.max(0,Number(S.rpb||0))}
+function repLv(){return Math.max(1,Number(S.rpl||1))}
 function wxb(){return(wxcur==="sunny"?1.05:1)*(1+(repLv()-1)*.01)}
 function lvShow(L,rw){var m=el("lvm");m.innerHTML="<div class='box lvb'><div class='lvs'>⭐</div><h2 style='margin:4px 0'>Новый уровень репутации!</h2><b style='color:#ffd45a;font-size:20px'>"+REP[L-1][0]+"</b><p style='margin:4px 0 10px'>Уровень "+L+"</p><div class='pcg'>"+rw+"</div><button class='btn' style='width:100%' id='lvo'>Отлично</button></div>";m.classList.add("on");el("lvo").onclick=function(){m.classList.remove("on")}}
 function repCheck(){/* Награды репутации начисляет сервер. */}function rpOpen(){rpo=true;var s=el("rp"),p=rpTot(),L=repLv(),cur=REP[L-1],nx=REP[L],h=hd2("Репутация","rpb","rpi")+"<div class='sb'>";
@@ -888,7 +888,7 @@ function applyServerBootstrap(data){
  S.pend=0;S.pay=(data.rent||[]).map(function(x){return {id:x.id,src:x.source,amt:Number(x.amount||0),t:x.created_at,cl:0}});S.msgs=(data.notifications||[]).map(function(x){return {k:(x.kind==="message"||x.kind==="rent"?"m":"n"),av:x.kind==="rent"?"💵":x.kind==="alert"?"⚠️":"🔔",from:x.from_name||"Район",text:String(x.body||""),t:x.created_at?new Date(x.created_at).getTime():Date.now(),read:!!x.read_at,act:null}});S.cl={};(data.claims||[]).forEach(function(x){S.cl[x.task_id]=1});
  if(data.streak)S.dl={last:data.streak.last_day||"",streak:Number(data.streak.streak||0),hist:[],unl:[]};
  if(data.business)S.bz=data.business;
- if(data.rep)S.rpb=Number(data.rep.points||0);
+ if(data.rep){S.rpb=Number(data.rep.points||0);S.rpl=Math.max(1,Number(data.rep.level||1));S.rl={};for(var repLevel=2;repLevel<=S.rpl;repLevel++)S.rl[repLevel]=1;}
  save();render();tick();
 }
 async function socialConnect(){
