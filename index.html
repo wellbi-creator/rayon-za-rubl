@@ -289,7 +289,7 @@ var TK=[
 {id:"l5",c:"Долгосрочные",n:"Прокачать инструменты",d:"Десять покупок и улучшений.",k:"tb",t:10,b:40000,x:80}];
 var tc="Сюжет";
 function dk(){return new Date().toISOString().slice(0,10)}
-function M(k){if(k.indexOf("w:")==0)return S.done[k.slice(2)]?1:0;return k==="done"?Object.keys(S.done).length:k==="sp"?S.sp:k==="tb"?S.tb:k==="tk"?S.tk:k==="car"?S.cars.length:k==="gar"?H.filter(function(h){return h.g&&S.owned[h.id]}).length:k==="bz"?Object.keys(S.bz).length:k==="evc"?S.evc|0:k==="mg"?S.mgc|0:k==="dd"?Object.keys(S.dd).length:k==="houses"?Object.keys(S.owned).length-1:k==="rest"?H.filter(function(h){return h.pr===100&&!h.g}).length:Math.floor(S.xp/100)+1}
+function M(k){if(k.indexOf("w:")==0)return S.done[k.slice(2)]?1:0;return k==="done"?Object.keys(S.done).length:k==="sp"?S.sp:k==="tb"?S.tb:k==="tk"?S.tk:k==="car"?S.cars.length:k==="gar"?H.filter(function(h){return h.g&&S.owned[h.id]}).length:k==="bz"?Object.keys(S.bz).length:k==="evc"?S.evc|0:k==="mg"?S.mgc|0:k==="dd"?Object.keys(S.dd).length:k==="houses"?H.filter(function(h){return !h.g&&!h.story&&S.owned[h.id]}).length:k==="rest"?H.filter(function(h){return h.pr===100&&!h.g}).length:Math.floor(S.xp/100)+1}
 function dayChk(){if(!S.db||S.db.k!==dk())S.db={k:dk(),done:M("done"),sp:M("sp"),tb:M("tb"),tk:M("tk"),mg:M("mg")}}
 function pg(t){return Math.min(t.t,Math.max(0,M(t.k)-(t.c==="Ежедневные"?(S.db[t.k]|0):0)))}
 function ck(t){return t.c==="Ежедневные"?t.id+"@"+S.db.k:t.id}
