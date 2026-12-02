@@ -32,7 +32,7 @@ jobs:
 
   # One-time isolated reconstruction test. It never writes to production.
   baseline-candidate:
-    if: github.ref == 'refs/heads/rustore-android' && github.event_name == 'push' && github.event.head_commit.message == 'Run isolated baseline validation'
+    if: github.ref == 'refs/heads/rustore-android' && github.event_name == 'push' && github.event.head_commit.message == 'Run isolated baseline validation with preserved versions'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
@@ -72,10 +72,23 @@ jobs:
           mkdir -p /tmp/rayon-legacy-migrations
           cp supabase/migrations/*.sql /tmp/rayon-legacy-migrations/
           rm -f /tmp/rayon-baseline-candidate/supabase/migrations/*.sql
-          cp /tmp/production-schema/production-schema.sql \
-            /tmp/rayon-baseline-candidate/supabase/migrations/20261202174811_production_baseline.sql
-          echo "Legacy migrations copied to temporary archive: $(find /tmp/rayon-legacy-migrations -maxdepth 1 -name '*.sql' | wc -l)"
-          echo "Candidate baseline prepared."
+          while IFS='|' read -r version name; do
+            [[ -z "$version" || "$version" == \\#* ]] && continue
+            target="/tmp/rayon-baseline-candidate/supabase/migrations/${version}_${name}.sql"
+            if [[ "$version" == "20261202174811" ]]; then
+              cp /tmp/production-schema/production-schema.sql "$target"
+            else
+              cat > "$target" <<'SQL'
+          -- Historical version placeholder: its final schema state is captured by
+          -- 20261202174811_allow_switching_from_abandoned_minigame.sql.
+          -- Original SQL is preserved in supabase/migrations_archive/legacy-20261202/.
+          -- Do not add schema changes here; create a new timestamped migration instead.
+          SQL
+            fi
+          done < supabase/production_migration_history.txt
+          count="$(find /tmp/rayon-baseline-candidate/supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
+          [[ "$count" -eq 44 ]]
+          echo "Prepared $count local versions matching production migration history."
 
       - name: Start isolated local Supabase stack
         working-directory: /tmp/rayon-baseline-candidate
@@ -157,8 +170,20 @@ jobs:
           set -euo pipefail
           mkdir -p supabase/migrations_archive/legacy-20261202
           git mv supabase/migrations/*.sql supabase/migrations_archive/legacy-20261202/
-          cp /tmp/production-schema/production-schema.sql \
-            supabase/migrations/20261202174811_production_baseline.sql
+          while IFS='|' read -r version name; do
+            [[ -z "$version" || "$version" == \\#* ]] && continue
+            target="supabase/migrations/${version}_${name}.sql"
+            if [[ "$version" == "20261202174811" ]]; then
+              cp /tmp/production-schema/production-schema.sql "$target"
+            else
+              cat > "$target" <<'SQL'
+          -- Historical version placeholder: its final schema state is captured by
+          -- 20261202174811_allow_switching_from_abandoned_minigame.sql.
+          -- Original SQL is preserved in supabase/migrations_archive/legacy-20261202/.
+          -- Do not add schema changes here; create a new timestamped migration instead.
+          SQL
+            fi
+          done < supabase/production_migration_history.txt
           git add supabase/migrations supabase/migrations_archive
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
