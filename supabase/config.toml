@@ -9,3 +9,8 @@ major_version = 17
 
 [functions.telegram-auth]
 verify_jwt = false
+
+# The function validates create_code requests itself and allows only high-entropy
+# one-time codes for redeem_code, so the gateway must not require a user JWT.
+[functions.android-auth]
+verify_jwt = false
