@@ -253,21 +253,81 @@ function playerTitle(p) {
 }
 async function dashboard() {
   const s = readSession();
-  const d = await rpcWithSession("admin_dashboard_snapshot_v2", {}, s);
-  const message =
-    "Игроков: " + fmt(d.total_players) + "\n" +
-    "Сейчас онлайн: " + fmt(d.online_players) + "\n" +
-    "Активны за 24 ч: " + fmt(d.active_24h) + "\n" +
-    "Новых сегодня: " + fmt(d.new_today) + "\n" +
-    "Новых за 7 дней: " + fmt(d.new_7d) + "\n\n" +
-    "Деньги игроков: " + fmt(d.total_balance) + " ₽\n" +
-    "Заработано за всё время: " + fmt(d.lifetime_earned) + " ₽\n" +
-    "Транзакций сегодня: " + fmt(d.transactions_today) + "\n\n" +
-    "Автомобилей: " + fmt(d.cars_total) + "\n" +
-    "Активных объявлений: " + fmt(d.active_listings) + "\n" +
-    "Сделок: " + fmt(d.completed_trades) + "\n" +
-    "Заблокировано игроков: " + fmt(d.banned_players);
-  return message;
+  return await rpcWithSession("admin_dashboard_snapshot_v2", {}, s);
+}
+function htmlEscape(value) {
+  return String(value === null || value === undefined ? "—" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function statCard(label, value, note, icon, wide) {
+  return '<div class="stat ' + (wide ? 'wide' : '') + '">' +
+    '<div class="statTop"><span class="statIcon">' + icon + '</span><span class="statNote">' + note + '</span></div>' +
+    '<div class="statValue">' + htmlEscape(value) + '</div><div class="statLabel">' + label + '</div></div>';
+}
+async function showDashboard(d) {
+  const online = Number(d.online_players || 0);
+  const html = `<!DOCTYPE html><html lang="ru"><head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta charset="utf-8"><style>
+  *{box-sizing:border-box} :root{color-scheme:dark}
+  body{margin:0;background:#101114;color:#f7f8fb;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
+  .page{padding:30px 22px 38px;max-width:760px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between;margin:10px 0 34px}
+  .brand{font-size:12px;letter-spacing:2.4px;color:#8f98aa;font-weight:800}
+  .live{display:flex;align-items:center;gap:7px;background:#1d2b24;color:#75dfa1;padding:8px 11px;border-radius:20px;font-size:11px;font-weight:700}
+  .dot{width:7px;height:7px;border-radius:50%;background:#48d889;box-shadow:0 0 10px #48d889}
+  h1{font-size:34px;line-height:1.05;letter-spacing:-1.2px;margin:0 0 9px;font-weight:850}
+  .sub{font-size:15px;color:#9da4b2;margin-bottom:27px}
+  .section{font-size:13px;font-weight:800;letter-spacing:.7px;color:#aab1bf;margin:26px 0 12px;text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .stat{background:#202228;border:1px solid #2b2e37;border-radius:20px;padding:17px 16px;min-height:130px;overflow:hidden}
+  .stat.wide{grid-column:span 2;min-height:118px}
+  .statTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .statIcon{width:32px;height:32px;border-radius:11px;background:#30333b;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .statNote{font-size:10px;color:#7f899b;font-weight:650}
+  .statValue{font-size:27px;font-weight:850;letter-spacing:-.7px;line-height:1.1;overflow-wrap:anywhere}
+  .wide .statValue{font-size:31px}
+  .statLabel{font-size:12px;color:#a0a7b5;margin-top:7px}
+  .onlineValue{color:#65df9a}
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:#202228;border:1px solid #2b2e37;border-radius:16px;padding:16px 14px;min-height:76px}
+  .tileIcon{font-size:19px;margin-bottom:8px}.tileName{font-size:13px;font-weight:750}.tileDesc{font-size:10px;color:#929aaa;margin-top:4px}
+  .footer{margin-top:24px;padding:15px 16px;border-radius:15px;background:#191b20;color:#8992a2;font-size:11px;line-height:1.45}
+  .footer b{color:#dfe3eb}
+  @media(min-width:600px){.page{padding:42px 32px}.grid{grid-template-columns:repeat(4,1fr)}.stat.wide{grid-column:span 2}.menu{grid-template-columns:repeat(3,1fr)}}
+  </style></head><body><main class="page">
+  <div class="top"><div class="brand">RAYON ADMIN</div><div class="live"><span class="dot"></span> СИСТЕМА АКТИВНА</div></div>
+  <h1>Панель управления</h1><div class="sub">Район за рубль · Общая статистика проекта</div>
+  <div class="section">Игровая статистика</div><div class="grid">
+  ${statCard("Всего зарегистрировано",fmt(d.total_players),"ВСЕ АККАУНТЫ","👥",false)}
+  ${statCard("Сейчас в игре",fmt(online),"ОНЛАЙН · 90 СЕК.","🟢",false)}
+  ${statCard("Активны за 24 часа",fmt(d.active_24h),"ЗА ПОСЛЕДНИЕ СУТКИ","⚡",false)}
+  ${statCard("Новые сегодня",fmt(d.new_today),"СЕГОДНЯ","✨",false)}
+  ${statCard("Общий заработок игроков",fmt(d.lifetime_earned)+" ₽","ЗА ВСЁ ВРЕМЯ ИГРЫ","💰",true)}
+  ${statCard("Деньги на балансах",fmt(d.total_balance)+" ₽","СУММА БАЛАНСОВ","🏦",true)}
+  </div>
+  <div class="section">Активность и рынок</div><div class="grid">
+  ${statCard("Новых за 7 дней",fmt(d.new_7d),"НЕДЕЛЬНЫЙ РОСТ","📈",false)}
+  ${statCard("Операций сегодня",fmt(d.transactions_today),"ТРАНЗАКЦИИ","🧾",false)}
+  ${statCard("Автомобилей",fmt(d.cars_total),"У ИГРОКОВ","🚘",false)}
+  ${statCard("Объявления",fmt(d.active_listings),"АКТИВНЫЕ","🏷️",false)}
+  ${statCard("Завершено сделок",fmt(d.completed_trades),"АВТОРЫНОК","🤝",false)}
+  ${statCard("Заблокировано",fmt(d.banned_players),"АККАУНТЫ","🛡️",false)}
+  </div>
+  <div class="section">Управление проектом</div><div class="menu">
+  <div class="tile"><div class="tileIcon">👤</div><div class="tileName">Игроки</div><div class="tileDesc">Профили, баланс, блокировки</div></div>
+  <div class="tile"><div class="tileIcon">🪙</div><div class="tileName">Экономика</div><div class="tileDesc">Каталоги и награды</div></div>
+  <div class="tile"><div class="tileIcon">⚙️</div><div class="tileName">Настройки</div><div class="tileDesc">Глобальные параметры</div></div>
+  <div class="tile"><div class="tileIcon">🚗</div><div class="tileName">Авторынок</div><div class="tileDesc">Объявления и сделки</div></div>
+  <div class="tile"><div class="tileIcon">📣</div><div class="tileName">Уведомления</div><div class="tileDesc">Рассылка игрокам</div></div>
+  <div class="tile"><div class="tileIcon">📋</div><div class="tileName">Журнал</div><div class="tileDesc">История действий</div></div>
+  </div>
+  <div class="footer"><b>Показатели обновлены при открытии панели.</b><br>Чтобы перейти к инструментам управления, закрой это окно — откроется меню действий администратора.</div>
+  </main></body></html>`;
+  const web = new WebView();
+  await web.loadHTML(html);
+  await web.present(true);
 }
 async function playersScreen() {
   const query = await ask("Игроки", "Можно искать по нику, имени или UUID. Оставь пустым, чтобы показать всех.", "Поиск игрока");
@@ -506,7 +566,8 @@ async function main() {
     if (!s) return;
     while (true) {
       const stats = await dashboard();
-      const i = await choose("RAYON ADMIN",stats,
+      await showDashboard(stats);
+      const i = await choose("Управление","Выбери инструмент администратора.",
         ["Игроки","Экономика и каталоги","Общие настройки экономики","Авторынок","Рассылка уведомлений","Журнал действий","Обновить статистику","Выйти из аккаунта"]);
       if (i < 0) break;
       if (i === 0) await playersScreen();
