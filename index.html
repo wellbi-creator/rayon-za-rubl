@@ -421,9 +421,11 @@ function genEV(){var rs=Object.keys(S.done).length>=3;return[
 {t:"🌬 Ветер повредил забор",d:"Старый забор наклонился и вот-вот упадёт.",o:[["Починить забор",4000,0,10,"Забор как новый."],["Подпереть доской",300,0,3,"Постоит ещё."]]},
 {t:"☀️ Погожий день",d:"Жильцы вышли во двор. Можно устроить праздник.",o:[["Устроить двор-праздник",2000,7000,20,"Праздник удался! Жильцы скинулись на благоустройство."],["Просто погулять",0,0,5,"Хорошо живётся в хорошем районе."]]},
 {t:"🥶 Мороз: батареи едва тёплые",d:"Зимой отопление не справляется, жильцы мёрзнут.",o:[["Вызвать мастера",6000,0,15,"Отопление налажено."],["Греть чайником",0,0,0,"Баба Зина ворчит, но терпит."]]}]}
-function evShow(){if(!S.ev||gt)return;var e=genEV()[S.ev.i],m=el("evm");if(!e)return;m.innerHTML="<div class='box'><h2 style='margin:0 0 6px'>"+e.t+"</h2><p style='margin:0 0 12px'>"+e.d+"</p>"+e.o.map(function(o,k){return "<button class='btn' style='width:100%;margin-bottom:8px' data-o='"+k+"' "+(S.bal<o[1]?"disabled":"")+">"+o[0]+(o[1]?" · −"+fmt(o[1])+" ₽":o[2]?" · +"+fmt(o[2])+" ₽":"")+"</button>"}).join("")+"</div>";m.classList.add("on");
-m.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){toast("Награды случайных событий временно отключены до переноса на сервер")}})}
-setInterval(function(){var n=Date.now();if(!S.lte)S.lte=n-8*60000;if(S.ev||gt||S.tut<99)return;if(n-S.lte>600000&&Math.random()<.5){S.ev={i:evPick()};evMsg();save()}if(S.ev)evShow()},20000);
+var eventPollBusy=false,lastShownEvent="";
+async function pollRandomEvent(){if(!gameClient||eventPollBusy||S.tut<99||gt)return;eventPollBusy=true;try{var r=await gameClient.getRandomEvent();if(r&&r.available&&r.event_id){var changed=!S.ev||S.ev.id!==r.event_id;S.ev={id:r.event_id,i:Number(r.event_key)};if(changed){evMsg();evShow()}}else if(!r||!r.available){S.ev=null;var em=el("evm");if(em)em.classList.remove("on")}}catch(e){console.warn("Random event poll:",e)}finally{eventPollBusy=false}}
+async function resolveEventChoice(choice,button){if(!S.ev||!gameClient)return;var id=S.ev.id;var buttons=el("evm").querySelectorAll("[data-o]");buttons.forEach(function(b){b.disabled=true});try{var result=await gameClient.resolveRandomEvent(id,choice);S.ev=null;applyServerBootstrap(await gameClient.bootstrap());var parts=[];if(Number(result.cost)>0)parts.push("−"+fmt(Number(result.cost))+" ₽");if(Number(result.reward)>0)parts.push("+"+fmt(Number(result.reward))+" ₽");if(Number(result.xp)>0)parts.push("+"+fmt(Number(result.xp))+" опыта");toast((result.message||"Событие решено.")+(parts.length?" · "+parts.join(" · "):""));var m=el("evm");m.classList.remove("on");render();if(phOpenF)ph("evn")}catch(e){toast(e.message||"Не удалось сохранить решение");buttons.forEach(function(b){b.disabled=false})}}
+function evShow(){if(!S.ev||gt)return;var e=genEV()[S.ev.i],m=el("evm");if(!e)return;m.innerHTML="<div class='box'><h2 style='margin:0 0 6px'>"+e.t+"</h2><p style='margin:0 0 12px'>"+e.d+"</p>"+e.o.map(function(o,k){return "<button class='btn' style='width:100%;margin-bottom:8px' data-o='"+k+"' "+(S.bal<o[1]?"disabled":"")+">"+o[0]+(o[1]?" · −"+fmt(o[1])+" ₽":o[2]?" · +"+fmt(o[2])+" ₽":"")+"</button>"}).join("")+"</div>";m.classList.add("on");m.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){resolveEventChoice(Number(b.dataset.o),b)}})}
+setInterval(pollRandomEvent,20000);
 /* ===== Этап 9: настройки, звук, обучение ===== */
 try{var _l2=JSON.parse(localStorage.getItem("rzr")||"null");if(_l2&&_l2.tut==null)S.tut=99}catch(e){}
 var AC=null,mt=null,_nv=navigator.vibrate?navigator.vibrate.bind(navigator):null;
@@ -895,7 +897,7 @@ async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg
 function applyServerBootstrap(data){
  if(!data||!data.state)throw new Error("Сервер не вернул игровой прогресс");
  var st=data.state;
- S.bal=Number(st.balance||0);S.xp=Number(st.xp||0);S.ea=Number(st.lifetime_earned||0);S.sp=Number(st.materials_spent||0);S.tb=Number(st.tool_purchases||0);S.tk=Number(st.talks||0);
+ S.bal=Number(st.balance||0);S.xp=Number(st.xp||0);S.ea=Number(st.lifetime_earned||0);S.evc=Number(st.events_solved||0);S.sp=Number(st.materials_spent||0);S.tb=Number(st.tool_purchases||0);S.tk=Number(st.talks||0);
  S.owned={};(data.properties||[]).forEach(function(id){S.owned[id]=1});
  S.owned.zina=S.owned.zina||false;
  S.done={};S.rep={};
@@ -912,9 +914,9 @@ function applyServerBootstrap(data){
  save();render();tick();tasks();
 }
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js?v=minigames-server-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.js?v=random-events-server-20261202");await mod.login();socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
-  var mgStatus=await gameClient.minigameStatus();S.mgc=Number(mgStatus.games_played||0);if(S.db)S.db.mg=Number(mgStatus.daily_base||0);S.mg={};Object.keys(mgStatus.games||{}).forEach(function(k){S.mg[k]=new Date(mgStatus.games[k]).getTime()});
+  var eventStatus=await gameClient.getRandomEvent();if(eventStatus&&eventStatus.available&&eventStatus.event_id){S.ev={id:eventStatus.event_id,i:Number(eventStatus.event_key)};evMsg();evShow()}var mgStatus=await gameClient.minigameStatus();S.mgc=Number(mgStatus.games_played||0);if(S.db)S.db.mg=Number(mgStatus.daily_base||0);S.mg={};Object.keys(mgStatus.games||{}).forEach(function(k){S.mg[k]=new Date(mgStatus.games[k]).getTime()});
   var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});S.sh=await gameClient.myAchievementShelf();render();
   var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";await syncOnlineProfile();socVisitors();
  }catch(e){socialError=e.message||"Ошибка входа";var st=el("socstatus");if(st)st.textContent="⚠ "+socialError;console.warn("Social connection:",e);
