@@ -46,6 +46,7 @@ export const api = {
   buyBusiness: (id) => call("buy_business", { p_business: id }),
   talk: () => call("bump_talk"),
   readAll: () => call("mark_notifications_read"),
+  resetMyGame: () => call("reset_my_game"),
   myAchievements: async () => {
     const { data, error } = await sb.from("player_achievements")
       .select("achievement_id, earned_at")
