@@ -34,6 +34,49 @@ with items as (
 
   union all
 
+  select
+    case when c.relkind='m' then 'materialized_view' else 'view' end,
+    n.nspname,
+    c.relname,
+    case when c.relkind='m' then
+      'create materialized view ' || quote_ident(n.nspname) || '.' || quote_ident(c.relname) ||
+      ' as ' || pg_get_viewdef(c.oid, true) || ' with data;'
+    else
+      'create or replace view ' || quote_ident(n.nspname) || '.' || quote_ident(c.relname) ||
+      ' as ' || pg_get_viewdef(c.oid, true) || ';'
+    end
+  from pg_class c
+  join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname in ('public','internal','private') and c.relkind in ('v','m')
+
+  union all
+
+  select 'rls_state', n.nspname, c.relname,
+         'alter table ' || quote_ident(n.nspname) || '.' || quote_ident(c.relname) ||
+         case when c.relrowsecurity then ' enable row level security;' else ' disable row level security;' end ||
+         case when c.relforcerowsecurity then E'\\nalter table ' || quote_ident(n.nspname) || '.' || quote_ident(c.relname) || ' force row level security;' else '' end
+  from pg_class c
+  join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname in ('public','internal','private') and c.relkind in ('r','p')
+
+  union all
+
+  select 'sequence', n.nspname, c.relname,
+         'create sequence ' || quote_ident(n.nspname) || '.' || quote_ident(c.relname) ||
+         ' as ' || format_type(s.seqtypid, null) ||
+         ' increment by ' || s.seqincrement ||
+         ' minvalue ' || s.seqmin ||
+         ' maxvalue ' || s.seqmax ||
+         ' start with ' || s.seqstart ||
+         ' cache ' || s.seqcache ||
+         case when s.seqcycle then ' cycle;' else ' no cycle;' end
+  from pg_class c
+  join pg_namespace n on n.oid=c.relnamespace
+  join pg_sequence s on s.seqrelid=c.oid
+  where n.nspname in ('public','internal','private')
+
+  union all
+
   select 'constraint', n.nspname, c.relname || '.' || con.conname,
          'alter table ' || quote_ident(n.nspname) || '.' || quote_ident(c.relname) ||
          ' add constraint ' || quote_ident(con.conname) || ' ' || pg_get_constraintdef(con.oid) || ';'
@@ -97,7 +140,7 @@ with items as (
 
   select 'table_grant', table_schema, table_name || '.' || grantee || '.' || privilege_type,
          'grant ' || privilege_type || ' on table ' || quote_ident(table_schema) || '.' ||
-         quote_ident(table_name) || ' to ' || quote_ident(grantee) ||
+         quote_ident(table_name) || ' to ' || case when grantee='PUBLIC' then 'public' else quote_ident(grantee) end ||
          case when is_grantable='YES' then ' with grant option' else '' end || ';'
   from information_schema.role_table_grants
   where table_schema in ('public','internal','private')
