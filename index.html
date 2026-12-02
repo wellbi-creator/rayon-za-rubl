@@ -987,17 +987,11 @@ function applyDynamicCatalog(catalog){
  });
  var labels={hammer:"🔨 Молоток",screw:"🪛 Отвёртка",clean:"🧹 Уборка",roller:"🎨 Валик",elec:"⚡ Набор электрика",wrench:"🔧 Разводной ключ",plumb:"🔧 Сантех. набор",build:"🛠 Строит. набор",perf:"🔨 Перфоратор"};
  W=(catalog.cat_works||[]).filter(function(w){
-  return props.some(function(p){return p.kind==="house"&&p.id===w.property_id});
+  return props.some(function(p){return p.id===w.property_id});
  }).map(function(w){
   return {id:w.id,h:w.property_id,n:w.name,d:w.description||"",c:Number(w.cost||0),m:Number(w.minutes||1),
    t:labels[w.tool]||String(w.tool||"🔧 Инструмент"),x:Number(w.xp||0),r:w.requires||undefined,sort:Number(w.sort||0)};
  }).sort(function(a,b){return a.sort-b.sort||a.id.localeCompare(b.id)});
- H.filter(function(h){return !!h.g}).forEach(function(h){
-  var tier=h.g,scale=GK[tier]||1;
-  GWT.filter(function(w){return GSET[tier]&&GSET[tier].indexOf(w[0])>-1}).forEach(function(w){
-   W.push({id:h.id+"_"+w[0],h:h.id,n:w[1],d:w[2],c:Math.round(w[3]*scale),m:w[4],t:w[5],x:Math.round(w[6]*Math.sqrt(scale)),r:w[7]?h.id+"_"+w[7]:undefined});
-  });
- });
  var classes={economy:"eco",comfort:"com",business:"biz",suv:"suv",sport:"spo",premium:"pre"};
  CARS=(catalog.cat_cars||[]).map(function(c){
   return {id:c.id,n:c.name,k:classes[c.class]||"eco",p:Number(c.price||0),hp:Number(c.hp||0),
