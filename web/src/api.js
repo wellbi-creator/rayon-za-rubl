@@ -8,16 +8,19 @@ export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persis
  
 // Native iOS Apple Sign-In. Linking preserves the current Telegram game account.
 const APPLE_BUNDLE_ID = "com.rayonzarubl.game";
-let appleNativeInitialized = false;
+let nativeSocialInitialized = false;
 
-async function initializeAppleNative() {
-  if (appleNativeInitialized) return;
-  await SocialLogin.initialize({ apple: { clientId: APPLE_BUNDLE_ID } });
-  appleNativeInitialized = true;
+async function initializeNativeSocialLogin() {
+  if (nativeSocialInitialized) return;
+  await SocialLogin.initialize({
+    google: { iOSClientId: GOOGLE_IOS_CLIENT_ID, mode: "online" },
+    apple: { clientId: APPLE_BUNDLE_ID },
+  });
+  nativeSocialInitialized = true;
 }
 
 async function getAppleIdentityToken() {
-  await initializeAppleNative();
+  await initializeNativeSocialLogin();
   const response = await SocialLogin.login({
     provider: "apple",
     options: { scopes: ["email", "name"] },
@@ -60,7 +63,7 @@ export async function loginWithApple() {
 
 // Native iOS Google linking: only attach Google to the already authenticated game account.
 const GOOGLE_IOS_CLIENT_ID = "340708814347-j29gquqjsgu1jah4ksmekdgbpm8ahj55.apps.googleusercontent.com";
-let googleNativeInitialized = false;
+
 
 export async function linkGoogleToCurrentAccount() {
   const { data: before, error: sessionError } = await sb.auth.getSession();
@@ -68,12 +71,7 @@ export async function linkGoogleToCurrentAccount() {
   const currentUserId = before.session?.user?.id;
   if (!currentUserId) throw new Error("Сначала войдите в игру через Telegram");
 
-  if (!googleNativeInitialized) {
-    await SocialLogin.initialize({
-      google: { iOSClientId: GOOGLE_IOS_CLIENT_ID, mode: "online" },
-    });
-    googleNativeInitialized = true;
-  }
+  await initializeNativeSocialLogin();
 
   const response = await SocialLogin.login({
     provider: "google",
