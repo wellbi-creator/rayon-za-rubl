@@ -1425,7 +1425,7 @@ function iosLoginGate(mod){
  });
 }
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js");if(isAndroidNative()||isIOSNative()){var saved=await mod.sb.auth.getSession();if(!saved.data.session){if(isIOSNative())await iosLoginGate(mod);else await androidLoginGate()}else{var checked=await mod.sb.auth.getUser();if(checked.error){await mod.sb.auth.signOut();if(isIOSNative())await iosLoginGate(mod);else await androidLoginGate()}}}else{await mod.login()}socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.bundle.js");if(isAndroidNative()||isIOSNative()){var saved=await mod.sb.auth.getSession();if(!saved.data.session){if(isIOSNative())await iosLoginGate(mod);else await androidLoginGate()}else{var checked=await mod.sb.auth.getUser();if(checked.error){await mod.sb.auth.signOut();if(isIOSNative())await iosLoginGate(mod);else await androidLoginGate()}}}else{await mod.login()}socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   try{applyDynamicCatalog(await gameClient.catalog())}catch(catalogError){console.warn("Catalog sync:",catalogError)}
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   try{raceStats=await gameClient.racingStats()}catch(raceStatsError){raceStats=null;console.warn("Racing stats:",raceStatsError)}
