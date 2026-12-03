@@ -6,6 +6,8 @@ create table public.ios_telegram_link_requests (
   challenge_hash text not null unique
     check (challenge_hash ~ '^[0-9a-f]{64}$'),
   telegram_user_id bigint,
+  telegram_username text,
+  telegram_first_name text,
   user_id uuid references auth.users(id) on delete cascade,
   status text not null default 'pending'
     check (status in ('pending', 'confirmed', 'cancelled')),
