@@ -146,26 +146,55 @@ async function pollRequest(body: Json) {
   const admin = adminClient();
   const challengeHash = await sha256(challenge);
   const { data: request, error } = await admin.from("ios_telegram_link_requests")
-    .select("id,status,expires_at,user_id,consumed_at")
+    .select("id,status,expires_at,telegram_user_id,telegram_username,telegram_first_name,consumed_at")
     .eq("challenge_hash", challengeHash).maybeSingle();
   if (error || !request) return response({ error: "invalid_or_expired_request" }, 401);
   if (new Date(request.expires_at).getTime() <= Date.now()) {
     return response({ status: "expired" });
   }
   if (request.status === "pending") return response({ status: "pending" });
-  if (request.status === "cancelled" || request.status !== "confirmed" ||
-      request.consumed_at || typeof request.user_id !== "string") {
+  if (request.status === "cancelled" || request.status !== "confirmed" || request.consumed_at) {
     return response({ status: "expired" });
   }
 
-  // Claim the confirmed request atomically. Only one polling client can receive
+  // The app must display this Telegram identity and ask the player to confirm
+  // once more before calling complete_request. This prevents a stolen bot link
+  // from silently switching the iOS app to an unexpected account.
+  return response({
+    status: "awaiting_app_confirmation",
+    telegram_user: {
+      username: request.telegram_username,
+      first_name: request.telegram_first_name,
+    },
+  });
+}
+
+async function completeRequest(body: Json) {
+  const challenge = typeof body.challenge === "string" ? body.challenge : "";
+  if (!/^[A-Za-z0-9_-]{40,64}$/.test(challenge)) {
+    return response({ error: "invalid_or_expired_request" }, 401);
+  }
+
+  const admin = adminClient();
+  const challengeHash = await sha256(challenge);
+  const { data: request, error } = await admin.from("ios_telegram_link_requests")
+    .select("id,status,expires_at,user_id,consumed_at")
+    .eq("challenge_hash", challengeHash).maybeSingle();
+  if (error || !request) return response({ error: "invalid_or_expired_request" }, 401);
+  if (new Date(request.expires_at).getTime() <= Date.now() ||
+      request.status !== "confirmed" || request.consumed_at ||
+      typeof request.user_id !== "string") {
+    return response({ error: "not_confirmed_or_expired" }, 409);
+  }
+
+  // Claim the confirmed request atomically. Only one app instance can receive
   // a session, even if requests arrive concurrently or the app retries.
   const { data: claimed, error: claimError } = await admin
     .from("ios_telegram_link_requests")
     .update({ consumed_at: new Date().toISOString() })
     .eq("id", request.id).eq("status", "confirmed").is("consumed_at", null)
     .select("user_id").maybeSingle();
-  if (claimError || !claimed?.user_id) return response({ status: "expired" });
+  if (claimError || !claimed?.user_id) return response({ error: "request_already_used" }, 409);
 
   const { data: userData, error: userError } = await admin.auth.admin.getUserById(claimed.user_id);
   const email = userData.user?.email ?? "";
@@ -300,6 +329,8 @@ async function handleCallback(update: any) {
           .update({
             status: "confirmed",
             user_id: profile.id,
+            telegram_username: typeof query.from.username === "string" ? query.from.username : null,
+            telegram_first_name: typeof query.from.first_name === "string" ? query.from.first_name : null,
             confirmed_at: new Date().toISOString(),
           })
           .eq("id", request.id).eq("status", "pending")
@@ -365,6 +396,7 @@ Deno.serve(async (req: Request) => {
     }
     if (body?.action === "create_request") return await createRequest(req);
     if (body?.action === "poll_request") return await pollRequest(body);
+    if (body?.action === "complete_request") return await completeRequest(body);
     return response({ error: "invalid_action" }, 400);
   } catch {
     console.error("ios-telegram-link request failed");
