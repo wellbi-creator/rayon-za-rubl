@@ -38,9 +38,14 @@ jobs:
           -derivedDataPath ios/App/build
           CODE_SIGNING_ALLOWED=NO
           build
-      - name: Upload unsigned iPhone app
+      - name: Package unsigned IPA for LCSign
+        run: |
+          mkdir -p Payload
+          cp -R ios/App/build/Build/Products/Release-iphoneos/App.app Payload/App.app
+          /usr/bin/zip -qry rayon-za-rubl-unsigned.ipa Payload
+      - name: Upload unsigned IPA for LCSign
         uses: actions/upload-artifact@v4
         with:
-          name: rayon-za-rubl-ios-device-unsigned
-          path: ios/App/build/Build/Products/Release-iphoneos/App.app
+          name: rayon-za-rubl-ipa-for-lcsign
+          path: rayon-za-rubl-unsigned.ipa
           if-no-files-found: error
