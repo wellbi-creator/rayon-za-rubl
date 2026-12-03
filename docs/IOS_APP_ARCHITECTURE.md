@@ -80,7 +80,7 @@ A separate server-side pairing flow is required:
 Security requirements:
 - Use cryptographically random challenges; store only their hashes.
 - Short expiry (recommended 3–5 minutes), one-time atomic consumption, rate limits, and generic failure messages.
-- Bind confirmation to the Telegram user ID obtained from Telegram's signed webhook update, not from app input.
+- Bind confirmation to the Telegram user ID extracted from an authenticated Telegram webhook request (validate the configured secret-token header), not from app input.
 - Require the user to tap an explicit confirmation button in the bot.
 - Never send session tokens through Telegram messages, bot deep-link parameters, analytics, or logs.
 - Do not expose service-role credentials to the app or bot client.
