@@ -1,7 +1,8 @@
 // Prepare the existing Telegram Mini App for a local Capacitor WebView.
- // Keep the original root index.html and web module paths unchanged.
+// Bundle only the shared API entry so native Capacitor plugins resolve in iOS.
 import { cpSync, existsSync, mkdirSync, rmSync, copyFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { build } from "esbuild";
 
 const root = process.cwd();
 const dist = resolve(root, "dist");
@@ -11,16 +12,24 @@ const sourceConfig = resolve(sourceWeb, "config.js");
 
 if (!existsSync(sourceHtml)) throw new Error("Root index.html was not found");
 if (!existsSync(sourceWeb)) throw new Error("web/ directory was not found");
-if (!existsSync(sourceConfig)) {
-  throw new Error("web/config.js is required to connect the game to Supabase");
-}
+if (!existsSync(sourceConfig)) throw new Error("web/config.js is required to connect the game to Supabase");
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 copyFileSync(sourceHtml, resolve(dist, "index.html"));
 cpSync(sourceWeb, resolve(dist, "web"), { recursive: true });
 
-const builtApi = resolve(dist, "web/src/api.js");
-if (!existsSync(builtApi)) throw new Error("web/src/api.js was not copied into the mobile bundle");
+await build({
+  entryPoints: [resolve(sourceWeb, "src/api.js")],
+  outfile: resolve(dist, "web/src/api.bundle.js"),
+  bundle: true,
+  format: "esm",
+  platform: "browser",
+  target: ["safari15"],
+  external: ["https://esm.sh/@supabase/supabase-js@2"],
+  sourcemap: false,
+  logLevel: "info",
+});
 
-console.log("Mobile web bundle prepared: dist/index.html + dist/web/");
+if (!existsSync(resolve(dist, "web/src/api.bundle.js"))) throw new Error("API bundle was not generated");
+console.log("Mobile web bundle prepared: dist/index.html + dist/web/ + bundled API.");
