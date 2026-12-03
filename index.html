@@ -1391,7 +1391,7 @@ function iosLoginGate(mod){
   var start=el("iosStartLogin"),open=el("iosOpenTelegram"),status=el("iosAuthStatus"),identity=el("iosIdentity"),confirm=el("iosConfirmLogin");
   var challenge=null,finished=false,pollTimer=null;
   function clearPoll(){if(pollTimer){clearTimeout(pollTimer);pollTimer=null}}
-  function restart(message){clearPoll();challenge=null;open.style.display="none";identity.style.display="none";confirm.style.display="none";start.disabled=false;start.textContent="Создать новую ссылку";status.textContent=message}
+  function restart(message){clearPoll();challenge=null;open.style.display="none";identity.style.display="none";confirm.style.display="none";start.style.display="block";start.disabled=false;start.textContent="Создать новую ссылку";status.textContent=message}
   async function poll(){
    if(!challenge||finished)return;
    try{
