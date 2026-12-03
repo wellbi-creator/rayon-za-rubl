@@ -36,7 +36,7 @@ Create:
 \`\`\`
 Returns \`challenge\`, \`bot_url\`, and \`expires_in\`. Open \`bot_url\` in Telegram, then poll using the challenge.
 
-Poll:
+Poll (repeat until the bot confirmation is complete; then display the returned Telegram identity in the iOS UI and ask for an explicit Continue tap):
 \`\`\`json
 { "action": "poll_request", "challenge": "<challenge returned by create_request>" }
 \`\`\`
