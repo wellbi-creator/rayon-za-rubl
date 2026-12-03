@@ -31,6 +31,7 @@ jobs:
           deno-version: v2.x
       - run: deno check supabase/functions/telegram-auth/index.ts
       - run: deno check supabase/functions/android-auth/index.ts
+      - run: deno check supabase/functions/ios-telegram-link/index.ts
 
   # Full local PostgreSQL 17 rebuild and pgTAP tests now run on every push/PR.
   database:
