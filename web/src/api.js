@@ -6,6 +6,58 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../config.js";
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
  
+// Native iOS Apple Sign-In. Linking preserves the current Telegram game account.
+const APPLE_BUNDLE_ID = "com.rayonzarubl.game";
+let appleNativeInitialized = false;
+
+async function initializeAppleNative() {
+  if (appleNativeInitialized) return;
+  await SocialLogin.initialize({ apple: { clientId: APPLE_BUNDLE_ID } });
+  appleNativeInitialized = true;
+}
+
+async function getAppleIdentityToken() {
+  await initializeAppleNative();
+  const response = await SocialLogin.login({
+    provider: "apple",
+    options: { scopes: ["email", "name"] },
+  });
+  const token = response?.result?.idToken;
+  if (!token) throw new Error("Apple не вернул токен авторизации");
+  return token;
+}
+
+export async function linkAppleToCurrentAccount() {
+  const { data: before, error: sessionError } = await sb.auth.getSession();
+  if (sessionError) throw sessionError;
+  const currentUserId = before.session?.user?.id;
+  if (!currentUserId) throw new Error("Сначала войдите в игру через Telegram");
+
+  const token = await getAppleIdentityToken();
+  const { data, error } = await sb.auth.linkIdentity({
+    provider: "apple",
+    token,
+  });
+  if (error) throw error;
+
+  const { data: after, error: afterError } = await sb.auth.getSession();
+  if (afterError) throw afterError;
+  if (after.session?.user?.id !== currentUserId) {
+    throw new Error("Аккаунт изменился во время привязки. Войдите через Telegram и проверьте профиль.");
+  }
+  return data;
+}
+
+export async function loginWithApple() {
+  const token = await getAppleIdentityToken();
+  const { data, error } = await sb.auth.signInWithIdToken({
+    provider: "apple",
+    token,
+  });
+  if (error) throw error;
+  return data;
+}
+
 // Native iOS Google linking: only attach Google to the already authenticated game account.
 const GOOGLE_IOS_CLIENT_ID = "340708814347-j29gquqjsgu1jah4ksmekdgbpm8ahj55.apps.googleusercontent.com";
 let googleNativeInitialized = false;
