@@ -2,6 +2,14 @@ name: iOS Simulator Build
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'web/src/api.js'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/build-mobile.mjs'
+      - '.github/workflows/ios-simulator.yml'
 
 jobs:
   build-ios-simulator:
