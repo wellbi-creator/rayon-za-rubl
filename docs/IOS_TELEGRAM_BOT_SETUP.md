@@ -69,6 +69,20 @@ Native platform detection now distinguishes `ios` from `android`, so iOS does no
 
 A GitHub Actions workflow builds an unsigned iOS Simulator app on a macOS runner. This artifact is for simulator verification only; it is not an installable iPhone IPA and does not include App Store signing.
 
+A separate `.github/workflows/ios-device.yml` workflow now compiles the app for the physical iPhone target (`iphoneos`) with code signing disabled. Its `App.app` artifact verifies device-architecture compilation, but **cannot be installed on a real iPhone**. The simulator workflow remains separate.
+
+### What is still required for a real iPhone install / TestFlight
+
+A signed IPA requires an Apple Developer Program team and signing assets. Configure these as GitHub Actions secrets only (never commit them to the repository):
+
+- `IOS_CERTIFICATE_BASE64`: base64-encoded Apple Distribution certificate exported as a password-protected `.p12`.
+- `IOS_CERTIFICATE_PASSWORD`: password for that `.p12`.
+- `IOS_PROVISIONING_PROFILE_BASE64`: base64-encoded App Store provisioning profile for bundle ID `com.rayonzarubl.game`.
+- `IOS_TEAM_ID`: Apple Developer Team ID.
+
+The signed IPA / TestFlight workflow is not enabled until those assets exist and the Apple Developer team has the app identifier and profile configured. Do not send certificate files, passwords, private keys, or provisioning profiles in chat.
+
+
 ## Manual test plan before release
 
 - Run GitHub CI and the iOS Simulator build.
