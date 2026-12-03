@@ -1,6 +1,6 @@
 # Telegram confirmation for the standalone iOS app
 
-This is a draft implementation. It is not deployed and its database migration has not been applied.
+**Backend status (2026-12-03):** the database migration and `ios-telegram-link` Edge Function have been deployed to the production Supabase project. The Telegram webhook is registered and `getWebhookInfo` confirms the expected function URL. The iOS client sign-in screen is implemented on the `ios-telegram-bot-link-2026-12` branch; it is not merged or released yet. A simulator build still needs to pass before device testing.
 
 ## What it does
 
@@ -82,7 +82,11 @@ RLS is enabled and all direct access is revoked from \`anon\` and \`authenticate
 
 This flow only signs in an existing Telegram game account. It does not merge an Apple/Google account with a different UUID, does not alter \`profiles.tg_id\`, and does not change the Telegram Mini App or Android linking code. A separate account-merge workflow would be required for accounts that already exist under different UUIDs.
 
-## Manual test plan before any deployment
+## iOS client behavior
+
+The native iOS client detects the Capacitor `ios` platform and shows a dedicated sign-in gate. It calls `create_request`, keeps the challenge in memory, exposes the returned Telegram deep link, polls `poll_request`, displays the confirmed Telegram identity, and calls `complete_request` only after the user taps the final confirmation button on the iPhone. The resulting Supabase session is stored through `sb.auth.setSession`. The Android native platform check is now explicit (`getPlatform() === "android"`) so the iOS app does not accidentally use the Android six-character code screen. The ordinary Telegram Mini App login remains unchanged.
+
+## Manual test plan before release
 
 - Create request; verify only the hash is stored and expiry is five minutes.
 - Open deep link as the Telegram account that owns the existing game profile.
