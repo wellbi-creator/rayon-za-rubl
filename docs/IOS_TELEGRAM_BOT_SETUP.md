@@ -7,9 +7,10 @@ This is a draft implementation. It is not deployed and its database migration ha
 1. The iOS app calls \`create_request\`. The function creates a cryptographically random, five-minute challenge, stores only its SHA-256 hash, and returns a Telegram deep link.
 2. The user opens the bot link. The bot accepts the start command only in a private chat and only if that Telegram ID already has a row in \`public.profiles\`.
 3. The bot displays explicit Confirm / Cancel buttons. The callback sender must match the Telegram ID that opened the challenge.
-4. On confirmation, the backend resolves the existing \`profiles.id\` (the same UUID as \`auth.users.id\`) and marks the challenge confirmed.
-5. The iOS app polls with the original challenge. One atomic update consumes the confirmation, then the backend issues a normal Supabase session for that existing Auth user.
-6. No new player is created and no account is linked by matching email. Existing game progress remains under the same UUID.
+4. On confirmation, the backend resolves the existing \`profiles.id\` (the same UUID as \`auth.users.id\`) and stores the Telegram display name and username.
+5. The iOS app polls and receives that Telegram identity. It must display the identity and ask the player to confirm on the iPhone.
+6. Only after the player taps Continue does the app call \`complete_request\`. One atomic update consumes the challenge, then the backend issues a normal Supabase session for that existing Auth user.
+7. No new player is created and no account is linked by matching email. Existing game progress remains under the same UUID.
 
 ## Secrets
 
@@ -36,11 +37,26 @@ Create:
 \`\`\`
 Returns \`challenge\`, \`bot_url\`, and \`expires_in\`. Open \`bot_url\` in Telegram, then poll using the challenge.
 
-Poll (repeat until the bot confirmation is complete; then display the returned Telegram identity in the iOS UI and ask for an explicit Continue tap):
+Poll:
 \`\`\`json
 { "action": "poll_request", "challenge": "<challenge returned by create_request>" }
 \`\`\`
-Returns \`{ "status": "pending" }\`, \`{ "status": "expired" }\`, or on successful confirmation a one-time \`access_token\`, \`refresh_token\`, \`expires_in\`, and the existing user UUID. The iOS client must pass the session to its Supabase client and must not log or persist the challenge outside the short-lived sign-in flow.
+
+Returns \`{ "status": "pending" }\`, \`{ "status": "expired" }\`, or after bot confirmation:
+\`\`\`json
+{
+  "status": "awaiting_app_confirmation",
+  "telegram_user": { "username": "example", "first_name": "Player" }
+}
+\`\`\`
+
+The iOS app must display that identity and ask the player to tap Continue. Only then call:
+
+\`\`\`json
+{ "action": "complete_request", "challenge": "<same challenge>" }
+\`\`\`
+
+This returns a one-time \`access_token\`, \`refresh_token\`, \`expires_in\`, and the existing user UUID. The iOS client must pass the session to its Supabase client and must not log or persist the challenge outside the short-lived sign-in flow.
 
 ## Webhook safety — do not configure blindly
 
@@ -57,7 +73,7 @@ This PR does not call \`setWebhook\`, deploy an Edge Function, change Supabase s
 
 The migration creates two private tables:
 
-- \`ios_telegram_link_requests\`: hashed challenge, Telegram sender ID, existing user UUID, state and expiry/consumption timestamps.
+- \`ios_telegram_link_requests\`: hashed challenge, Telegram sender ID and display identity, existing user UUID, state and expiry/consumption timestamps.
 - \`ios_telegram_link_attempts\`: hashed IP and short-window request count.
 
 RLS is enabled and all direct access is revoked from \`anon\` and \`authenticated\`; only the Edge Function's service role can access the tables. The rate-limit RPC is also executable only by \`service_role\`.
@@ -70,8 +86,9 @@ This flow only signs in an existing Telegram game account. It does not merge an 
 
 - Create request; verify only the hash is stored and expiry is five minutes.
 - Open deep link as the Telegram account that owns the existing game profile.
-- Verify Confirm returns the same \`profiles.id\` / Auth UUID and the app receives a session.
+- Verify bot Confirm returns the same \`profiles.id\` / Auth UUID and the app shows the correct Telegram identity before the final Continue tap.
+- Verify the app does not receive a session until Continue is tapped.
 - Verify Cancel, expiry, malformed challenge, unknown Telegram ID, and wrong Telegram sender fail safely.
-- Replay the same confirmation and poll concurrently; at most one poll receives a session.
+- Replay the same confirmation and call complete concurrently; at most one call receives a session.
 - Verify the existing Mini App login and Android linking still work.
 - Verify logs contain no bot token, challenge, magic-link token hash, access token, or refresh token.
