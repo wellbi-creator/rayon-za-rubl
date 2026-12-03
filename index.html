@@ -1366,7 +1366,7 @@ function applyDynamicCatalog(catalog){
    r:Number(b.income_per_hour||0),lv:Number(b.min_level||1),is_active:b.is_active!==false};
  });
 }
-function nativePlatform(){return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==="function"&&window.Capacitor.isNativePlatform()&&typeof window.Capacitor.getPlatform==="function"?window.Capacitor.getPlatform():"web")}
+function nativePlatform(){var cap=window.Capacitor;if(cap&&typeof cap.isNativePlatform==="function"&&cap.isNativePlatform()&&typeof cap.getPlatform==="function")return cap.getPlatform();if(location.protocol==="capacitor:"){var ua=navigator.userAgent||"";return /Android/i.test(ua)?"android":(/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))?"ios":"web"}return "web"}
 function isAndroidNative(){return nativePlatform()==="android"}
 function isIOSNative(){return nativePlatform()==="ios"}
 function androidLoginGate(){
