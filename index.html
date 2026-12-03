@@ -1366,7 +1366,9 @@ function applyDynamicCatalog(catalog){
    r:Number(b.income_per_hour||0),lv:Number(b.min_level||1),is_active:b.is_active!==false};
  });
 }
-function isAndroidNative(){return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==="function"&&window.Capacitor.isNativePlatform())}
+function nativePlatform(){var cap=window.Capacitor;if(cap&&typeof cap.isNativePlatform==="function"&&cap.isNativePlatform()&&typeof cap.getPlatform==="function")return cap.getPlatform();if(location.protocol==="capacitor:"){var ua=navigator.userAgent||"";return /Android/i.test(ua)?"android":(/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))?"ios":"web"}return "web"}
+function isAndroidNative(){return nativePlatform()==="android"}
+function isIOSNative(){return nativePlatform()==="ios"}
 function androidLoginGate(){
  return new Promise(function(resolve){
   var old=el("androidAuthGate");if(old)old.remove();
@@ -1379,8 +1381,51 @@ function androidLoginGate(){
   button.onclick=async function(){var code=input.value.trim();if(code.length!==6){error.textContent="Введите все 6 символов кода";return}button.disabled=true;button.textContent="Проверяем код…";error.textContent="";try{var authMod=await import("./web/src/android-auth.js");await authMod.loginWithAndroidCode(code);gate.remove();resolve()}catch(loginError){var reason=loginError.code||loginError.message||"";error.textContent=reason==="invalid_or_expired_code"?"Код неверный, истёк или уже использован. Создай новый в Telegram.":"Не удалось войти. Проверь интернет и попробуй ещё раз."}finally{if(document.body.contains(gate)){button.disabled=false;button.textContent="Войти в игру"}}};
  });
 }
+function iosLoginGate(mod){
+ return new Promise(function(resolve,reject){
+  var old=el("iosAuthGate");if(old)old.remove();
+  var gate=document.createElement("div");gate.id="iosAuthGate";
+  gate.style.cssText="position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(155deg,#302442,#17131f);color:#f4ead8;font-family:-apple-system,Segoe UI,Roboto,sans-serif";
+  gate.innerHTML="<div style='width:100%;max-width:390px;padding:24px 20px;border-radius:24px;background:linear-gradient(#4a3d63,#30263f);border:1px solid #6a5a88;box-shadow:0 12px 35px #0008;text-align:center'><div style='font-size:54px'>🏘️</div><div style='font-size:25px;font-weight:900;margin:5px 0'>Район за рубль</div><div style='font-size:14px;color:#cbbfe0;line-height:1.45;margin:8px 0 18px'>Войди в существующий игровой аккаунт. Новый профиль создаваться не будет.</div><button id='iosStartLogin' style='width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(#ffd45a,#f39a1f);color:#3a2200;font-size:15px;font-weight:900'>Продолжить через Telegram</button><a id='iosOpenTelegram' href='#' target='_blank' rel='noopener noreferrer' style='display:none;box-sizing:border-box;width:100%;margin-top:10px;border-radius:14px;padding:13px;background:#279bd7;color:#fff;text-decoration:none;font-size:14px;font-weight:800'>Открыть Telegram</a><div id='iosAuthStatus' style='min-height:42px;margin:12px 0 4px;color:#cbbfe0;font-size:13px;line-height:1.45'>Нажми кнопку, чтобы создать защищённый запрос на вход.</div><div id='iosIdentity' style='display:none;margin:8px 0;padding:12px;border-radius:12px;background:#ffffff12;font-size:14px'></div><button id='iosConfirmLogin' style='display:none;width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(#ffd45a,#f39a1f);color:#3a2200;font-size:15px;font-weight:900'>Это мой аккаунт — продолжить</button><div style='font-size:11px;color:#a99bbf;line-height:1.45;margin-top:14px'>Ссылка действует 5 минут. Сначала подтверди вход в боте, затем проверь аккаунт здесь.</div></div>";
+  document.body.appendChild(gate);
+  var start=el("iosStartLogin"),open=el("iosOpenTelegram"),status=el("iosAuthStatus"),identity=el("iosIdentity"),confirm=el("iosConfirmLogin");
+  var challenge=null,finished=false,pollTimer=null;
+  function clearPoll(){if(pollTimer){clearTimeout(pollTimer);pollTimer=null}}
+  function restart(message){clearPoll();challenge=null;open.style.display="none";identity.style.display="none";confirm.style.display="none";start.style.display="block";start.disabled=false;start.textContent="Создать новую ссылку";status.textContent=message}
+  async function poll(){
+   if(!challenge||finished)return;
+   try{
+    var result=await mod.iosTelegramAuth.pollRequest(challenge);
+    if(result.status==="awaiting_app_confirmation"){
+     clearPoll();var person=result.telegram_user||{};var label=person.username?"@"+person.username:(person.first_name||"Telegram-аккаунт");
+     identity.textContent="Аккаунт Telegram: "+label;identity.style.display="block";confirm.style.display="block";status.textContent="Подтверждение получено. Проверь, что это твой аккаунт, и продолжи на iPhone.";start.style.display="none";return;
+    }
+    if(result.status==="expired"){restart("Запрос отменён или срок действия истёк. Создай новый.");return}
+    status.textContent="Ждём подтверждения в Telegram… Вернись сюда после нажатия «Подтвердить вход» в боте.";
+   }catch(error){
+    if(error.code==="invalid_or_expired_request"){restart("Ссылка устарела. Создай новую.");return}
+    status.textContent="Проверяем связь… Если ты уже подтвердил вход, подожди немного.";
+   }
+   if(challenge&&!finished)pollTimer=setTimeout(poll,1800);
+  }
+  start.onclick=async function(){
+   start.disabled=true;start.textContent="Создаём ссылку…";status.textContent="Подготавливаем защищённый запрос…";
+   try{
+    var request=await mod.iosTelegramAuth.createRequest();challenge=request.challenge;
+    open.href=request.bot_url;open.style.display="block";start.style.display="none";
+    status.textContent="Открой бота, нажми «Подтвердить вход», затем вернись в приложение.";
+    poll();
+   }catch(error){start.disabled=false;start.textContent="Повторить";status.textContent=error.code==="too_many_requests"?"Слишком много попыток. Подожди немного и попробуй снова.":"Не удалось создать запрос. Проверь интернет и попробуй снова."}
+  };
+  confirm.onclick=async function(){
+   if(!challenge||finished)return;confirm.disabled=true;confirm.textContent="Входим…";status.textContent="Проверяем подтверждение и загружаем твой аккаунт…";
+   try{await mod.iosTelegramAuth.completeRequest(challenge);finished=true;clearPoll();gate.remove();resolve()}
+   catch(error){confirm.disabled=false;confirm.textContent="Повторить вход";status.textContent=error.code==="account_not_eligible"?"Этот Telegram не связан с игровым профилем. Сначала войди в игру через Telegram Mini App.":"Не удалось завершить вход. Запрос мог истечь — создай новую ссылку."}
+  };
+ });
+}
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js");if(isAndroidNative()){var saved=await mod.sb.auth.getSession();if(!saved.data.session){await androidLoginGate()}else{var checked=await mod.sb.auth.getUser();if(checked.error){await mod.sb.auth.signOut();await androidLoginGate()}}}else{await mod.login()}socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.js");if(isAndroidNative()||isIOSNative()){var saved=await mod.sb.auth.getSession();if(!saved.data.session){if(isIOSNative())await iosLoginGate(mod);else await androidLoginGate()}else{var checked=await mod.sb.auth.getUser();if(checked.error){await mod.sb.auth.signOut();if(isIOSNative())await iosLoginGate(mod);else await androidLoginGate()}}}else{await mod.login()}socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   try{applyDynamicCatalog(await gameClient.catalog())}catch(catalogError){console.warn("Catalog sync:",catalogError)}
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   try{raceStats=await gameClient.racingStats()}catch(raceStatsError){raceStats=null;console.warn("Racing stats:",raceStatsError)}

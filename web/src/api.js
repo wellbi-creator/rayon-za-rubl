@@ -21,6 +21,40 @@ export async function login() {
   return d;
 }
 
+// iOS: короткоживущий Telegram challenge. Сам challenge остаётся только в памяти экрана входа.
+async function iosTelegramAction(action, challenge) {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/ios-telegram-link`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    },
+    body: JSON.stringify(challenge ? { action, challenge } : { action }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error || "ios_telegram_request_failed");
+    error.code = data.error || "ios_telegram_request_failed";
+    throw error;
+  }
+  return data;
+}
+
+export const iosTelegramAuth = {
+  createRequest: () => iosTelegramAction("create_request"),
+  pollRequest: (challenge) => iosTelegramAction("poll_request", challenge),
+  completeRequest: async (challenge) => {
+    const data = await iosTelegramAction("complete_request", challenge);
+    const { error } = await sb.auth.setSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+    });
+    if (error) throw error;
+    return data;
+  },
+};
+
 // Понятные сообщения для ошибок сервера
 const ERR = {
   insufficient_funds: "Не хватает денег", already_owned: "Уже куплено", story_property: "Этот дом нельзя купить",
