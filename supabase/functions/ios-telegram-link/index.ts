@@ -366,8 +366,9 @@ async function handlePreCheckout(update: any) {
     if (fromId && payload && query.currency === "XTR" && Number.isSafeInteger(query.total_amount)) {
       const admin = adminClient();
       const { data: order, error: orderError } = await admin.from("stars_orders")
-        .select("user_id,stars_price,status").eq("invoice_payload", payload).maybeSingle();
+        .select("user_id,stars_price,status,expires_at").eq("invoice_payload", payload).maybeSingle();
       if (!orderError && order && order.status === "pending" &&
+          new Date(order.expires_at).getTime() > Date.now() &&
           Number(order.stars_price) === Number(query.total_amount)) {
         const { data: profile, error: profileError } = await admin.from("profiles")
           .select("id").eq("tg_id", fromId).maybeSingle();
