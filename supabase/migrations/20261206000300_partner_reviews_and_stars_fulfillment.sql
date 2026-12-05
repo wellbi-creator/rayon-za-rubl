@@ -344,3 +344,22 @@ grant execute on function public.fulfill_stars_order(text,bigint,text,integer,te
 
 revoke all on function public.start_work(text) from public, anon;
 grant execute on function public.start_work(text) to authenticated;
+
+
+create or replace function public.cancel_stars_order(p_invoice_payload text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, internal, pg_temp
+as $$
+declare u uuid := internal.me();
+begin
+  if u is null then raise exception 'not_authenticated'; end if;
+  update public.stars_orders set status='cancelled'
+    where invoice_payload=p_invoice_payload and user_id=u and status='pending';
+  return found;
+end;
+$$;
+
+revoke all on function public.cancel_stars_order(text) from public, anon;
+grant execute on function public.cancel_stars_order(text) to authenticated;
