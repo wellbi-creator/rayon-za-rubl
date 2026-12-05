@@ -219,6 +219,11 @@ begin
     select 1 from public.player_unlocks x
     where x.user_id=u and x.kind=p.product_type and x.ref=p.item_key and x.consumed_at is null
   ) then raise exception 'stars_product_already_owned'; end if;
+  if exists (
+    select 1 from public.stars_orders x
+    where x.user_id=u and x.product_type=p.product_type and x.item_key=p.item_key
+      and x.status='pending' and x.expires_at>now()
+  ) then raise exception 'stars_order_pending'; end if;
   insert into public.stars_orders(user_id,product_id,product_type,item_key,product_title,invoice_payload,stars_price)
   values(u,p.id,p.product_type,p.item_key,p.title,p_invoice_payload,p.stars_price)
   returning * into o;
@@ -273,8 +278,13 @@ begin
   if o.expires_at <= now() then raise exception 'stars_order_expired'; end if;
   update public.stars_orders set status='paid',telegram_payment_charge_id=p_charge_id,paid_at=now()
     where id=o.id;
-  insert into public.player_unlocks(user_id,kind,ref,source)
-    values(o.user_id,o.product_type,o.item_key,'telegram_stars');
+  if o.product_type='construction_boost' or not exists (
+    select 1 from public.player_unlocks x
+    where x.user_id=o.user_id and x.kind=o.product_type and x.ref=o.item_key and x.consumed_at is null
+  ) then
+    insert into public.player_unlocks(user_id,kind,ref,source)
+      values(o.user_id,o.product_type,o.item_key,'telegram_stars');
+  end if;
   update public.stars_orders set fulfilled_at=now() where id=o.id;
   return jsonb_build_object('ok',true,'already_fulfilled',false,'product_type',o.product_type,'item_key',o.item_key);
 end;
