@@ -1302,6 +1302,9 @@ async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg
 function applyServerBootstrap(data){
  if(!data||!data.state)throw new Error("Сервер не вернул игровой прогресс");
  var st=data.state;
+ /* Daily task progress uses the same UTC baseline as claim_task(). */
+ var dailyBase=data.daily_base||{};
+ S.db={k:dk(),done:Number(dailyBase.done||0),sp:Number(dailyBase.sp||0),tb:Number(dailyBase.tb||0),tk:Number(dailyBase.tk||0),mg:Number(dailyBase.mg||0),race_distance:Number(dailyBase.race_distance||0),race_coins:Number(dailyBase.race_coins||0),race_runs:Number(dailyBase.race_runs||0),race_time:Number(dailyBase.race_time||0),race_clean:Number(dailyBase.race_clean||0)};
  S.bal=Number(st.balance||0);S.xp=Number(st.xp||0);S.ea=Number(st.lifetime_earned||0);S.evc=Number(st.events_solved||0);S.sp=Number(st.materials_spent||0);S.tb=Number(st.tool_purchases||0);S.tk=Number(st.talks||0);
  S.owned={};(data.properties||[]).forEach(function(id){S.owned[id]=1});
  S.owned.zina=S.owned.zina||false;
