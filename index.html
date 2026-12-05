@@ -170,6 +170,10 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
 
 
 .partner-wrap,.stars-wrap{padding:10px 12px 18px}
+#shopScroll,#taskScroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 12px 12px}
+#shop{flex:none;min-height:0;overflow:visible;padding:0}
+#tasks{flex:none;min-height:0;overflow:visible;padding:0}
+
 .feature-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 8px}
 .feature-head b{font-size:16px}.feature-head small{color:var(--mut);font-size:11px}
 .partner-card,.stars-card{background:linear-gradient(#51436d,#392e50);border:1px solid #6b5b88;border-radius:17px;padding:13px;margin:9px 0;box-shadow:0 4px 10px #0003}
@@ -228,8 +232,8 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
    <div class="ctl"><button id="prev">← Назад</button><button id="next">Вперёд →</button></div>
   </section>
   <section class="screen" id="s2"><h2>Тетрадка прораба</h2><div class="chips" id="chips"></div><div class="nbh"><div class="row"><span id="nbt"></span><b id="nbp"></b></div><div class="bar"><i id="nbb" style="width:0"></i></div></div><div class="paper" id="paper"></div></section>
-  <section class="screen" id="s3"><h2>Магазин инструментов</h2><p class="sub">Каждый уровень ускоряет нужные ремонты</p><div id="shop"></div><div id="starsShop"></div><div class="stub" style="display:none"><div>🛠</div><h2>Магазин инструментов</h2><p>Покупка и улучшение до 5 уровней.<br>Будет в этапе 7.</p></div></section>
-  <section class="screen" id="s4"><h2>Задания</h2><div class="chips" id="tchips"></div><div id="tasks"></div><div id="partnerTasks"></div><div class="stub" style="display:none"><div>📋</div><h2>Задания</h2><p>Сюжетные, обычные, ежедневные, долгосрочные.<br>Будет в этапе 8.</p></div></section>
+  <section class="screen" id="s3"><h2>Магазин инструментов</h2><p class="sub">Каждый уровень ускоряет нужные ремонты</p><div id="shopScroll"><div id="shop"></div><div id="starsShop"></div></div><div class="stub" style="display:none"><div>🛠</div><h2>Магазин инструментов</h2><p>Покупка и улучшение до 5 уровней.<br>Будет в этапе 7.</p></div></section>
+  <section class="screen" id="s4"><h2>Задания</h2><div class="chips" id="tchips"></div><div id="taskScroll"><div id="tasks"></div><div id="partnerTasks"></div></div><div class="stub" style="display:none"><div>📋</div><h2>Задания</h2><p>Сюжетные, обычные, ежедневные, долгосрочные.<br>Будет в этапе 8.</p></div></section>
   <div class="toast" id="toast"></div>
   <div class="sheet" id="pf"></div><div class="sheet" id="av"></div><div class="modal" id="avm"></div><input type="file" id="avf" accept="image/jpeg,image/png,image/webp" style="display:none"><div class="sheet" id="ac"></div><div class="sheet" id="dl"></div><div class="sheet" id="rp"></div><div class="modal" id="lvm"></div><div class="phone" id="ph"></div><div id="tut" style="display:none"></div><div class="sheet" id="gd"></div><div class="sheet" id="cs"></div><div class="modal" id="evm"></div><div class="sheet" id="bz"></div><div class="sheet" id="mg"></div><div class="sheet" id="race"></div><div class="sheet" id="ds"></div><div class="sheet" id="hd"></div><div class="modal" id="modal"><div class="box"><h2 style="margin:0 0 6px">Настройки</h2>
    <label>Звук <input type="checkbox" id="s_snd"></label><label>Музыка <input type="checkbox" id="s_mus"></label><label>Вибрация <input type="checkbox" id="s_vib"></label><label>Погодные анимации <input type="checkbox" id="s_fx"></label><label>Сезон (предпросмотр) <select id="s_se"><option value="">Авто</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option><option value="winter">Зима</option></select></label>
