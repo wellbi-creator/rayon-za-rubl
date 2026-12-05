@@ -21,6 +21,7 @@ jobs:
       - run: node scripts/check-web.mjs
       - run: node --input-type=module --check < web/src/api.js
       - run: node --input-type=module --check < web/src/android-auth.js
+      - run: node --input-type=module --check < admin/Админка.scriptable
 
   edge:
     runs-on: ubuntu-latest
@@ -32,6 +33,7 @@ jobs:
       - run: deno check supabase/functions/telegram-auth/index.ts
       - run: deno check supabase/functions/android-auth/index.ts
       - run: deno check supabase/functions/ios-telegram-link/index.ts
+      - run: deno check supabase/functions/telegram-stars-invoice/index.ts
 
   # Full local PostgreSQL 17 rebuild and pgTAP tests now run on every push/PR.
   database:

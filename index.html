@@ -168,6 +168,27 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
 /* Гоночный экран стилизуется компактными правилами выше. */
 
 
+
+.partner-wrap,.stars-wrap{padding:10px 12px 18px}
+#shopScroll,#taskScroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 12px 12px}
+#shop{flex:none;min-height:0;overflow:visible;padding:0}
+#tasks{flex:none;min-height:0;overflow:visible;padding:0}
+
+.feature-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 8px}
+.feature-head b{font-size:16px}.feature-head small{color:var(--mut);font-size:11px}
+.partner-card,.stars-card{background:linear-gradient(#51436d,#392e50);border:1px solid #6b5b88;border-radius:17px;padding:13px;margin:9px 0;box-shadow:0 4px 10px #0003}
+.partner-card h3,.stars-card h3{margin:0 0 5px;font-size:15px}
+.partner-card p,.stars-card p{margin:4px 0;color:#d4cbe2;font-size:12px;line-height:1.45;white-space:pre-wrap}
+.feature-meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.feature-pill{display:inline-block;background:#251d36;color:#ffe1a0;border-radius:9px;padding:4px 8px;font-size:11px;font-weight:700}
+.feature-state{font-size:11px;color:#cfc4e0;margin:6px 0}
+.partner-proof{width:100%;min-height:58px;resize:vertical;box-sizing:border-box;border:1px solid #76658f;border-radius:11px;background:#2d2440;color:#fff;padding:9px;font:12px -apple-system,system-ui;margin:8px 0}
+.feature-btn{width:100%;border:0;border-radius:12px;padding:10px;margin-top:7px;background:linear-gradient(#ffd45a,#f39a1f);color:#392400;font-weight:800;font-size:13px}
+.feature-btn:disabled{opacity:.55}
+.stars-card{display:flex;gap:11px;align-items:flex-start}
+.stars-icon{flex:none;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#241b35;font-size:26px}
+.stars-info{flex:1;min-width:0}.stars-price{font-size:13px;font-weight:800;color:#ffe08a;margin-top:6px}
+.feature-empty{padding:13px;border:1px dashed #75638e;border-radius:13px;color:#c8bdd8;font-size:12px;line-height:1.5;margin:8px 0}
 </style></head><body>
 <div id="app">
  <div class="top">
@@ -211,8 +232,8 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
    <div class="ctl"><button id="prev">← Назад</button><button id="next">Вперёд →</button></div>
   </section>
   <section class="screen" id="s2"><h2>Тетрадка прораба</h2><div class="chips" id="chips"></div><div class="nbh"><div class="row"><span id="nbt"></span><b id="nbp"></b></div><div class="bar"><i id="nbb" style="width:0"></i></div></div><div class="paper" id="paper"></div></section>
-  <section class="screen" id="s3"><h2>Магазин инструментов</h2><p class="sub">Каждый уровень ускоряет нужные ремонты</p><div id="shop"></div><div class="stub" style="display:none"><div>🛠</div><h2>Магазин инструментов</h2><p>Покупка и улучшение до 5 уровней.<br>Будет в этапе 7.</p></div></section>
-  <section class="screen" id="s4"><h2>Задания</h2><div class="chips" id="tchips"></div><div id="tasks"></div><div class="stub" style="display:none"><div>📋</div><h2>Задания</h2><p>Сюжетные, обычные, ежедневные, долгосрочные.<br>Будет в этапе 8.</p></div></section>
+  <section class="screen" id="s3"><h2>Магазин инструментов</h2><p class="sub">Каждый уровень ускоряет нужные ремонты</p><div id="shopScroll"><div id="shop"></div><div id="starsShop"></div></div><div class="stub" style="display:none"><div>🛠</div><h2>Магазин инструментов</h2><p>Покупка и улучшение до 5 уровней.<br>Будет в этапе 7.</p></div></section>
+  <section class="screen" id="s4"><h2>Задания</h2><div class="chips" id="tchips"></div><div id="taskScroll"><div id="tasks"></div><div id="partnerTasks"></div></div><div class="stub" style="display:none"><div>📋</div><h2>Задания</h2><p>Сюжетные, обычные, ежедневные, долгосрочные.<br>Будет в этапе 8.</p></div></section>
   <div class="toast" id="toast"></div>
   <div class="sheet" id="pf"></div><div class="sheet" id="av"></div><div class="modal" id="avm"></div><input type="file" id="avf" accept="image/jpeg,image/png,image/webp" style="display:none"><div class="sheet" id="ac"></div><div class="sheet" id="dl"></div><div class="sheet" id="rp"></div><div class="modal" id="lvm"></div><div class="phone" id="ph"></div><div id="tut" style="display:none"></div><div class="sheet" id="gd"></div><div class="sheet" id="cs"></div><div class="modal" id="evm"></div><div class="sheet" id="bz"></div><div class="sheet" id="mg"></div><div class="sheet" id="race"></div><div class="sheet" id="ds"></div><div class="sheet" id="hd"></div><div class="modal" id="modal"><div class="box"><h2 style="margin:0 0 6px">Настройки</h2>
    <label>Звук <input type="checkbox" id="s_snd"></label><label>Музыка <input type="checkbox" id="s_mus"></label><label>Вибрация <input type="checkbox" id="s_vib"></label><label>Погодные анимации <input type="checkbox" id="s_fx"></label><label>Сезон (предпросмотр) <select id="s_se"><option value="">Авто</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option><option value="winter">Зима</option></select></label>
@@ -261,6 +282,8 @@ function go(i){
  activeMgSession=null;
  try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.enableVerticalSwipes)Telegram.WebApp.enableVerticalSwipes()}catch(e){}
  document.querySelectorAll("nav button").forEach(function(b,k){b.classList.toggle("on",k===i)});
+ if(i===3)starsShopRender(true);
+ if(i===4)partnerTasksRender(true);
 }
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(+b.dataset.i);tadv("nav"+b.dataset.i)}});
 function say(){el("say").textContent=pick();S.li++;var b=el("bub");b.style.animation="none";b.offsetWidth;b.style.animation="fade .25s"}
@@ -322,7 +345,7 @@ function shop(){var s=el("shop"),last="";s.innerHTML="";T.forEach(function(t){if
 var l=S.tools[t.id]|0,cost=Math.round(t.p*MU[l]),d=document.createElement("div");d.className="t";
 var pips="";for(var k=0;k<5;k++)pips+="<i class='"+(k<l?"on":"")+"'></i>";
 d.innerHTML="<div class='ic'>"+t.i+"</div><div class='tb'><b>"+t.n+"</b><small>"+t.d+"</small><div class='pips'>"+pips+"</div><small>Ускорение: "+(l?Math.round(SP[l-1]*100)+"%":"нет инструмента")+(l&&l<5?" → "+Math.round(SP[l]*100)+"%":"")+"</small>"+(l>=5?"<button class='btn' disabled>Максимальный уровень</button>":"<button class='btn' data-t='"+t.id+"' "+(S.bal<cost?"disabled":"")+">"+(l?"Улучшить до ур."+(l+1):"Купить")+" · "+fmt(cost)+" ₽</button>")+"</div>";s.appendChild(d)});
-s.querySelectorAll("[data-t]").forEach(function(b){b.onclick=async function(){var t=T.filter(function(x){return x.id===b.dataset.t})[0],l=S.tools[t.id]|0,c=Math.round(t.p*MU[l]);if(l>=5||S.bal<c||b.disabled)return;b.disabled=true;try{if(!gameClient)throw new Error("Подключитесь к серверу: офлайн-покупки отключены");var bought=await gameClient.buyTool(t.id,l+1);applyServerBootstrap(await gameClient.bootstrap());toast(t.n+": уровень "+(bought&&bought.level?bought.level:l+1));}catch(e){toast(e.message||"Не удалось купить инструмент");b.disabled=false}}})}
+s.querySelectorAll("[data-t]").forEach(function(b){b.onclick=async function(){var t=T.filter(function(x){return x.id===b.dataset.t})[0],l=S.tools[t.id]|0,c=Math.round(t.p*MU[l]);if(l>=5||S.bal<c||b.disabled)return;b.disabled=true;try{if(!gameClient)throw new Error("Подключитесь к серверу: офлайн-покупки отключены");var bought=await gameClient.buyTool(t.id,l+1);applyServerBootstrap(await gameClient.bootstrap());toast(t.n+": уровень "+(bought&&bought.level?bought.level:l+1));}catch(e){toast(e.message||"Не удалось купить инструмент");b.disabled=false}}})}starsShopRender(false);}
 /* ===== Этап 4: задания ===== */
 var TK=[
 {id:"st1",c:"Сюжет",n:"Познакомиться с бабой Зиной",d:"Нажмите на бабу Зину на главном экране три раза.",k:"tk",t:3,b:5000,x:10},
@@ -357,7 +380,55 @@ async function talk(){try{if(!gameClient)throw new Error("Подключитес
 function tasks(){dayChk();var tw=el("tchips");tw.innerHTML="";["Сюжет","Обычные","Ежедневные","Долгосрочные"].forEach(function(c){var b=document.createElement("button"),n=TK.filter(function(t){return t.c===c&&pg(t)>=t.t&&!S.cl[ck(t)]}).length;b.className="chip"+(c===tc?" on":"");b.textContent=c+(n?" ●"+n:"");b.onclick=function(){tc=c;tasks()};tw.appendChild(b)});
 var l=el("tasks");l.innerHTML="";TK.filter(function(t){return t.c===tc}).forEach(function(t){var p=pg(t),dn=p>=t.t,cl=S.cl[ck(t)],d=document.createElement("div");d.className="t";d.style.opacity=cl?.55:1;
 d.innerHTML="<div class='tb'><b>"+t.n+"</b><small>"+t.d+"</small><div class='row'><span>"+fmt(p)+" / "+fmt(t.t)+"</span><span>💰 "+fmt(t.b)+" ₽ · ⭐ "+t.x+"</span></div><div class='bar'><i style='width:"+p/t.t*100+"%'></i></div><button class='btn' "+(dn&&!cl?"data-k='"+t.id+"'":"disabled")+">"+(cl?"Награда получена":dn?"Забрать награду":"Не выполнено")+"</button></div>";l.appendChild(d)});
-l.querySelectorAll("[data-k]").forEach(function(b){b.onclick=async function(){var t=TK.filter(function(x){return x.id===b.dataset.k})[0];if(pg(t)<t.t||S.cl[ck(t)]||b.disabled)return;b.disabled=true;try{if(!gameClient)throw new Error("Подключитесь к серверу: офлайн-награды отключены");var reward=await gameClient.claimTask(t.id);applyServerBootstrap(await gameClient.bootstrap());tasks();toast("Награда: +"+fmt(Number(reward.reward??t.b))+" ₽");}catch(e){toast(e.message||"Не удалось получить награду");b.disabled=false}}})}
+l.querySelectorAll("[data-k]").forEach(function(b){b.onclick=async function(){var t=TK.filter(function(x){return x.id===b.dataset.k})[0];if(pg(t)<t.t||S.cl[ck(t)]||b.disabled)return;b.disabled=true;try{if(!gameClient)throw new Error("Подключитесь к серверу: офлайн-награды отключены");var reward=await gameClient.claimTask(t.id);applyServerBootstrap(await gameClient.bootstrap());tasks();toast("Награда: +"+fmt(Number(reward.reward??t.b))+" ₽");}catch(e){toast(e.message||"Не удалось получить награду");b.disabled=false}}})partnerTasksRender(false);}
+/* ===== Партнёрские задания и магазин Telegram Stars ===== */
+var partnerTaskCache=[],partnerTaskLoaded=false,partnerTaskLoading=false;
+var starsProductCache=[],starsProductLoaded=false,starsProductLoading=false;
+function partnerTasksRender(force){
+ var root=el("partnerTasks");if(!root)return;
+ if(!gameClient){root.innerHTML="<div class='feature-wrap'><div class='feature-head'><b>🤝 Партнёрские задания</b></div><div class='feature-empty'>Открой игру через Telegram, чтобы загрузить задания с сервера.</div></div>";return}
+ if(force||!partnerTaskLoaded){
+  if(partnerTaskLoading)return;
+  partnerTaskLoading=true;root.innerHTML="<div class='feature-wrap'><div class='feature-head'><b>🤝 Партнёрские задания</b><small>Загрузка…</small></div></div>";
+  gameClient.partnerTasks().then(function(data){partnerTaskCache=data&&Array.isArray(data.items)?data.items:[];partnerTaskLoaded=true;partnerTaskLoading=false;partnerTasksRender(false)})
+   .catch(function(e){partnerTaskLoading=false;root.innerHTML="<div class='feature-wrap'><div class='feature-head'><b>🤝 Партнёрские задания</b></div><div class='feature-empty'>Не удалось загрузить задания: "+esc(e.message||"ошибка сервера")+"</div><button class='feature-btn' id='partnerRetry'>Повторить</button></div>";var retry=el("partnerRetry");if(retry)retry.onclick=function(){partnerTasksRender(true)}});return;
+ }
+ var html="<div class='partner-wrap'><div class='feature-head'><b>🤝 Партнёрские задания</b><small>Награда после проверки</small></div>";
+ if(!partnerTaskCache.length)html+="<div class='feature-empty'>Сейчас активных партнёрских заданий нет. Загляни позже!</div>";
+ partnerTaskCache.forEach(function(t){
+  var status=t.submission_status||"",state=status==="approved"?"<span class='feature-pill'>✅ Награда получена</span>":status==="pending"?"<span class='feature-pill'>⏳ На проверке</span>":status==="rejected"?"<span class='feature-pill'>↩ Нужно отправить повторно</span>":"<span class='feature-pill'>🎁 +"+fmt(Number(t.reward_rub||0))+" ₽</span>";
+  html+="<div class='partner-card'><h3>"+esc(t.partner_name)+" · "+esc(t.title)+"</h3><p>"+esc(t.description||"")+"</p><div class='feature-meta'>"+state+"</div>"+(t.instructions?"<p><b>Как выполнить:</b><br>"+esc(t.instructions)+"</p>":"")+
+   (status==="pending"?"<div class='feature-state'>Заявка отправлена. Награда будет начислена после проверки.</div>":status==="approved"?"<div class='feature-state'>Задание подтверждено сервером.</div>":(status==="rejected"&&t.review_reason?"<div class='feature-state'>Причина отказа: "+esc(t.review_reason)+"</div>":""))+
+   "<button class='feature-btn' data-partner-open='"+esc(t.id)+"'>Открыть задание ↗</button>"+
+   (status==="approved"||status==="pending"?"":"<textarea class='partner-proof' maxlength='1000' data-partner-proof='"+esc(t.id)+"' placeholder='Кратко опиши, что выполнил (до 1000 символов)'></textarea><button class='feature-btn' data-partner-submit='"+esc(t.id)+"'>Отправить на проверку</button>")+
+   "</div>";
+ });
+ html+="</div>";root.innerHTML=html;
+ root.querySelectorAll("[data-partner-open]").forEach(function(b){b.onclick=function(){var t=partnerTaskCache.find(function(x){return x.id===b.dataset.partnerOpen});if(!t)return;try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)Telegram.WebApp.openLink(t.target_url);else window.open(t.target_url,"_blank","noopener")}catch(e){toast("Не удалось открыть ссылку")}}});
+ root.querySelectorAll("[data-partner-submit]").forEach(function(b){b.onclick=async function(){var id=b.dataset.partnerSubmit,field=Array.from(root.querySelectorAll("[data-partner-proof]")).find(function(x){return x.dataset.partnerProof===id}),proof=field?field.value.trim():"";if(proof.length>1000){toast("Комментарий слишком длинный");return}b.disabled=true;try{await gameClient.submitPartnerTask(id,proof);partnerTaskLoaded=false;await partnerTasksRender(true);toast("Заявка отправлена на проверку")}catch(e){toast(e.message||"Не удалось отправить заявку");b.disabled=false}}});
+}
+function starsIcon(type){return type==="frame"?"🖼️":type==="avatar"?"🧑": "⚡"}
+function starsShopRender(force){
+ var root=el("starsShop");if(!root)return;
+ if(!gameClient){root.innerHTML="<div class='stars-wrap'><div class='feature-head'><b>⭐ Эксклюзивы за Stars</b></div><div class='feature-empty'>Каталог появится после подключения к серверу.</div></div>";return}
+ if(force||!starsProductLoaded){
+  if(starsProductLoading)return;
+  starsProductLoading=true;root.innerHTML="<div class='stars-wrap'><div class='feature-head'><b>⭐ Эксклюзивы за Stars</b><small>Загрузка…</small></div></div>";
+  gameClient.starsCatalog().then(function(data){starsProductCache=data&&Array.isArray(data.items)?data.items:[];starsProductLoaded=true;starsProductLoading=false;starsShopRender(false)})
+   .catch(function(e){starsProductLoading=false;root.innerHTML="<div class='stars-wrap'><div class='feature-head'><b>⭐ Эксклюзивы за Stars</b></div><div class='feature-empty'>Не удалось загрузить каталог: "+esc(e.message||"ошибка сервера")+"</div><button class='feature-btn' id='starsRetry'>Повторить</button></div>";var retry=el("starsRetry");if(retry)retry.onclick=function(){starsShopRender(true)}});return;
+ }
+ var boosts=(S.unl||[]).filter(function(x){return x.kind==="construction_boost"}).length;
+ var html="<div class='stars-wrap'><div class='feature-head'><b>⭐ Эксклюзивы за Telegram Stars</b><small>Оплата внутри Telegram</small></div>";
+ html+="<div class='feature-empty'>Доступные ускорители строительства: <b>"+boosts+"</b>. Ускоритель применяется автоматически при запуске следующего объекта района.</div>";
+ if(!starsProductCache.length)html+="<div class='feature-empty'>Пока нет товаров в продаже.</div>";
+ starsProductCache.forEach(function(p){
+  var isBoost=p.product_type==="construction_boost",owned=!!p.owned&&!isBoost;
+  var kind=p.product_type==="frame"?"Рамка профиля":p.product_type==="avatar"?"Аватар":"Ускоритель строительства";
+  html+="<div class='stars-card'><div class='stars-icon'>"+starsIcon(p.product_type)+"</div><div class='stars-info'><h3>"+esc(p.title)+"</h3><p>"+esc(p.description||kind)+"</p><div class='feature-meta'><span class='feature-pill'>"+kind+"</span></div><div class='stars-price'>⭐ "+fmt(Number(p.stars_price||0))+" Stars</div><button class='feature-btn' data-stars-buy='"+esc(p.id)+"' "+(owned?"disabled":"")+">"+(owned?"Уже куплено":"Купить за Stars")+"</button></div></div>";
+ });
+ html+="</div>";root.innerHTML=html;
+ root.querySelectorAll("[data-stars-buy]").forEach(function(b){b.onclick=async function(){if(b.disabled)return;var tg=window.Telegram&&Telegram.WebApp;if(!tg||typeof tg.openInvoice!=="function"){toast("Оплата доступна только внутри Telegram");return}b.disabled=true;try{var invoice=await gameClient.createStarsInvoice(b.dataset.starsBuy);tg.openInvoice(invoice.invoice_url,async function(status){if(status==="paid"){toast("Платёж принят. Проверяем покупку…");for(var attempt=0;attempt<8;attempt++){try{var orders=await gameClient.myStarsOrders(),found=(orders.items||[]).find(function(o){return o.id===invoice.order_id});if(found&&found.status==="paid"){applyServerBootstrap(await gameClient.bootstrap());starsProductLoaded=false;await starsShopRender(true);toast("Покупка подтверждена! Предмет добавлен.");return}}catch(e){}await new Promise(function(resolve){setTimeout(resolve,1200)})}toast("Telegram принял платёж. Предмет появится после подтверждения сервера; обнови магазин чуть позже.");}else if(status==="cancelled"){toast("Оплата отменена");b.disabled=false}else if(status==="failed"){toast("Telegram не завершил оплату");b.disabled=false}})}catch(e){toast(e.message||"Не удалось создать счёт");b.disabled=false}}});
+}
 /* ===== Этап 5: страница дома, жильцы, аренда ===== */
 var hdid=null,HM={zina:{fl:4,rent:400},old:{fl:10,rent:500},std:{fl:36,rent:900},adv:{fl:24,rent:2000}};
 var RP=[["Тётя Люба, 62","любит порядок и герань на окне"],["Дядя Витя, 54","бывший слесарь, вечно в гараже"],["Марина с сыном, 31","ждёт детскую площадку"],["Студент Дима, 20","шумит по вечерам, но чинит всё"],["Семья Каримовых","трое детей, всегда просят двор"],["Пенсионер Пётр Иваныч, 70","знает все слухи района"],["Лена-дизайнер, 28","хочет покрасить подъезд по-своему"],["Василий Сергеич, 45","таксист, вечно устал"]];
@@ -1302,6 +1373,9 @@ async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg
 function applyServerBootstrap(data){
  if(!data||!data.state)throw new Error("Сервер не вернул игровой прогресс");
  var st=data.state;
+ /* Daily task progress uses the same UTC baseline as claim_task(). */
+ var dailyBase=data.daily_base||{};
+ S.db={k:dk(),done:Number(dailyBase.done||0),sp:Number(dailyBase.sp||0),tb:Number(dailyBase.tb||0),tk:Number(dailyBase.tk||0),mg:Number(dailyBase.mg||0),race_distance:Number(dailyBase.race_distance||0),race_coins:Number(dailyBase.race_coins||0),race_runs:Number(dailyBase.race_runs||0),race_time:Number(dailyBase.race_time||0),race_clean:Number(dailyBase.race_clean||0)};
  S.bal=Number(st.balance||0);S.xp=Number(st.xp||0);S.ea=Number(st.lifetime_earned||0);S.evc=Number(st.events_solved||0);S.sp=Number(st.materials_spent||0);S.tb=Number(st.tool_purchases||0);S.tk=Number(st.talks||0);
  S.owned={};(data.properties||[]).forEach(function(id){S.owned[id]=1});
  S.owned.zina=S.owned.zina||false;
