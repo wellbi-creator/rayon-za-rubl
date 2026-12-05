@@ -45,5 +45,4 @@ begin
     'daily_base', internal.daily_base(u)
   );
 end
-$function$
-"}]\n;
+$function$;
