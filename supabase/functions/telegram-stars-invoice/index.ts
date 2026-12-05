@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
     });
     return json({ invoice_url: invoiceUrl, order_id: order.id, stars_price: order.stars_price });
   } catch {
-    await supabase.rpc("cancel_stars_order", { p_invoice_payload: payload }).catch(() => undefined);
+    await supabase.rpc("cancel_stars_order", { p_invoice_payload: payload });
     console.error("telegram-stars-invoice: Telegram could not create invoice");
     return json({ error: "invoice_unavailable" }, 502);
   }
