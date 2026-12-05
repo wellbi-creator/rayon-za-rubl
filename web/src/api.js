@@ -82,7 +82,7 @@ const ERR = {
   partner_task_already_pending: "Задание уже отправлено на проверку",
   partner_task_already_approved: "Награда за это задание уже получена",
   proof_too_long: "Комментарий слишком длинный",
-  stars_product_unavailable: "Товар больше недоступен", stars_order_expired: "Счёт устарел. Создай новый счёт.",
+  stars_product_unavailable: "Товар больше недоступен", stars_order_expired: "Счёт устарел. Создай новый счёт.", stars_order_pending: "Счёт на этот предмет уже создан. Заверши или дождись его истечения.",
   stars_product_already_owned: "Этот предмет уже есть у вас",
   invoice_unavailable: "Не удалось создать счёт Telegram Stars",
 };
