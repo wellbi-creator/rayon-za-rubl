@@ -78,6 +78,13 @@ const ERR = {
   bad_racing_actions: "Не удалось проверить управление в заезде", bad_racing_action: "Некорректные данные управления",
   impossible_racing_control: "Слишком частые или невозможные переключения полос",
   bad_racing_session: "Некорректная гоночная сессия", bad_racing_metric: "Неизвестный тип гоночного рейтинга",
+  partner_task_unavailable: "Партнёрское задание больше недоступно",
+  partner_task_already_pending: "Задание уже отправлено на проверку",
+  partner_task_already_approved: "Награда за это задание уже получена",
+  proof_too_long: "Комментарий слишком длинный",
+  stars_product_unavailable: "Товар больше недоступен",
+  stars_product_already_owned: "Этот предмет уже есть у вас",
+  invoice_unavailable: "Не удалось создать счёт Telegram Stars",
 };
 async function call(fn, args = {}) {
   const { data, error } = await sb.rpc(fn, args);
@@ -133,6 +140,20 @@ export const api = {
     const failed = r.find((x) => x.error);
     if (failed) throw failed.error;
     return Object.fromEntries(t.map((n, i) => [n, r[i].data || []]));
+  },
+  partnerTasks: () => call("get_partner_tasks"),
+  submitPartnerTask: (id, proofText = "") => call("submit_partner_task", {
+    p_task_id: id, p_proof_text: proofText,
+  }),
+  starsCatalog: () => call("get_stars_products"),
+  myStarsOrders: () => call("get_my_stars_orders"),
+  createStarsInvoice: async (productId) => {
+    const { data, error } = await sb.functions.invoke("telegram-stars-invoice", {
+      body: { product_id: productId },
+    });
+    if (error) throw error;
+    if (!data?.invoice_url) throw new Error("invoice_unavailable");
+    return data;
   },
 };
 
