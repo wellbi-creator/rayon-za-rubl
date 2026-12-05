@@ -290,8 +290,8 @@ begin
 end;
 $$;
 
--- A paid construction booster is consumed once, on the next repair started.
-create or replace function public.start_work(p_work text)
+-- A paid construction booster is consumed once, on the next district project started.
+create or replace function public.start_district(p_obj text)
 returns jsonb
 language plpgsql
 security definer
@@ -299,25 +299,23 @@ set search_path to 'public','internal'
 as $function$
 declare
   u uuid := internal.me();
-  w public.cat_works;
-  lvl integer;
-  secs integer;
-  base_secs integer;
+  d public.cat_district;
   ends timestamptz;
+  base_mins integer;
+  mins integer;
   boost public.player_unlocks;
   boost_pct integer := 0;
 begin
   perform internal.lock_player(u);
   perform internal.finish_due(u);
-  select * into w from public.cat_works where id=p_work;
-  if not found then raise exception 'unknown_work'; end if;
-  if not exists(select 1 from public.player_properties where user_id=u and property_id=w.property_id) then raise exception 'not_owner'; end if;
-  if exists(select 1 from public.player_works where user_id=u and work_id=p_work) then raise exception 'already_started'; end if;
-  if w.requires is not null and not exists(select 1 from public.player_works where user_id=u and work_id=w.requires and status='done') then raise exception 'locked'; end if;
-  select level into lvl from public.player_tools where user_id=u and tool_id=w.tool;
-  if lvl is null then raise exception 'no_tool'; end if;
-  perform internal.spend(u,w.cost,'repair',p_work,true);
-  base_secs := round(w.minutes*60*(1-(array[0,0.15,0.30,0.45,0.60])[lvl]));
+  select * into d from public.cat_district where id=p_obj;
+  if not found then raise exception 'unknown_object'; end if;
+  if exists(select 1 from public.player_district where user_id=u and obj_id=p_obj) then
+    raise exception 'already_started';
+  end if;
+  if internal.rep_level(u)<d.min_level then raise exception 'level_too_low'; end if;
+  perform internal.spend(u,d.cost,'district',p_obj,true);
+  base_mins := d.minutes;
   select * into boost from public.player_unlocks
     where user_id=u and kind='construction_boost' and consumed_at is null
     order by case ref when 'build_50' then 3 when 'build_25' then 2 when 'build_10' then 1 else 0 end desc, created_at
@@ -325,14 +323,14 @@ begin
   if found then
     boost_pct := case boost.ref when 'build_50' then 50 when 'build_25' then 25 when 'build_10' then 10 else 0 end;
   end if;
-  secs := greatest(1,ceil(base_secs*(100-boost_pct)/100.0)::integer);
-  ends := now()+make_interval(secs=>secs);
-  insert into public.player_works(user_id,work_id,status,started_at,ends_at,cost_paid)
-    values(u,p_work,'running',now(),ends,w.cost);
+  mins := greatest(1,ceil(base_mins*(100-boost_pct)/100.0)::integer);
+  ends := now()+make_interval(mins=>mins);
+  insert into public.player_district(user_id,obj_id,status,started_at,ends_at)
+    values(u,p_obj,'running',now(),ends);
   if boost.id is not null then
     update public.player_unlocks set consumed_at=now() where id=boost.id and consumed_at is null;
   end if;
-  return jsonb_build_object('ends_at',ends,'base_seconds',base_secs,'seconds',secs,'boost_percent',boost_pct);
+  return jsonb_build_object('ends_at',ends,'base_minutes',base_mins,'minutes',mins,'boost_percent',boost_pct);
 end
 $function$;
 
