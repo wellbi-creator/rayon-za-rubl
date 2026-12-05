@@ -21,6 +21,7 @@ jobs:
       - run: node scripts/check-web.mjs
       - run: node --input-type=module --check < web/src/api.js
       - run: node --input-type=module --check < web/src/android-auth.js
+      - run: node --input-type=module --check < admin/Админка.scriptable
 
   edge:
     runs-on: ubuntu-latest
