@@ -31,6 +31,7 @@ create table if not exists public.stars_orders (
   invoice_payload text not null unique,
   stars_price integer not null check (stars_price > 0),
   status text not null default 'pending' check (status in ('pending','paid','cancelled')),
+  expires_at timestamptz not null default (now() + interval '30 minutes'),
   telegram_payment_charge_id text unique,
   created_at timestamptz not null default now(),
   paid_at timestamptz,
@@ -269,6 +270,7 @@ begin
     raise exception 'stars_order_already_paid';
   end if;
   if o.status<>'pending' then raise exception 'stars_order_not_pending'; end if;
+  if o.expires_at <= now() then raise exception 'stars_order_expired'; end if;
   update public.stars_orders set status='paid',telegram_payment_charge_id=p_charge_id,paid_at=now()
     where id=o.id;
   insert into public.player_unlocks(user_id,kind,ref,source)
