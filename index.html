@@ -238,7 +238,7 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
   <div class="toast" id="toast"></div>
   <div class="sheet" id="pf"></div><div class="sheet" id="av"></div><div class="modal" id="avm"></div><input type="file" id="avf" accept="image/jpeg,image/png,image/webp" style="display:none"><div class="sheet" id="ac"></div><div class="sheet" id="dl"></div><div class="sheet" id="rp"></div><div class="modal" id="lvm"></div><div class="phone" id="ph"></div><div id="tut" style="display:none"></div><div class="sheet" id="gd"></div><div class="sheet" id="cs"></div><div class="modal" id="evm"></div><div class="sheet" id="bz"></div><div class="sheet" id="mg"></div><div class="sheet" id="race"></div><div class="sheet" id="ds"></div><div class="sheet" id="hd"></div><div class="modal" id="modal"><div class="box"><h2 style="margin:0 0 6px">Настройки</h2>
    <label>Звук <input type="checkbox" id="s_snd"></label><label>Музыка <input type="checkbox" id="s_mus"></label><label>Вибрация <input type="checkbox" id="s_vib"></label><label>Погодные анимации <input type="checkbox" id="s_fx"></label><label>Сезон (предпросмотр) <select id="s_se"><option value="">Авто</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option><option value="winter">Зима</option></select></label>
-   <details><summary>Помощь</summary>Ремонт запускается в «Тетрадке», инструменты ускоряют работы, награды — в «Заданиях». Отремонтированные дома заселяются и приносят аренду.</details><details><summary>Об игре</summary>«Район за рубль» — экономический симулятор. Все рубли игровые, реальных платежей нет. Версия превью.</details><details><summary>Политика конфиденциальности</summary>Сейчас прогресс хранится только в вашем браузере. Личные данные не собираются и никуда не отправляются.</details><div id="googleLinkWrap" style="display:none;margin:10px 0;padding:10px;border-radius:12px;background:#44375a"><b>🔐 Привязка Google</b><div id="googleLinkStatus" style="font-size:12px;margin:6px 0;color:var(--mut)">Google не привязан</div><button class="btn sm" id="googleLinkBtn" style="width:100%">Привязать Google</button></div><button class="btn sm" id="s_tut">Перезапустить обучение</button><button class="btn sm" id="s_rst" style="margin-bottom:10px">Сбросить весь прогресс</button>
+   <details><summary>Помощь</summary>Ремонт запускается в «Тетрадке», инструменты ускоряют работы, награды — в «Заданиях». Отремонтированные дома заселяются и приносят аренду.</details><details><summary>Об игре</summary>«Район за рубль» — экономический симулятор. Все рубли игровые, реальных платежей нет. Версия превью.</details><details><summary>Политика конфиденциальности</summary>Сейчас прогресс хранится только в вашем браузере. Личные данные не собираются и никуда не отправляются.</details><div id="googleLinkWrap" style="display:none;margin:10px 0;padding:10px;border-radius:12px;background:#44375a"><b>🔐 Привязка Google</b><div id="googleLinkStatus" style="font-size:12px;margin:6px 0;color:var(--mut)">Google не привязан</div><button class="btn sm" id="googleLinkBtn" style="width:100%">Привязать Google</button></div><div id="iosLogoutWrap" style="display:none;margin:10px 0;padding:10px;border-radius:12px;background:#44375a"><b>🚪 Аккаунт</b><div style="font-size:12px;margin:6px 0;color:var(--mut)">Выход из аккаунта на этом iPhone. Игровой прогресс останется сохранённым.</div><button class="btn sm" id="iosLogoutBtn" style="width:100%;background:linear-gradient(#e87979,#c43d4d);color:#fff">Выйти из аккаунта</button></div><button class="btn sm" id="s_tut">Перезапустить обучение</button><button class="btn sm" id="s_rst" style="margin-bottom:10px">Сбросить весь прогресс</button>
    <button class="btn" style="width:100%" id="close">Закрыть</button></div></div>
  </main>
  <nav id="nav">
@@ -590,7 +590,15 @@ var rr=0;el("s_rst").onclick=async function(){if(!rr){rr=1;this.textContent="Т�
 
 // Google is an additional login method for the current Telegram game account; never signs up a new profile.
 function setupGoogleLinkUI(){
- var wrap=el("googleLinkWrap"),btn=el("googleLinkBtn"),status=el("googleLinkStatus");
+ var wrap=el("googleLinkWrap"),btn=el("googleLinkBtn"),status=el("googleLinkStatus"),logoutWrap=el("iosLogoutWrap"),logoutBtn=el("iosLogoutBtn");
+ if(logoutWrap)logoutWrap.style.display=isIOSNative()?"block":"none";
+ if(logoutBtn)logoutBtn.onclick=async function(){
+  if(!isIOSNative()||!authModule||logoutBtn.disabled)return;
+  if(!window.confirm("Выйти из игрового аккаунта на этом iPhone? Прогресс и покупки не удалятся."))return;
+  logoutBtn.disabled=true;logoutBtn.textContent="Выходим…";
+  try{var result=await authModule.sb.auth.signOut();if(result&&result.error)throw result.error;location.reload()}
+  catch(e){logoutBtn.disabled=false;logoutBtn.textContent="Повторить выход";toast("Не удалось выйти: "+(e.message||"ошибка"))}
+ };
  if(!wrap||!btn||!status)return;
  wrap.style.display=isIOSNative()?"block":"none";
  if(!isIOSNative())return;
