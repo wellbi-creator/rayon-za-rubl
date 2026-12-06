@@ -413,6 +413,57 @@ async function handleSuccessfulPayment(update: any) {
   await sendText(chatId, "⭐ Оплата подтверждена! Предмет добавлен в твой игровой аккаунт. Вернись в «Район за рубль» и обнови магазин.");
 }
 
+
+async function setupStarsWebhook(req: Request) {
+  const auth = req.headers.get("authorization") ?? "";
+  const match = auth.match(/^Bearer\\s+(.+)$/i);
+  if (!match?.[1] || !ANON_KEY || !SERVICE_ROLE_KEY) {
+    return response({ error: "unauthorized" }, 401);
+  }
+
+  const { data: authData, error: authError } = await publicClient().auth.getUser(match[1]);
+  const user = authData?.user;
+  if (authError || !user?.id) return response({ error: "unauthorized" }, 401);
+
+  const admin = adminClient();
+  const { data: adminRow, error: adminError } = await admin.from("admin_users")
+    .select("role").eq("user_id", user.id).maybeSingle();
+  if (adminError || adminRow?.role !== "owner") {
+    return response({ error: "forbidden" }, 403);
+  }
+
+  if (!BOT_TOKEN || !WEBHOOK_SECRET ||
+      !/^[A-Za-z0-9_-]{1,256}$/.test(WEBHOOK_SECRET)) {
+    return response({ error: "telegram_webhook_not_configured" }, 503);
+  }
+
+  const webhookUrl = SUPABASE_URL + "/functions/v1/ios-telegram-link";
+  await telegramApi("setWebhook", {
+    url: webhookUrl,
+    secret_token: WEBHOOK_SECRET,
+    allowed_updates: ["message", "callback_query", "pre_checkout_query"],
+    drop_pending_updates: false,
+  });
+  const info = await telegramApi("getWebhookInfo", {});
+  const allowed = Array.isArray(info?.allowed_updates) ? info.allowed_updates : [];
+  const ready = info?.url === webhookUrl &&
+    allowed.includes("message") &&
+    allowed.includes("callback_query") &&
+    allowed.includes("pre_checkout_query");
+  if (!ready) {
+    console.error("Telegram webhook verification failed");
+    return response({ error: "webhook_verification_failed" }, 502);
+  }
+
+  return response({
+    ok: true,
+    webhook_url: webhookUrl,
+    allowed_updates: allowed,
+    pending_update_count: Number(info.pending_update_count ?? 0),
+    last_error_message: typeof info.last_error_message === "string" ? info.last_error_message : null,
+  });
+}
+
 async function handleWebhook(req: Request, update: any) {
   const supplied = req.headers.get("x-telegram-bot-api-secret-token") ?? "";
   if (!WEBHOOK_SECRET || !safeEqual(supplied, WEBHOOK_SECRET)) {
@@ -457,6 +508,7 @@ Deno.serve(async (req: Request) => {
     if (body?.action === "create_request") return await createRequest(req);
     if (body?.action === "poll_request") return await pollRequest(body);
     if (body?.action === "complete_request") return await completeRequest(body);
+    if (body?.action === "setup_stars_webhook") return await setupStarsWebhook(req);
     return response({ error: "invalid_action" }, 400);
   } catch {
     console.error("ios-telegram-link request failed");
