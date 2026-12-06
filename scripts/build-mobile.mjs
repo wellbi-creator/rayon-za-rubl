@@ -19,6 +19,10 @@ mkdirSync(dist, { recursive: true });
 copyFileSync(sourceHtml, resolve(dist, "index.html"));
 cpSync(sourceWeb, resolve(dist, "web"), { recursive: true });
 
+// Keep image and other static assets available inside the Capacitor WebView.
+const sourceAssets = resolve(root, "assets");
+if (existsSync(sourceAssets)) cpSync(sourceAssets, resolve(dist, "assets"), { recursive: true });
+
 await build({
   entryPoints: [resolve(sourceWeb, "src/api.js")],
   outfile: resolve(dist, "web/src/api.bundle.js"),
