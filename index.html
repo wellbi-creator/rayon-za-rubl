@@ -190,7 +190,29 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
 .stars-info{flex:1;min-width:0}.stars-price{font-size:13px;font-weight:800;color:#ffe08a;margin-top:6px}
 .boost-inventory{background:linear-gradient(135deg,#3b2b58,#243b63);border:1px solid #8a73b5;border-radius:18px;padding:14px;margin:10px 0 15px;box-shadow:0 7px 18px #09061255;color:#fff}.boost-inventory-top{display:flex;align-items:center;gap:10px}.boost-inventory-icon{width:46px;height:46px;border-radius:14px;background:#20182f;display:flex;align-items:center;justify-content:center;font-size:27px}.boost-inventory-title{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.boost-inventory-title b{font-size:15px}.boost-inventory-title span{font-size:12px;color:#d4c7e8}.boost-count{font-size:18px;font-weight:950;color:#ffe08a;font-variant-numeric:tabular-nums}.boost-progress{height:9px;border-radius:99px;background:#17172d;overflow:hidden;margin:13px 0 8px}.boost-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffcf55,#ff9d35);transition:width .25s}.boost-inventory-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px}.boost-inventory-foot b{color:#ffe2a1}.boost-inventory-foot span{color:#c9c0dc}.boost-note{font-size:11px;line-height:1.45;color:#d4cbe2;margin-top:8px}
 .feature-empty{padding:13px;border:1px dashed #75638e;border-radius:13px;color:#c8bdd8;font-size:12px;line-height:1.5;margin:8px 0}
+
+/* Native-style game startup splash — isolated overlay */
+#gameStartupSplash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 28px calc(env(safe-area-inset-bottom,0px) + 28px);background:radial-gradient(ellipse at 50% 38%,#174b83 0%,#102b50 42%,#09182d 100%);opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#gameStartupSplash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+#gameStartupSplash .splash-mark{width:142px;height:142px;border-radius:32px;overflow:hidden;box-shadow:0 18px 55px #020b1d88,0 0 0 1px #ffffff20;animation:splashFloat 2.4s ease-in-out infinite}
+#gameStartupSplash .splash-mark img{display:block;width:100%;height:100%;object-fit:cover}
+#gameStartupSplash .splash-title{margin-top:27px;color:#fff;font-size:25px;font-weight:800;letter-spacing:.2px;text-align:center;text-shadow:0 2px 18px #0005}
+#gameStartupSplash .splash-subtitle{margin-top:8px;color:#b9d8f6;font-size:13px;letter-spacing:1.6px;text-transform:uppercase}
+#gameStartupSplash .splash-loader{width:min(230px,72vw);height:5px;margin-top:34px;border-radius:9px;background:#ffffff25;overflow:hidden;box-shadow:0 1px 5px #06162a55}
+#gameStartupSplash .splash-loader i{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#56c8ff,#ffe06a);animation:splashProgress 5s cubic-bezier(.2,.72,.25,1) forwards}
+#gameStartupSplash .splash-foot{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);color:#8eaccb;font-size:11px;letter-spacing:1.1px}
+@keyframes splashFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.025)}}
+@keyframes splashProgress{0%{width:0}100%{width:100%}}
+@media(prefers-reduced-motion:reduce){#gameStartupSplash .splash-mark{animation:none}}
 </style></head><body>
+<div id="gameStartupSplash" role="status" aria-label="Загрузка игры">
+ <div class="splash-mark"><img src="assets/app-icon.svg" alt="Район за рубль" onerror="this.style.display='none';this.parentNode.textContent='🏡'"></div>
+ <div class="splash-title">Район за рубль</div>
+ <div class="splash-subtitle">Твой район начинается здесь</div>
+ <div class="splash-loader" aria-hidden="true"><i></i></div>
+ <div class="splash-foot">ЗАГРУЖАЕМ ТВОЙ РАЙОН</div>
+</div>
+
 <div id="app">
  <div class="top">
   <div class="pill">💰 <span id="bal"></span> ₽</div>
@@ -1588,4 +1610,20 @@ var oldPc3=el("pc").onclick;el("pc").onclick=function(e){var t=e.target.closest(
 var _r6=render;render=function(){_r6();upPf();if(pfo)pfOpen()};
 setInterval(avCheck,3000);
 say();render();evShow();tut();
+</script>
+<script>
+(function(){
+ var splash=document.getElementById("gameStartupSplash");
+ if(!splash)return;
+ var started=Date.now(),minimum=5000;
+ function closeSplash(){
+  var remaining=Math.max(0,minimum-(Date.now()-started));
+  window.setTimeout(function(){
+   splash.classList.add("is-leaving");
+   window.setTimeout(function(){if(splash.parentNode)splash.parentNode.removeChild(splash)},650);
+  },remaining);
+ }
+ if(document.readyState==="complete")closeSplash();
+ else window.addEventListener("load",closeSplash,{once:true});
+})();
 </script></body></html>
