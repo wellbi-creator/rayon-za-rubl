@@ -416,7 +416,7 @@ async function handleSuccessfulPayment(update: any) {
 
 async function setupStarsWebhook(req: Request) {
   const auth = req.headers.get("authorization") ?? "";
-  const match = auth.match(/^Bearer\\s+(.+)$/i);
+  const match = auth.match(/^Bearer\s+(.+)$/i);
   if (!match?.[1] || !ANON_KEY || !SERVICE_ROLE_KEY) {
     return response({ error: "unauthorized" }, 401);
   }
