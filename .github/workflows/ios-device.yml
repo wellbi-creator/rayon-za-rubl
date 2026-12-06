@@ -2,6 +2,17 @@ name: iOS Device Build (unsigned)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'web/src/api.js'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/build-mobile.mjs'
+      - 'scripts/configure-ios-google.py'
+      - '.github/workflows/ios-device.yml'
   pull_request:
     paths:
       - 'index.html'
