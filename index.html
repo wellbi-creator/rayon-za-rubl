@@ -216,7 +216,7 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
   <div class="toast" id="toast"></div>
   <div class="sheet" id="pf"></div><div class="sheet" id="av"></div><div class="modal" id="avm"></div><input type="file" id="avf" accept="image/jpeg,image/png,image/webp" style="display:none"><div class="sheet" id="ac"></div><div class="sheet" id="dl"></div><div class="sheet" id="rp"></div><div class="modal" id="lvm"></div><div class="phone" id="ph"></div><div id="tut" style="display:none"></div><div class="sheet" id="gd"></div><div class="sheet" id="cs"></div><div class="modal" id="evm"></div><div class="sheet" id="bz"></div><div class="sheet" id="mg"></div><div class="sheet" id="race"></div><div class="sheet" id="ds"></div><div class="sheet" id="hd"></div><div class="modal" id="modal"><div class="box"><h2 style="margin:0 0 6px">Настройки</h2>
    <label>Звук <input type="checkbox" id="s_snd"></label><label>Музыка <input type="checkbox" id="s_mus"></label><label>Вибрация <input type="checkbox" id="s_vib"></label><label>Погодные анимации <input type="checkbox" id="s_fx"></label><label>Сезон (предпросмотр) <select id="s_se"><option value="">Авто</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option><option value="winter">Зима</option></select></label>
-   <details><summary>Помощь</summary>Ремонт запускается в «Тетрадке», инструменты ускоряют работы, награды — в «Заданиях». Отремонтированные дома заселяются и приносят аренду.</details><details><summary>Об игре</summary>«Район за рубль» — экономический симулятор. Все рубли игровые, реальных платежей нет. Версия превью.</details><details><summary>Политика конфиденциальности</summary>Сейчас прогресс хранится только в вашем браузере. Личные данные не собираются и никуда не отправляются.</details><button class="btn sm" id="s_tut">Перезапустить обучение</button><button class="btn sm" id="s_rst" style="margin-bottom:10px">Сбросить весь прогресс</button>
+   <details><summary>Помощь</summary>Ремонт запускается в «Тетрадке», инструменты ускоряют работы, награды — в «Заданиях». Отремонтированные дома заселяются и приносят аренду.</details><details><summary>Об игре</summary>«Район за рубль» — экономический симулятор. Все рубли игровые, реальных платежей нет. Версия превью.</details><details><summary>Политика конфиденциальности</summary>Сейчас прогресс хранится только в вашем браузере. Личные данные не собираются и никуда не отправляются.</details><div id="googleLinkWrap" style="display:none;margin:10px 0;padding:10px;border-radius:12px;background:#44375a"><b>🔐 Привязка Google</b><div id="googleLinkStatus" style="font-size:12px;margin:6px 0;color:var(--mut)">Google не привязан</div><button class="btn sm" id="googleLinkBtn" style="width:100%">Привязать Google</button></div><button class="btn sm" id="s_tut">Перезапустить обучение</button><button class="btn sm" id="s_rst" style="margin-bottom:10px">Сбросить весь прогресс</button>
    <button class="btn" style="width:100%" id="close">Закрыть</button></div></div>
  </main>
  <nav id="nav">
@@ -514,6 +514,36 @@ document.addEventListener("pointerdown",function(){if(!AC){try{AC=new(window.Aud
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button,.chip,.pill"))snd("c")});
 [["s_snd","snd"],["s_mus","mus"],["s_vib","vib"]].forEach(function(p){var c=el(p[0]);c.checked=!!S.set[p[1]];c.onchange=function(){S.set[p[1]]=c.checked?1:0;save();if(p[1]==="mus")musicSync();if(p[1]==="vib"&&c.checked&&_nv)_nv(30)}});
 var rr=0;el("s_rst").onclick=async function(){if(!rr){rr=1;this.textContent="Точно сбросить? Нажмите ещё раз";return}if(!gameClient){this.textContent="Открой игру через Telegram";return}this.disabled=true;this.textContent="Сбрасываем прогресс…";try{await gameClient.resetMyGame();try{localStorage.removeItem("rzr");localStorage.removeItem("rzr_prefs")}catch(e){}location.reload()}catch(e){this.disabled=false;this.textContent="Ошибка сброса · повторить";console.error("Game reset:",e);toast("Не удалось сбросить прогресс: "+(e.message||"ошибка сервера"))}};
+
+// Google is an additional login method for the current Telegram game account; never signs up a new profile.
+function setupGoogleLinkUI(){
+ var wrap=el("googleLinkWrap"),btn=el("googleLinkBtn"),status=el("googleLinkStatus");
+ if(!wrap||!btn||!status)return;
+ wrap.style.display=isIOSNative()?"block":"none";
+ if(!isIOSNative())return;
+ if(!authModule){status.textContent="Подключаем аккаунт…";btn.disabled=true;return}
+ authModule.sb.auth.getUser().then(function(r){
+  var linked=(r.data.user&&r.data.user.identities||[]).some(function(i){return i.provider==="google"});
+  status.textContent=linked?"🟢 Google уже привязан к этому аккаунту":"Google не привязан";
+  btn.textContent=linked?"Google привязан":"Привязать Google";
+  btn.disabled=linked;
+ }).catch(function(){status.textContent="Не удалось проверить привязку";});
+ btn.onclick=async function(){
+  if(!authModule||btn.disabled)return;
+  btn.disabled=true;btn.textContent="Открываем Google…";status.textContent="Подтвердите вход в окне Google";
+  try{
+   await authModule.linkGoogleToCurrentAccount();
+   status.textContent="🟢 Google успешно привязан к вашему игровому аккаунту";
+   btn.textContent="Google привязан";
+   toast("Google привязан к текущему аккаунту");
+  }catch(e){
+   status.textContent=e.message||"Не удалось привязать Google";
+   btn.textContent="Повторить привязку";btn.disabled=false;
+  }
+ };
+}
+
+setupGoogleLinkUI();
 el("s_tut").onclick=function(){S.tut=0;save();el("modal").classList.remove("on");go(0);tut()};
 var TS=[{t:"Привет, хозяин! Ты купил весь этот район за 1 ₽, а на счету у тебя 1 000 000 ₽. Первым делом — мой дом, самый старый.",b:"Дальше"},
 {t:"Давай знакомиться: нажми на меня на главном экране.",w:"zina"},
@@ -1296,7 +1326,7 @@ async function collEquip(title){
  }catch(e){toast(e.message||"Не удалось изменить титул");}
 }
 /* Подключение социальных функций Supabase */
-var socialClient=null,marketClient=null,gameClient=null,socialError="",profileSyncKey="",profileSynced=null,lastSocialMetric="earned",socialView="none",socialRequest=0;
+var authModule=null,socialClient=null,marketClient=null,gameClient=null,socialError="",profileSyncKey="",profileSynced=null,lastSocialMetric="earned",socialView="none",socialRequest=0;
 async function syncOnlineProfile(){if(!socialClient)return;var a=S.pf.av||{k:"tg"},kind=a.k==="img"?"img":a.k==="sys"?"sys":"tg",data=kind==="img"?(a.d||""):kind==="sys"?(a.id||"a1"):null;if(data&&data.length>900000){toast("Фото слишком большое для онлайн-профиля");data=null;kind="tg"}var p={display_name:pfNick(),bio:S.pf.bio||"",avatar_kind:kind,avatar_data:data,avatar_frame:S.pf.fr||null},key=JSON.stringify(p);if(key===profileSyncKey)return;try{await socialClient.updateMyProfile(p);profileSyncKey=key;profileSynced=p}catch(e){var code=e.code||e.message;if(["locked_avatar","locked_frame","invalid_avatar","invalid_avatar_frame","invalid_avatar_data","invalid_avatar_kind"].indexOf(code)>=0){var prev=profileSynced||{avatar_kind:"tg",avatar_data:null,avatar_frame:null};S.pf.av=prev.avatar_kind==="img"&&prev.avatar_data?{k:"img",d:prev.avatar_data}:prev.avatar_kind==="sys"?{k:"sys",id:prev.avatar_data||"a1"}:{k:"tg"};S.pf.fr=prev.avatar_frame||null;try{localStorage.setItem("rzr_prefs",JSON.stringify({set:S.set,tut:S.tut,pf:S.pf}))}catch(x){}toast(e.message||"Аватар или рамка недоступны");return}throw e}}
 
 function applyServerBootstrap(data){
@@ -1386,9 +1416,9 @@ function iosLoginGate(mod){
   var old=el("iosAuthGate");if(old)old.remove();
   var gate=document.createElement("div");gate.id="iosAuthGate";
   gate.style.cssText="position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(155deg,#302442,#17131f);color:#f4ead8;font-family:-apple-system,Segoe UI,Roboto,sans-serif";
-  gate.innerHTML="<div style='width:100%;max-width:390px;padding:24px 20px;border-radius:24px;background:linear-gradient(#4a3d63,#30263f);border:1px solid #6a5a88;box-shadow:0 12px 35px #0008;text-align:center'><div style='font-size:54px'>🏘️</div><div style='font-size:25px;font-weight:900;margin:5px 0'>Район за рубль</div><div style='font-size:14px;color:#cbbfe0;line-height:1.45;margin:8px 0 18px'>Войди в существующий игровой аккаунт. Новый профиль создаваться не будет.</div><button id='iosStartLogin' style='width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(#ffd45a,#f39a1f);color:#3a2200;font-size:15px;font-weight:900'>Продолжить через Telegram</button><a id='iosOpenTelegram' href='#' target='_blank' rel='noopener noreferrer' style='display:none;box-sizing:border-box;width:100%;margin-top:10px;border-radius:14px;padding:13px;background:#279bd7;color:#fff;text-decoration:none;font-size:14px;font-weight:800'>Открыть Telegram</a><div id='iosAuthStatus' style='min-height:42px;margin:12px 0 4px;color:#cbbfe0;font-size:13px;line-height:1.45'>Нажми кнопку, чтобы создать защищённый запрос на вход.</div><div id='iosIdentity' style='display:none;margin:8px 0;padding:12px;border-radius:12px;background:#ffffff12;font-size:14px'></div><button id='iosConfirmLogin' style='display:none;width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(#ffd45a,#f39a1f);color:#3a2200;font-size:15px;font-weight:900'>Это мой аккаунт — продолжить</button><div style='font-size:11px;color:#a99bbf;line-height:1.45;margin-top:14px'>Ссылка действует 5 минут. Сначала подтверди вход в боте, затем проверь аккаунт здесь.</div></div>";
+  gate.innerHTML="<div style='width:100%;max-width:390px;padding:24px 20px;border-radius:24px;background:linear-gradient(#4a3d63,#30263f);border:1px solid #6a5a88;box-shadow:0 12px 35px #0008;text-align:center'><div style='font-size:54px'>🏘️</div><div style='font-size:25px;font-weight:900;margin:5px 0'>Район за рубль</div><div style='font-size:14px;color:#cbbfe0;line-height:1.45;margin:8px 0 18px'>Войди через Telegram. Привязка дополнительных способов входа появится после их активации.</div><button id='iosStartLogin' style='width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(#ffd45a,#f39a1f);color:#3a2200;font-size:15px;font-weight:900'>Продолжить через Telegram</button><a id='iosOpenTelegram' href='#' target='_blank' rel='noopener noreferrer' style='display:none;box-sizing:border-box;width:100%;margin-top:10px;border-radius:14px;padding:13px;background:#279bd7;color:#fff;text-decoration:none;font-size:14px;font-weight:800'>Открыть Telegram</a><div id='iosAuthStatus' style='min-height:42px;margin:12px 0 4px;color:#cbbfe0;font-size:13px;line-height:1.45'>Нажми кнопку, чтобы создать защищённый запрос на вход.</div><div id='iosIdentity' style='display:none;margin:8px 0;padding:12px;border-radius:12px;background:#ffffff12;font-size:14px'></div><button id='iosConfirmLogin' style='display:none;width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(#ffd45a,#f39a1f);color:#3a2200;font-size:15px;font-weight:900'>Это мой аккаунт — продолжить</button><div style='font-size:11px;color:#a99bbf;line-height:1.45;margin-top:14px'>Ссылка действует 5 минут. Сначала подтверди вход в боте, затем проверь аккаунт здесь.</div></div>";
   document.body.appendChild(gate);
-  var start=el("iosStartLogin"),open=el("iosOpenTelegram"),status=el("iosAuthStatus"),identity=el("iosIdentity"),confirm=el("iosConfirmLogin");
+  var start=el("iosStartLogin"),open=el("iosOpenTelegram"),status=el("iosAuthStatus"),identity=el("iosIdentity"),confirm=el("iosConfirmLogin")
   var challenge=null,finished=false,pollTimer=null;
   function clearPoll(){if(pollTimer){clearTimeout(pollTimer);pollTimer=null}}
   function restart(message){clearPoll();challenge=null;open.style.display="none";identity.style.display="none";confirm.style.display="none";start.style.display="block";start.disabled=false;start.textContent="Создать новую ссылку";status.textContent=message}
@@ -1425,14 +1455,14 @@ function iosLoginGate(mod){
  });
 }
 async function socialConnect(){
- try{var mod=await import("./web/src/api.js");if(isAndroidNative()||isIOSNative()){var saved=await mod.sb.auth.getSession();if(!saved.data.session){if(isIOSNative())await iosLoginGate(mod);else await androidLoginGate()}else{var checked=await mod.sb.auth.getUser();if(checked.error){await mod.sb.auth.signOut();if(isIOSNative())await iosLoginGate(mod);else await androidLoginGate()}}}else{await mod.login()}socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
+ try{var mod=await import("./web/src/api.bundle.js");authModule=mod;if(isAndroidNative()||isIOSNative()){var saved=await mod.sb.auth.getSession();if(!saved.data.session){if(isIOSNative())await iosLoginGate(mod);else await androidLoginGate()}else{var checked=await mod.sb.auth.getUser();if(checked.error){await mod.sb.auth.signOut();if(isIOSNative())await iosLoginGate(mod);else await androidLoginGate()}}}else{await mod.login()}socialClient=mod.social;marketClient=mod.market;gameClient=mod.api;socialError="";
   try{applyDynamicCatalog(await gameClient.catalog())}catch(catalogError){console.warn("Catalog sync:",catalogError)}
   var serverState=await gameClient.bootstrap();applyServerBootstrap(serverState);
   try{raceStats=await gameClient.racingStats()}catch(raceStatsError){raceStats=null;console.warn("Racing stats:",raceStatsError)}
   tasks();
   var eventStatus=await gameClient.getRandomEvent(wxcur,season()==="winter");if(eventStatus&&eventStatus.available&&eventStatus.event_id){S.ev={id:eventStatus.event_id,i:Number(eventStatus.event_key)};evShow()}var mgStatus=await gameClient.minigameStatus();S.mgc=Number(mgStatus.games_played||0);if(S.db)S.db.mg=Number(mgStatus.daily_base||0);S.mg={};Object.keys(mgStatus.games||{}).forEach(function(k){S.mg[k]=new Date(mgStatus.games[k]).getTime()});
   var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});S.sh=await gameClient.myAchievementShelf();render();setTimeout(acCheck,0);
-  var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";await syncOnlineProfile();avCheck();if(socialView==="leaderboard")socLeaderboard(lastSocialMetric);else if(socialView==="visitors")socVisitors();else if(socialView==="ratings")socMyRatings();else if(socialView==="collections")collOpen("all");
+  var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";setupGoogleLinkUI();await syncOnlineProfile();avCheck();if(socialView==="leaderboard")socLeaderboard(lastSocialMetric);else if(socialView==="visitors")socVisitors();else if(socialView==="ratings")socMyRatings();else if(socialView==="collections")collOpen("all");
  }catch(e){socialError=e.message||"Ошибка входа";var st=el("socstatus");if(st)st.textContent="⚠ "+socialError;console.warn("Social connection:",e);
   var b=el("socbox");if(b)b.innerHTML="<b>👥 Посетители</b><br><small>Открой игру через Telegram для подключения. "+esc(e.message||"Ошибка входа")+"</small>";}
 }

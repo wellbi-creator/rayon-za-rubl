@@ -9,6 +9,7 @@ on:
       - 'package.json'
       - 'capacitor.config.json'
       - 'scripts/build-mobile.mjs'
+      - 'scripts/configure-ios-google.py'
       - '.github/workflows/ios-device.yml'
 
 jobs:
@@ -27,6 +28,8 @@ jobs:
         run: npx cap add ios
       - name: Sync iOS project
         run: npx cap sync ios
+      - name: Configure Google Sign-In callback URL
+        run: python3 scripts/configure-ios-google.py
       - name: Build for physical iPhone (unsigned)
         run: >-
           xcodebuild

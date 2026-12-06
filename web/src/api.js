@@ -1,9 +1,47 @@
 // Клиент сервера: вход через Telegram и вызовы игровых функций.
 // Клиент ничего не считает сам: цены, время и награды определяет сервер.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SocialLogin } from "@capgo/capacitor-social-login";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../config.js";
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+ 
+// Native iOS Google linking: only attach Google to the already authenticated game account.
+const GOOGLE_IOS_CLIENT_ID = "340708814347-j29gquqjsgu1jah4ksmekdgbpm8ahj55.apps.googleusercontent.com";
+
+
+export async function linkGoogleToCurrentAccount() {
+  const { data: before, error: sessionError } = await sb.auth.getSession();
+  if (sessionError) throw sessionError;
+  const currentUserId = before.session?.user?.id;
+  if (!currentUserId) throw new Error("Сначала войдите в игру через Telegram");
+
+  await initializeNativeSocialLogin();
+
+  const response = await SocialLogin.login({
+    provider: "google",
+    options: { scopes: ["email", "profile"] },
+  });
+  const result = response?.result || {};
+  const idToken = result.idToken;
+  const accessToken = result.accessToken?.token;
+  if (!idToken) throw new Error("Google не вернул ID-токен");
+
+  const { data, error } = await sb.auth.linkIdentity({
+    provider: "google",
+    token: idToken,
+    ...(accessToken ? { access_token: accessToken } : {}),
+  });
+  if (error) throw error;
+
+  const { data: after, error: afterError } = await sb.auth.getSession();
+  if (afterError) throw afterError;
+  if (after.session?.user?.id !== currentUserId) {
+    throw new Error("Аккаунт изменился во время привязки. Войдите через Telegram и проверьте профиль.");
+  }
+  return data;
+}
+
 
 export async function login() {
   const tg = window.Telegram?.WebApp;
