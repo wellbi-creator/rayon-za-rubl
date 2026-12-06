@@ -6,32 +6,61 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../config.js";
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
  
-// Native iOS Google linking: only attach Google to the already authenticated game account.
+// Native iOS Google authentication. The same Google identity can either
+// create/sign in to its own game account or be linked to the currently signed-in account.
 const GOOGLE_IOS_CLIENT_ID = "340708814347-j29gquqjsgu1jah4ksmekdgbpm8ahj55.apps.googleusercontent.com";
 let googleNativeInitialized = false;
+let googleLoginInProgress = false;
 
+async function getNativeGoogleTokens() {
+  if (googleLoginInProgress) throw new Error("Вход через Google уже выполняется");
+  googleLoginInProgress = true;
+  try {
+    if (!googleNativeInitialized) {
+      await SocialLogin.initialize({
+        google: { iOSClientId: GOOGLE_IOS_CLIENT_ID, mode: "online" },
+      });
+      googleNativeInitialized = true;
+    }
+
+    const response = await SocialLogin.login({
+      provider: "google",
+      options: { scopes: ["email", "profile"] },
+    });
+    const result = response?.result || {};
+    const idToken = result.idToken;
+    const accessToken = result.accessToken?.token;
+    if (!idToken) throw new Error("Google не вернул ID-токен");
+    return { idToken, accessToken };
+  } finally {
+    googleLoginInProgress = false;
+  }
+}
+
+// Google sign-up/sign-in: Supabase creates a new auth user on first use,
+// or restores the same user when this Google identity already exists.
+export async function signInWithGoogle() {
+  const { idToken, accessToken } = await getNativeGoogleTokens();
+  const { data, error } = await sb.auth.signInWithIdToken({
+    provider: "google",
+    token: idToken,
+    ...(accessToken ? { access_token: accessToken } : {}),
+  });
+  if (error) throw error;
+  if (!data?.user?.id || !data?.session) {
+    throw new Error("Supabase не вернул активную игровую сессию Google");
+  }
+  return data;
+}
+
+// Attach Google to the current account without changing its game UUID or progress.
 export async function linkGoogleToCurrentAccount() {
   const { data: before, error: sessionError } = await sb.auth.getSession();
   if (sessionError) throw sessionError;
   const currentUserId = before.session?.user?.id;
-  if (!currentUserId) throw new Error("Сначала войдите в игру через Telegram");
+  if (!currentUserId) throw new Error("Сначала войдите в свой игровой аккаунт");
 
-  if (!googleNativeInitialized) {
-    await SocialLogin.initialize({
-      google: { iOSClientId: GOOGLE_IOS_CLIENT_ID, mode: "online" },
-    });
-    googleNativeInitialized = true;
-  }
-
-  const response = await SocialLogin.login({
-    provider: "google",
-    options: { scopes: ["email", "profile"] },
-  });
-  const result = response?.result || {};
-  const idToken = result.idToken;
-  const accessToken = result.accessToken?.token;
-  if (!idToken) throw new Error("Google не вернул ID-токен");
-
+  const { idToken, accessToken } = await getNativeGoogleTokens();
   const { data, error } = await sb.auth.linkIdentity({
     provider: "google",
     token: idToken,
@@ -42,7 +71,7 @@ export async function linkGoogleToCurrentAccount() {
   const { data: after, error: afterError } = await sb.auth.getSession();
   if (afterError) throw afterError;
   if (after.session?.user?.id !== currentUserId) {
-    throw new Error("Аккаунт изменился во время привязки. Войдите через Telegram и проверьте профиль.");
+    throw new Error("Не удалось подтвердить исходный игровой аккаунт. Войдите через прежний способ и повторите привязку.");
   }
   return data;
 }
