@@ -6,12 +6,12 @@
 - Capacitor: 8.6.0.
 - Bundle ID: `com.rayonzarubl.game`.
 - Supabase JS client: shared `sb` in `web/src/api.js`.
-- Existing iOS Telegram flow: `iosTelegramAuth`; do not change it.
+- Existing iOS Telegram flow: `iosTelegramAuth`; keep it unchanged.
 - Google OAuth provider has been configured by the project owner in Supabase.
 
 ## OAuth client identifiers
 
-The owner supplied the public iOS OAuth Client ID:
+Public iOS OAuth Client ID:
 
 `340708814347-j29gquqjsgu1jah4ksmekdgbpm8ahj55.apps.googleusercontent.com`
 
@@ -21,43 +21,39 @@ Reversed iOS URL scheme:
 
 The Web Client ID and Web Client Secret are intentionally not stored in this repository. Never commit the Web Client Secret.
 
-## Planned native integration
+## Native implementation
 
-Use `@capgo/capacitor-social-login` v8 (the major version matching Capacitor 8). Do not use v9, which targets Capacitor 9.
+Use `@capgo/capacitor-social-login` v8, matching Capacitor 8.
 
-iOS provider initialization:
+The native plugin is initialized lazily by `initializeNativeSocialLogin()` in `web/src/api.js`. `getNativeGoogleTokens()` serializes native Google login attempts and extracts the ID token and optional access token.
 
-```js
-await SocialLogin.initialize({
-  google: {
-    iOSClientId: "340708814347-j29gquqjsgu1jah4ksmekdgbpm8ahj55.apps.googleusercontent.com",
-    mode: "online",
-  },
-});
-```
+Two distinct Supabase operations are exposed:
 
-Add the reversed URL scheme to the existing `CFBundleURLTypes` array in `ios/App/App/Info.plist`; preserve all existing URL schemes. Capacitor 8.5+ uses the UIScene URL forwarding path. Keep Capacitor's SceneDelegate forwarding intact. The plugin documents automatic handling through Capacitor's `capacitorOpenURL` notification.
+- `signInWithGoogle()`: calls `sb.auth.signInWithIdToken({ provider: "google", token, access_token })`. A first-time Google identity creates a Supabase auth user; a returning Google identity signs in to the user that owns it.
+- `linkGoogleToCurrentAccount()`: requires an existing authenticated session, calls `sb.auth.linkIdentity()` with the native Google ID token, and verifies that the Supabase user UUID did not change.
 
-## Account-linking requirements
+The iOS sign-in gate offers both Telegram and Google. Google supports registration and returning sign-in. Account linking remains available in Settings for an already authenticated player.
 
-- Google login must be offered as **link Google to the currently authenticated account**, not as a second independent sign-up path.
-- Require an active Supabase session first (normally obtained through the existing Telegram flow).
-- Obtain the native Google ID token, then call Supabase identity linking for the current user using the supported `linkIdentity` flow / native ID-token exchange as appropriate to the installed Supabase JS version.
-- Never auto-merge accounts by email.
-- If the Google identity belongs to another Supabase UUID, show a conflict and stop; do not move game data.
-- Do not change `login()`, `iosTelegramAuth`, `ios-telegram-link`, Telegram auth Edge Functions, or production Supabase settings in this phase.
-- Do not add a Google sign-in button until token linking and error handling are implemented and tested.
+## Account safety
 
-## Next implementation steps
+- Never copy, merge, or move game data between Supabase user UUIDs.
+- If Google is already owned by another account, the link operation must fail and show the Supabase error; the current account must remain unchanged.
+- Keep the Telegram login function, `iosTelegramAuth`, `ios-telegram-link`, Telegram auth Edge Functions, and production database unchanged.
+- A successful Google sign-in continues through the normal `game_bootstrap` flow; game state remains keyed by the Supabase user UUID.
+- Do not put service-role keys, Web Client Secrets, access tokens, refresh tokens, or private credentials in the repository.
 
-1. Confirm the iOS native project files and SceneDelegate/AppDelegate lifecycle in the actual branch.
-2. Add the v8 plugin dependency and configure only Google provider support.
-3. Add the reversed URL scheme without replacing existing URL types.
-4. Implement a separate `linkGoogleToCurrentAccount()` method; keep Telegram auth exports byte-for-byte unchanged.
-5. Add a UI action only for an already authenticated player.
-6. Build the iOS artifact and test both Google linking and Telegram login regression.
-7. Review the diff before any merge or production rollout.
+## iOS callback configuration
 
-## Safety
+The build workflow runs `scripts/configure-ios-google.py` after Capacitor generates the iOS project. The script adds the reversed Google URL scheme to `CFBundleURLTypes` without replacing existing schemes. Keep Capacitor's SceneDelegate URL forwarding intact.
 
-No service-role key, Web Client Secret, access token, refresh token, or private credential belongs in this repository.
+## Validation checklist
+
+1. Build the mobile bundle and unsigned iOS device app in GitHub Actions.
+2. On a clean install, choose Google and verify the account chooser appears.
+3. Complete first-time Google registration and verify a new game profile is provisioned by `game_bootstrap`.
+4. Sign in again with the same Google account and verify the same Supabase UUID and game progress return.
+5. Sign in through Telegram, link a Google identity in Settings, then sign out and verify Google signs in to the same Supabase UUID.
+6. Try linking a Google identity already owned by a different Supabase user; verify the operation is rejected and neither account's game data changes.
+7. Regression-test Telegram login and the existing Android login path.
+
+Do not roll out to production until the iOS build and account-flow checks pass.
