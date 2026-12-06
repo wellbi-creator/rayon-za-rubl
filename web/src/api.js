@@ -190,6 +190,9 @@ export const api = {
       body: { product_id: productId },
     });
     if (error) throw error;
+    if (data?.error === "purchase_cooldown") {
+      throw new Error("Подожди 1 минуту перед следующей покупкой.");
+    }
     if (!data?.invoice_url) throw new Error("invoice_unavailable");
     return data;
   },
