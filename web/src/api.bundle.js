@@ -3857,6 +3857,41 @@ var SUPABASE_ANON_KEY = "sb_publishable_3V1fjmd_qSvW1QFcNtYmrw_z-bZqPkX";
 
 // web/src/api.js
 var sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+var GOOGLE_IOS_CLIENT_ID = "340708814347-j29gquqjsgu1jah4ksmekdgbpm8ahj55.apps.googleusercontent.com";
+var nativeSocialLoginReady = null;
+async function initializeNativeSocialLogin() {
+  if (!nativeSocialLoginReady) {
+    nativeSocialLoginReady = SocialLogin.initialize({
+      google: {
+        iOSClientId: GOOGLE_IOS_CLIENT_ID,
+        mode: "online"
+      }
+    }).catch((error) => {
+      nativeSocialLoginReady = null;
+      throw error;
+    });
+  }
+  return nativeSocialLoginReady;
+}
+async function signInWithGoogle() {
+  await initializeNativeSocialLogin();
+  const response = await SocialLogin.login({
+    provider: "google",
+    options: { scopes: ["email", "profile"] }
+  });
+  const result = response?.result || {};
+  const idToken = result.idToken;
+  const accessToken = result.accessToken?.token;
+  if (!idToken) throw new Error("Google \u043D\u0435 \u0432\u0435\u0440\u043D\u0443\u043B ID-\u0442\u043E\u043A\u0435\u043D");
+  const { data, error } = await sb.auth.signInWithIdToken({
+    provider: "google",
+    token: idToken,
+    ...accessToken ? { access_token: accessToken } : {}
+  });
+  if (error) throw error;
+  if (!data.session) throw new Error("Google \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u043B \u0432\u0445\u043E\u0434, \u043D\u043E \u0438\u0433\u0440\u043E\u0432\u0430\u044F \u0441\u0435\u0441\u0441\u0438\u044F \u043D\u0435 \u0441\u043E\u0437\u0434\u0430\u043D\u0430");
+  return data;
+}
 async function linkGoogleToCurrentAccount() {
   const { data: before, error: sessionError } = await sb.auth.getSession();
   if (sessionError) throw sessionError;
@@ -4096,11 +4131,13 @@ var market = {
 };
 export {
   api,
+  initializeNativeSocialLogin,
   iosTelegramAuth,
   linkGoogleToCurrentAccount,
   login,
   market,
   sb,
+  signInWithGoogle,
   social
 };
 /*! Bundled license information:
