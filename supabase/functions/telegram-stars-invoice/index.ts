@@ -63,8 +63,12 @@ Deno.serve(async (req: Request) => {
     p_product_id: productId,
     p_invoice_payload: payload,
   });
+  if (orderError?.message?.includes("stars_order_cooldown")) {
+    return json({ error: "purchase_cooldown", retry_after_seconds: 60 }, 200);
+  }
   if (orderError || !order?.invoice_payload || !Number.isSafeInteger(Number(order.stars_price))) {
-    return json({ error: orderError?.message ?? "order_create_failed" }, 400);
+    console.error("telegram-stars-invoice: order creation failed", orderError?.message ?? "invalid_order");
+    return json({ error: "order_create_failed" }, 400);
   }
 
   try {
