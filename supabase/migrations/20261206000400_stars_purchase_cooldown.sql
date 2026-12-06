@@ -41,7 +41,7 @@ begin
     user_id,product_id,product_type,item_key,product_title,invoice_payload,stars_price,expires_at
   )
   values(
-    u,p.id,p.product_type,p.item_key,p.title,p_invoice_payload,p.stars_price,now()+interval '1 minute'
+    u,p.id,p.product_type,p.item_key,p.title,p_invoice_payload,p.stars_price,now()+interval '30 minutes'
   )
   returning * into o;
 
