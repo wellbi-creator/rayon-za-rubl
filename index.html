@@ -417,11 +417,11 @@ function starsShopRender(force){
   gameClient.starsCatalog().then(function(data){starsProductCache=data&&Array.isArray(data.items)?data.items:[];starsProductLoaded=true;starsProductLoading=false;starsShopRender(false)})
    .catch(function(e){starsProductLoading=false;root.innerHTML="<div class='stars-wrap'><div class='feature-head'><b>⭐ Эксклюзивы за Stars</b></div><div class='feature-empty'>Не удалось загрузить каталог: "+esc(e.message||"ошибка сервера")+"</div><button class='feature-btn' id='starsRetry'>Повторить</button></div>";var retry=el("starsRetry");if(retry)retry.onclick=function(){starsShopRender(true)}});return;
  }
- var boostItems=(S.unl||[]).filter(function(x){return x.kind==="construction_boost"&&Number(x.uses_remaining||0)>0});
- var boosts=boostItems.length,usesLeft=boostItems.reduce(function(n,x){return n+Number(x.uses_remaining||0)},0),usesTotal=boosts*5;
- var progress=usesTotal?Math.round(usesLeft/usesTotal*100):0;
+ var boostItems=(S.unl||[]).filter(function(x){return x.kind==="construction_boost"});
+ var usesLeft=boostItems.reduce(function(n,x){return n+Number(x.uses_remaining||0)},0),unitsTotal=boostItems.length,usesTotal=unitsTotal*5;
+ var boosts=Math.ceil(usesLeft/5),progress=usesTotal?Math.round(usesLeft/usesTotal*100):0;
  var html="<div class='stars-wrap'><div class='feature-head'><b>⭐ Эксклюзивы за Telegram Stars</b><small>Оплата внутри Telegram</small></div>";
- html+="<div class='boost-inventory'><div class='boost-inventory-top'><div class='boost-inventory-icon'>⚡</div><div class='boost-inventory-title'><b>Мои ускорители</b><span>"+boosts+" "+(boosts===1?"штука":boosts>=2&&boosts<=4?"штуки":"штук")+"</span></div><div class='boost-count'>"+usesLeft+"/"+usesTotal+"</div></div><div class='boost-progress'><i style='width:"+progress+"%'></i></div><div class='boost-inventory-foot'><b>"+usesLeft+" из "+usesTotal+" использований осталось</b><span>−10% времени на каждый новый объект</span></div><div class='boost-note'>Ускоритель расходуется автоматически при запуске строительства. Один ускоритель действует на 5 объектов.</div></div>";
+ html+="<div class='boost-inventory'><div class='boost-inventory-top'><div class='boost-inventory-icon'>⚡</div><div class='boost-inventory-title'><b>Мои ускорители</b><span>"+boosts+" "+(boosts===1?"штука":boosts>=2&&boosts<=4?"штуки":"штук")+" осталось</span></div><div class='boost-count'>"+usesLeft+"/"+usesTotal+"</div></div><div class='boost-progress'><i style='width:"+progress+"%'></i></div><div class='boost-inventory-foot'><b>"+usesLeft+" из "+usesTotal+" использований осталось</b><span>−10% времени на каждый ремонт</span></div><div class='boost-note'>Ускоритель применяется автоматически при запуске ремонта. Один ускоритель действует на 5 ремонтов.</div></div>";
  if(!starsProductCache.length)html+="<div class='feature-empty'>Пока нет товаров в продаже.</div>";
  starsProductCache.forEach(function(p){
   var isBoost=p.product_type==="construction_boost",owned=!!p.owned&&!isBoost;
