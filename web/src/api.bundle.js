@@ -4058,6 +4058,9 @@ var api = {
       body: { product_id: productId }
     });
     if (error) throw error;
+    if (data?.error === "purchase_cooldown") {
+      throw new Error("\u041F\u043E\u0434\u043E\u0436\u0434\u0438 1 \u043C\u0438\u043D\u0443\u0442\u0443 \u043F\u0435\u0440\u0435\u0434 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0439 \u043F\u043E\u043A\u0443\u043F\u043A\u043E\u0439.");
+    }
     if (!data?.invoice_url) throw new Error("invoice_unavailable");
     return data;
   }
