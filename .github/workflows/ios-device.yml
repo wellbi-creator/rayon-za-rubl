@@ -12,6 +12,8 @@ on:
       - 'capacitor.config.json'
       - 'scripts/build-mobile.mjs'
       - 'scripts/configure-ios-google.py'
+      - 'scripts/generate-ios-icon.mjs'
+      - 'assets/app-icon.svg'
       - '.github/workflows/ios-device.yml'
   pull_request:
     paths:
@@ -21,6 +23,8 @@ on:
       - 'capacitor.config.json'
       - 'scripts/build-mobile.mjs'
       - 'scripts/configure-ios-google.py'
+      - 'scripts/generate-ios-icon.mjs'
+      - 'assets/app-icon.svg'
       - '.github/workflows/ios-device.yml'
 
 jobs:
@@ -33,12 +37,33 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-package-lock
+      - name: Install SVG icon renderer
+        run: npm install --no-save --no-package-lock sharp@0.34.5
       - name: Prepare game bundle
         run: npm run build:mobile
       - name: Generate Capacitor iOS project
         run: npx cap add ios
       - name: Sync iOS project
         run: npx cap sync ios
+      - name: Generate iOS app icon
+        run: |
+          node scripts/generate-ios-icon.mjs
+          cat > ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json <<'JSON'
+          {
+            "images": [
+              {
+                "filename": "AppIcon-512@2x.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": {
+              "author": "xcode",
+              "version": 1
+            }
+          }
+          JSON
       - name: Configure Google Sign-In callback URL
         run: python3 scripts/configure-ios-google.py
       - name: Build for physical iPhone (unsigned)
