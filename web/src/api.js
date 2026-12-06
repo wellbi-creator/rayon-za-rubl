@@ -8,7 +8,44 @@ export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persis
  
 // Native iOS Google linking: only attach Google to the already authenticated game account.
 const GOOGLE_IOS_CLIENT_ID = "340708814347-j29gquqjsgu1jah4ksmekdgbpm8ahj55.apps.googleusercontent.com";
+let nativeSocialLoginReady = null;
 
+export async function initializeNativeSocialLogin() {
+  if (!nativeSocialLoginReady) {
+    nativeSocialLoginReady = SocialLogin.initialize({
+      google: {
+        iOSClientId: GOOGLE_IOS_CLIENT_ID,
+        mode: "online",
+      },
+    }).catch((error) => {
+      nativeSocialLoginReady = null;
+      throw error;
+    });
+  }
+  return nativeSocialLoginReady;
+}
+
+// Google sign-in for a new session or an already linked Google identity.
+// Supabase keeps the game account and its progress under the authenticated user UUID.
+export async function signInWithGoogle() {
+  await initializeNativeSocialLogin();
+  const response = await SocialLogin.login({
+    provider: "google",
+    options: { scopes: ["email", "profile"] },
+  });
+  const result = response?.result || {};
+  const idToken = result.idToken;
+  const accessToken = result.accessToken?.token;
+  if (!idToken) throw new Error("Google не вернул ID-токен");
+  const { data, error } = await sb.auth.signInWithIdToken({
+    provider: "google",
+    token: idToken,
+    ...(accessToken ? { access_token: accessToken } : {}),
+  });
+  if (error) throw error;
+  if (!data.session) throw new Error("Google подтвердил вход, но игровая сессия не создана");
+  return data;
+}
 
 export async function linkGoogleToCurrentAccount() {
   const { data: before, error: sessionError } = await sb.auth.getSession();
