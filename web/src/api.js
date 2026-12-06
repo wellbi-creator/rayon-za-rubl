@@ -26,7 +26,7 @@ async function getNativeGoogleTokens() {
     await initializeNativeSocialLogin();
     const response = await SocialLogin.login({
       provider: "google",
-      options: { scopes: ["email", "profile"] },
+      options: { scopes: ["email", "profile"], forcePrompt: true },
     });
     const result = response?.result || {};
     const idToken = result.idToken;
