@@ -188,6 +188,7 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
 .stars-card{display:flex;gap:11px;align-items:flex-start}
 .stars-icon{flex:none;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#241b35;font-size:26px}
 .stars-info{flex:1;min-width:0}.stars-price{font-size:13px;font-weight:800;color:#ffe08a;margin-top:6px}
+.boost-inventory{background:linear-gradient(135deg,#3b2b58,#243b63);border:1px solid #8a73b5;border-radius:18px;padding:14px;margin:10px 0 15px;box-shadow:0 7px 18px #09061255;color:#fff}.boost-inventory-top{display:flex;align-items:center;gap:10px}.boost-inventory-icon{width:46px;height:46px;border-radius:14px;background:#20182f;display:flex;align-items:center;justify-content:center;font-size:27px}.boost-inventory-title{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.boost-inventory-title b{font-size:15px}.boost-inventory-title span{font-size:12px;color:#d4c7e8}.boost-count{font-size:18px;font-weight:950;color:#ffe08a;font-variant-numeric:tabular-nums}.boost-progress{height:9px;border-radius:99px;background:#17172d;overflow:hidden;margin:13px 0 8px}.boost-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffcf55,#ff9d35);transition:width .25s}.boost-inventory-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px}.boost-inventory-foot b{color:#ffe2a1}.boost-inventory-foot span{color:#c9c0dc}.boost-note{font-size:11px;line-height:1.45;color:#d4cbe2;margin-top:8px}
 .feature-empty{padding:13px;border:1px dashed #75638e;border-radius:13px;color:#c8bdd8;font-size:12px;line-height:1.5;margin:8px 0}
 </style></head><body>
 <div id="app">
@@ -416,9 +417,11 @@ function starsShopRender(force){
   gameClient.starsCatalog().then(function(data){starsProductCache=data&&Array.isArray(data.items)?data.items:[];starsProductLoaded=true;starsProductLoading=false;starsShopRender(false)})
    .catch(function(e){starsProductLoading=false;root.innerHTML="<div class='stars-wrap'><div class='feature-head'><b>⭐ Эксклюзивы за Stars</b></div><div class='feature-empty'>Не удалось загрузить каталог: "+esc(e.message||"ошибка сервера")+"</div><button class='feature-btn' id='starsRetry'>Повторить</button></div>";var retry=el("starsRetry");if(retry)retry.onclick=function(){starsShopRender(true)}});return;
  }
- var boosts=(S.unl||[]).filter(function(x){return x.kind==="construction_boost"}).length;
+ var boostItems=(S.unl||[]).filter(function(x){return x.kind==="construction_boost"&&Number(x.uses_remaining||0)>0});
+ var boosts=boostItems.length,usesLeft=boostItems.reduce(function(n,x){return n+Number(x.uses_remaining||0)},0),usesTotal=boosts*5;
+ var progress=usesTotal?Math.round(usesLeft/usesTotal*100):0;
  var html="<div class='stars-wrap'><div class='feature-head'><b>⭐ Эксклюзивы за Telegram Stars</b><small>Оплата внутри Telegram</small></div>";
- html+="<div class='feature-empty'>Доступные ускорители строительства: <b>"+boosts+"</b>. Ускоритель применяется автоматически при запуске следующего объекта района.</div>";
+ html+="<div class='boost-inventory'><div class='boost-inventory-top'><div class='boost-inventory-icon'>⚡</div><div class='boost-inventory-title'><b>Мои ускорители</b><span>"+boosts+" "+(boosts===1?"штука":boosts>=2&&boosts<=4?"штуки":"штук")+"</span></div><div class='boost-count'>"+usesLeft+"/"+usesTotal+"</div></div><div class='boost-progress'><i style='width:"+progress+"%'></i></div><div class='boost-inventory-foot'><b>"+usesLeft+" из "+usesTotal+" использований осталось</b><span>−10% времени на каждый новый объект</span></div><div class='boost-note'>Ускоритель расходуется автоматически при запуске строительства. Один ускоритель действует на 5 объектов.</div></div>";
  if(!starsProductCache.length)html+="<div class='feature-empty'>Пока нет товаров в продаже.</div>";
  starsProductCache.forEach(function(p){
   var isBoost=p.product_type==="construction_boost",owned=!!p.owned&&!isBoost;
