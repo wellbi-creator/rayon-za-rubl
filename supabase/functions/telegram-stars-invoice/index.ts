@@ -72,7 +72,6 @@ Deno.serve(async (req: Request) => {
       title: String(order.title ?? "Покупка в Районе за рубль").slice(0, 32),
       description: "Покупка для игрового аккаунта «Район за рубль»".slice(0, 255),
       payload: order.invoice_payload,
-      provider_token: "",
       currency: "XTR",
       prices: [{ label: String(order.title ?? "Игровой предмет").slice(0, 32), amount: Number(order.stars_price) }],
     });
