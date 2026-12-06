@@ -1,9 +1,47 @@
 // Клиент сервера: вход через Telegram и вызовы игровых функций.
 // Клиент ничего не считает сам: цены, время и награды определяет сервер.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SocialLogin } from "@capgo/capacitor-social-login";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../config.js";
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+ 
+// Native iOS Google linking: only attach Google to the already authenticated game account.
+const GOOGLE_IOS_CLIENT_ID = "340708814347-j29gquqjsgu1jah4ksmekdgbpm8ahj55.apps.googleusercontent.com";
+
+
+export async function linkGoogleToCurrentAccount() {
+  const { data: before, error: sessionError } = await sb.auth.getSession();
+  if (sessionError) throw sessionError;
+  const currentUserId = before.session?.user?.id;
+  if (!currentUserId) throw new Error("Сначала войдите в игру через Telegram");
+
+  await initializeNativeSocialLogin();
+
+  const response = await SocialLogin.login({
+    provider: "google",
+    options: { scopes: ["email", "profile"] },
+  });
+  const result = response?.result || {};
+  const idToken = result.idToken;
+  const accessToken = result.accessToken?.token;
+  if (!idToken) throw new Error("Google не вернул ID-токен");
+
+  const { data, error } = await sb.auth.linkIdentity({
+    provider: "google",
+    token: idToken,
+    ...(accessToken ? { access_token: accessToken } : {}),
+  });
+  if (error) throw error;
+
+  const { data: after, error: afterError } = await sb.auth.getSession();
+  if (afterError) throw afterError;
+  if (after.session?.user?.id !== currentUserId) {
+    throw new Error("Аккаунт изменился во время привязки. Войдите через Telegram и проверьте профиль.");
+  }
+  return data;
+}
+
 
 export async function login() {
   const tg = window.Telegram?.WebApp;
@@ -20,6 +58,40 @@ export async function login() {
   if (error) throw error;
   return d;
 }
+
+// iOS: короткоживущий Telegram challenge. Сам challenge остаётся только в памяти экрана входа.
+async function iosTelegramAction(action, challenge) {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/ios-telegram-link`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    },
+    body: JSON.stringify(challenge ? { action, challenge } : { action }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error || "ios_telegram_request_failed");
+    error.code = data.error || "ios_telegram_request_failed";
+    throw error;
+  }
+  return data;
+}
+
+export const iosTelegramAuth = {
+  createRequest: () => iosTelegramAction("create_request"),
+  pollRequest: (challenge) => iosTelegramAction("poll_request", challenge),
+  completeRequest: async (challenge) => {
+    const data = await iosTelegramAction("complete_request", challenge);
+    const { error } = await sb.auth.setSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+    });
+    if (error) throw error;
+    return data;
+  },
+};
 
 // Понятные сообщения для ошибок сервера
 const ERR = {

@@ -1,0 +1,54 @@
+name: iOS Device Build (unsigned)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'web/src/api.js'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/build-mobile.mjs'
+      - 'scripts/configure-ios-google.py'
+      - '.github/workflows/ios-device.yml'
+
+jobs:
+  build-ios-device:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Prepare game bundle
+        run: npm run build:mobile
+      - name: Generate Capacitor iOS project
+        run: npx cap add ios
+      - name: Sync iOS project
+        run: npx cap sync ios
+      - name: Configure Google Sign-In callback URL
+        run: python3 scripts/configure-ios-google.py
+      - name: Build for physical iPhone (unsigned)
+        run: >-
+          xcodebuild
+          -project ios/App/App.xcodeproj
+          -scheme App
+          -sdk iphoneos
+          -configuration Release
+          -destination 'generic/platform=iOS'
+          -derivedDataPath ios/App/build
+          CODE_SIGNING_ALLOWED=NO
+          build
+      - name: Package unsigned IPA for LCSign
+        run: |
+          mkdir -p Payload
+          cp -R ios/App/build/Build/Products/Release-iphoneos/App.app Payload/App.app
+          /usr/bin/zip -qry rayon-za-rubl-unsigned.ipa Payload
+      - name: Upload unsigned IPA for LCSign
+        uses: actions/upload-artifact@v4
+        with:
+          name: rayon-za-rubl-ipa-for-lcsign
+          path: rayon-za-rubl-unsigned.ipa
+          if-no-files-found: error

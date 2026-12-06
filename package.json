@@ -2,15 +2,18 @@
   "name": "rayon-za-rubl",
   "version": "1.0.0",
   "private": true,
-  "description": "Android wrapper build for the Rayon za rubl Telegram Mini App",
+  "description": "Android and iOS wrapper build for the Rayon za rubl Telegram Mini App",
   "scripts": {
     "build:mobile": "node scripts/build-mobile.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",
-    "@capacitor/core": "8.6.0"
+    "@capacitor/core": "8.6.0",
+    "@capacitor/ios": "8.6.0",
+    "@capgo/capacitor-social-login": "8.7.13"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.0"
+    "@capacitor/cli": "8.6.0",
+    "esbuild": "0.25.12"
   }
 }
