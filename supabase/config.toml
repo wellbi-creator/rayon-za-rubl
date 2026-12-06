@@ -17,3 +17,7 @@ verify_jwt = false
 
 [functions.ios-telegram-link]
 verify_jwt = false
+
+[functions.telegram-stars-invoice]
+# The handler validates the caller's Supabase access token itself.
+verify_jwt = false

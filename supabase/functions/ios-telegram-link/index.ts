@@ -355,6 +355,64 @@ async function handleCallback(update: any) {
   });
 }
 
+async function handlePreCheckout(update: any) {
+  const query = update?.pre_checkout_query;
+  if (!query?.id) return;
+  const fromId = telegramId(query.from?.id);
+  const payload = typeof query.invoice_payload === "string" ? query.invoice_payload : "";
+  const errorMessage = "Счёт недействителен. Открой магазин и создай новый счёт.";
+  let ok = false;
+  try {
+    if (fromId && payload && query.currency === "XTR" && Number.isSafeInteger(query.total_amount)) {
+      const admin = adminClient();
+      const { data: order, error: orderError } = await admin.from("stars_orders")
+        .select("user_id,stars_price,status,expires_at,product_type,item_key").eq("invoice_payload", payload).maybeSingle();
+      if (!orderError && order && order.status === "pending" &&
+          new Date(order.expires_at).getTime() > Date.now() &&
+          Number(order.stars_price) === Number(query.total_amount)) {
+        const { data: profile, error: profileError } = await admin.from("profiles")
+          .select("id").eq("tg_id", fromId).maybeSingle();
+        ok = !profileError && profile?.id === order.user_id;
+        if (ok && (order.product_type === "avatar" || order.product_type === "frame")) {
+          const { data: owned, error: ownedError } = await admin.from("player_unlocks")
+            .select("id").eq("user_id", order.user_id).eq("kind", order.product_type)
+            .eq("ref", order.item_key).is("consumed_at", null).limit(1);
+          if (ownedError || (owned && owned.length > 0)) ok = false;
+        }
+      }
+    }
+    await telegramApi("answerPreCheckoutQuery", {
+      pre_checkout_query_id: query.id,
+      ok,
+      ...(ok ? {} : { error_message: errorMessage }),
+    });
+  } catch {
+    await telegramApi("answerPreCheckoutQuery", {
+      pre_checkout_query_id: query.id,
+      ok: false,
+      error_message: errorMessage,
+    });
+  }
+}
+
+async function handleSuccessfulPayment(update: any) {
+  const message = update?.message;
+  const payment = message?.successful_payment;
+  const tgId = telegramId(message?.from?.id);
+  const chatId = telegramId(message?.chat?.id);
+  if (!payment || !tgId || !chatId) throw new Error("invalid_successful_payment_update");
+  const admin = adminClient();
+  const { data, error } = await admin.rpc("fulfill_stars_order", {
+    p_invoice_payload: String(payment.invoice_payload ?? ""),
+    p_telegram_user_id: tgId,
+    p_currency: String(payment.currency ?? ""),
+    p_total_amount: Number(payment.total_amount),
+    p_charge_id: String(payment.telegram_payment_charge_id ?? ""),
+  });
+  if (error || !data?.ok) throw new Error("stars_fulfillment_failed");
+  await sendText(chatId, "⭐ Оплата подтверждена! Предмет добавлен в твой игровой аккаунт. Вернись в «Район за рубль» и обнови магазин.");
+}
+
 async function handleWebhook(req: Request, update: any) {
   const supplied = req.headers.get("x-telegram-bot-api-secret-token") ?? "";
   if (!WEBHOOK_SECRET || !safeEqual(supplied, WEBHOOK_SECRET)) {
@@ -365,7 +423,9 @@ async function handleWebhook(req: Request, update: any) {
   }
 
   try {
-    if (update?.message) await handleStart(update);
+    if (update?.pre_checkout_query) await handlePreCheckout(update);
+    else if (update?.message?.successful_payment) await handleSuccessfulPayment(update);
+    else if (update?.message) await handleStart(update);
     else if (update?.callback_query) await handleCallback(update);
     return new Response("ok", { status: 200 });
   } catch {
