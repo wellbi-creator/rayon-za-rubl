@@ -216,7 +216,7 @@ nav button.hl{animation:pl 1s infinite;background:#4a3f6b;color:#fff}@keyframes 
   <div class="toast" id="toast"></div>
   <div class="sheet" id="pf"></div><div class="sheet" id="av"></div><div class="modal" id="avm"></div><input type="file" id="avf" accept="image/jpeg,image/png,image/webp" style="display:none"><div class="sheet" id="ac"></div><div class="sheet" id="dl"></div><div class="sheet" id="rp"></div><div class="modal" id="lvm"></div><div class="phone" id="ph"></div><div id="tut" style="display:none"></div><div class="sheet" id="gd"></div><div class="sheet" id="cs"></div><div class="modal" id="evm"></div><div class="sheet" id="bz"></div><div class="sheet" id="mg"></div><div class="sheet" id="race"></div><div class="sheet" id="ds"></div><div class="sheet" id="hd"></div><div class="modal" id="modal"><div class="box"><h2 style="margin:0 0 6px">Настройки</h2>
    <label>Звук <input type="checkbox" id="s_snd"></label><label>Музыка <input type="checkbox" id="s_mus"></label><label>Вибрация <input type="checkbox" id="s_vib"></label><label>Погодные анимации <input type="checkbox" id="s_fx"></label><label>Сезон (предпросмотр) <select id="s_se"><option value="">Авто</option><option value="spring">Весна</option><option value="summer">Лето</option><option value="autumn">Осень</option><option value="winter">Зима</option></select></label>
-   <details><summary>Помощь</summary>Ремонт запускается в «Тетрадке», инструменты ускоряют работы, награды — в «Заданиях». Отремонтированные дома заселяются и приносят аренду.</details><details><summary>Об игре</summary>«Район за рубль» — экономический симулятор. Все рубли игровые, реальных платежей нет. Версия превью.</details><details><summary>Политика конфиденциальности</summary>Сейчас прогресс хранится только в вашем браузере. Личные данные не собираются и никуда не отправляются.</details><div id="googleLinkWrap" style="display:none;margin:10px 0;padding:10px;border-radius:12px;background:#44375a"><b>🔐 Привязка Google</b><div id="googleLinkStatus" style="font-size:12px;margin:6px 0;color:var(--mut)">Google не привязан</div><button class="btn sm" id="googleLinkBtn" style="width:100%">Привязать Google</button></div><div id="appleLinkWrap" style="display:none;margin:10px 0;padding:10px;border-radius:12px;background:#44375a"><b> Apple ID</b><div id="appleLinkStatus" style="font-size:12px;margin:6px 0;color:var(--mut)">Apple не привязан</div><button class="btn sm" id="appleLinkBtn" style="width:100%">Привязать Apple ID</button></div><button class="btn sm" id="s_tut">Перезапустить обучение</button><button class="btn sm" id="s_rst" style="margin-bottom:10px">Сбросить весь прогресс</button>
+   <details><summary>Помощь</summary>Ремонт запускается в «Тетрадке», инструменты ускоряют работы, награды — в «Заданиях». Отремонтированные дома заселяются и приносят аренду.</details><details><summary>Об игре</summary>«Район за рубль» — экономический симулятор. Все рубли игровые, реальных платежей нет. Версия превью.</details><details><summary>Политика конфиденциальности</summary>Сейчас прогресс хранится только в вашем браузере. Личные данные не собираются и никуда не отправляются.</details><div id="googleLinkWrap" style="display:none;margin:10px 0;padding:10px;border-radius:12px;background:#44375a"><b>🔐 Привязка Google</b><div id="googleLinkStatus" style="font-size:12px;margin:6px 0;color:var(--mut)">Google не привязан</div><button class="btn sm" id="googleLinkBtn" style="width:100%">Привязать Google</button></div><button class="btn sm" id="s_tut">Перезапустить обучение</button><button class="btn sm" id="s_rst" style="margin-bottom:10px">Сбросить весь прогресс</button>
    <button class="btn" style="width:100%" id="close">Закрыть</button></div></div>
  </main>
  <nav id="nav">
@@ -543,34 +543,6 @@ function setupGoogleLinkUI(){
  };
 }
 
-function setupAppleLinkUI(){
- var wrap=el("appleLinkWrap"),btn=el("appleLinkBtn"),status=el("appleLinkStatus");
- if(!wrap||!btn||!status)return;
- wrap.style.display=isIOSNative()?"block":"none";
- if(!isIOSNative())return;
- if(!authModule){status.textContent="Подключаем аккаунт…";btn.disabled=true;return}
- authModule.sb.auth.getUser().then(function(r){
-  var linked=(r.data.user&&r.data.user.identities||[]).some(function(i){return i.provider==="apple"});
-  status.textContent=linked?"🟢 Apple ID уже привязан к этому аккаунту":"Apple ID не привязан";
-  btn.textContent=linked?"Apple ID привязан":"Привязать Apple ID";
-  btn.disabled=linked;
- }).catch(function(){status.textContent="Не удалось проверить привязку";btn.disabled=false});
- btn.onclick=async function(){
-  if(!authModule||btn.disabled)return;
-  btn.disabled=true;btn.textContent="Открываем Apple…";status.textContent="Подтверди вход в системном окне Apple";
-  try{
-   await authModule.linkAppleToCurrentAccount();
-   status.textContent="🟢 Apple ID успешно привязан к игровому аккаунту";
-   btn.textContent="Apple ID привязан";
-   toast("Apple ID привязан к текущему аккаунту");
-  }catch(e){
-   status.textContent=e.message||"Не удалось привязать Apple ID";
-   btn.textContent="Повторить привязку";btn.disabled=false;
-  }
- };
-}
-
-setupAppleLinkUI();
 setupGoogleLinkUI();
 el("s_tut").onclick=function(){S.tut=0;save();el("modal").classList.remove("on");go(0);tut()};
 var TS=[{t:"Привет, хозяин! Ты купил весь этот район за 1 ₽, а на счету у тебя 1 000 000 ₽. Первым делом — мой дом, самый старый.",b:"Дальше"},
@@ -1444,9 +1416,9 @@ function iosLoginGate(mod){
   var old=el("iosAuthGate");if(old)old.remove();
   var gate=document.createElement("div");gate.id="iosAuthGate";
   gate.style.cssText="position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(155deg,#302442,#17131f);color:#f4ead8;font-family:-apple-system,Segoe UI,Roboto,sans-serif";
-  gate.innerHTML="<div style='width:100%;max-width:390px;padding:24px 20px;border-radius:24px;background:linear-gradient(#4a3d63,#30263f);border:1px solid #6a5a88;box-shadow:0 12px 35px #0008;text-align:center'><div style='font-size:54px'>🏘️</div><div style='font-size:25px;font-weight:900;margin:5px 0'>Район за рубль</div><div style='font-size:14px;color:#cbbfe0;line-height:1.45;margin:8px 0 18px'>Войди через Telegram или Apple ID. Если Apple ID ещё не использовался, будет создан новый игровой аккаунт.</div><button id='iosStartLogin' style='width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(#ffd45a,#f39a1f);color:#3a2200;font-size:15px;font-weight:900'>Продолжить через Telegram</button><button id='iosAppleLogin' style='width:100%;border:1px solid #ffffff44;border-radius:14px;padding:14px;margin-top:10px;background:#111;color:#fff;font-size:15px;font-weight:800'> Продолжить через Apple</button><a id='iosOpenTelegram' href='#' target='_blank' rel='noopener noreferrer' style='display:none;box-sizing:border-box;width:100%;margin-top:10px;border-radius:14px;padding:13px;background:#279bd7;color:#fff;text-decoration:none;font-size:14px;font-weight:800'>Открыть Telegram</a><div id='iosAuthStatus' style='min-height:42px;margin:12px 0 4px;color:#cbbfe0;font-size:13px;line-height:1.45'>Нажми кнопку, чтобы создать защищённый запрос на вход.</div><div id='iosIdentity' style='display:none;margin:8px 0;padding:12px;border-radius:12px;background:#ffffff12;font-size:14px'></div><button id='iosConfirmLogin' style='display:none;width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(#ffd45a,#f39a1f);color:#3a2200;font-size:15px;font-weight:900'>Это мой аккаунт — продолжить</button><div style='font-size:11px;color:#a99bbf;line-height:1.45;margin-top:14px'>Ссылка действует 5 минут. Сначала подтверди вход в боте, затем проверь аккаунт здесь.</div></div>";
+  gate.innerHTML="<div style='width:100%;max-width:390px;padding:24px 20px;border-radius:24px;background:linear-gradient(#4a3d63,#30263f);border:1px solid #6a5a88;box-shadow:0 12px 35px #0008;text-align:center'><div style='font-size:54px'>🏘️</div><div style='font-size:25px;font-weight:900;margin:5px 0'>Район за рубль</div><div style='font-size:14px;color:#cbbfe0;line-height:1.45;margin:8px 0 18px'>Войди через Telegram. Привязка дополнительных способов входа появится после их активации.</div><button id='iosStartLogin' style='width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(#ffd45a,#f39a1f);color:#3a2200;font-size:15px;font-weight:900'>Продолжить через Telegram</button><a id='iosOpenTelegram' href='#' target='_blank' rel='noopener noreferrer' style='display:none;box-sizing:border-box;width:100%;margin-top:10px;border-radius:14px;padding:13px;background:#279bd7;color:#fff;text-decoration:none;font-size:14px;font-weight:800'>Открыть Telegram</a><div id='iosAuthStatus' style='min-height:42px;margin:12px 0 4px;color:#cbbfe0;font-size:13px;line-height:1.45'>Нажми кнопку, чтобы создать защищённый запрос на вход.</div><div id='iosIdentity' style='display:none;margin:8px 0;padding:12px;border-radius:12px;background:#ffffff12;font-size:14px'></div><button id='iosConfirmLogin' style='display:none;width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(#ffd45a,#f39a1f);color:#3a2200;font-size:15px;font-weight:900'>Это мой аккаунт — продолжить</button><div style='font-size:11px;color:#a99bbf;line-height:1.45;margin-top:14px'>Ссылка действует 5 минут. Сначала подтверди вход в боте, затем проверь аккаунт здесь.</div></div>";
   document.body.appendChild(gate);
-  var start=el("iosStartLogin"),open=el("iosOpenTelegram"),status=el("iosAuthStatus"),identity=el("iosIdentity"),confirm=el("iosConfirmLogin");var appleButton=el("iosAppleLogin");appleButton.onclick=async function(){appleButton.disabled=true;appleButton.textContent="Проверяем Apple ID…";status.textContent="Подтверди вход в системном окне Apple";try{await mod.loginWithApple();gate.remove();resolve()}catch(error){status.textContent=error.message||"Не удалось войти через Apple ID";appleButton.disabled=false;appleButton.textContent=" Повторить вход через Apple"}};
+  var start=el("iosStartLogin"),open=el("iosOpenTelegram"),status=el("iosAuthStatus"),identity=el("iosIdentity"),confirm=el("iosConfirmLogin")
   var challenge=null,finished=false,pollTimer=null;
   function clearPoll(){if(pollTimer){clearTimeout(pollTimer);pollTimer=null}}
   function restart(message){clearPoll();challenge=null;open.style.display="none";identity.style.display="none";confirm.style.display="none";start.style.display="block";start.disabled=false;start.textContent="Создать новую ссылку";status.textContent=message}
@@ -1490,7 +1462,7 @@ async function socialConnect(){
   tasks();
   var eventStatus=await gameClient.getRandomEvent(wxcur,season()==="winter");if(eventStatus&&eventStatus.available&&eventStatus.event_id){S.ev={id:eventStatus.event_id,i:Number(eventStatus.event_key)};evShow()}var mgStatus=await gameClient.minigameStatus();S.mgc=Number(mgStatus.games_played||0);if(S.db)S.db.mg=Number(mgStatus.daily_base||0);S.mg={};Object.keys(mgStatus.games||{}).forEach(function(k){S.mg[k]=new Date(mgStatus.games[k]).getTime()});
   var earnedAchievements=await gameClient.myAchievements();S.ach={};(earnedAchievements||[]).forEach(function(a){S.ach[a.achievement_id]=a.earned_at});S.sh=await gameClient.myAchievementShelf();render();setTimeout(acCheck,0);
-  var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";setupGoogleLinkUI();setupAppleLinkUI();await syncOnlineProfile();avCheck();if(socialView==="leaderboard")socLeaderboard(lastSocialMetric);else if(socialView==="visitors")socVisitors();else if(socialView==="ratings")socMyRatings();else if(socialView==="collections")collOpen("all");
+  var st=el("socstatus");if(st)st.textContent="🟢 Подключено · прогресс с сервера";setupGoogleLinkUI();await syncOnlineProfile();avCheck();if(socialView==="leaderboard")socLeaderboard(lastSocialMetric);else if(socialView==="visitors")socVisitors();else if(socialView==="ratings")socMyRatings();else if(socialView==="collections")collOpen("all");
  }catch(e){socialError=e.message||"Ошибка входа";var st=el("socstatus");if(st)st.textContent="⚠ "+socialError;console.warn("Social connection:",e);
   var b=el("socbox");if(b)b.innerHTML="<b>👥 Посетители</b><br><small>Открой игру через Telegram для подключения. "+esc(e.message||"Ошибка входа")+"</small>";}
 }
