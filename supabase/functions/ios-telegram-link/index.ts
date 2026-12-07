@@ -373,7 +373,8 @@ async function handlePreCheckout(update: any) {
         const { data: profile, error: profileError } = await admin.from("profiles")
           .select("id").eq("tg_id", fromId).maybeSingle();
         ok = !profileError && profile?.id === order.user_id;
-        if (ok && order.product_type === "currency" && (!Number.isSafeInteger(Number(order.currency_amount)) || Number(order.currency_amount) <= 0)) ok = false;\n        if (ok && (order.product_type === "avatar" || order.product_type === "frame")) {
+        if (ok && order.product_type === "currency" && (!Number.isSafeInteger(Number(order.currency_amount)) || Number(order.currency_amount) <= 0)) ok = false;
+        if (ok && (order.product_type === "avatar" || order.product_type === "frame")) {
           const { data: owned, error: ownedError } = await admin.from("player_unlocks")
             .select("id").eq("user_id", order.user_id).eq("kind", order.product_type)
             .eq("ref", order.item_key).is("consumed_at", null).limit(1);
