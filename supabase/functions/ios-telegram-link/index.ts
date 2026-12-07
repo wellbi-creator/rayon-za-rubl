@@ -411,7 +411,10 @@ async function handleSuccessfulPayment(update: any) {
     p_charge_id: String(payment.telegram_payment_charge_id ?? ""),
   });
   if (error || !data?.ok) throw new Error("stars_fulfillment_failed");
-  const reward = Number(data.currency_amount || 0);\n  await sendText(chatId, reward > 0\n    ? `⭐ Оплата подтверждена! На баланс «Района за рубль» начислено ${reward.toLocaleString("ru-RU")} ₽. Вернись в игру и обнови баланс.`\n    : "⭐ Оплата подтверждена! Предмет добавлен в твой игровой аккаунт. Вернись в «Район за рубль» и обнови магазин.");
+  const reward = Number(data.currency_amount || 0);
+  await sendText(chatId, reward > 0
+    ? `⭐ Оплата подтверждена! На баланс «Района за рубль» начислено ${reward.toLocaleString("ru-RU")} ₽. Вернись в игру и обнови баланс.`
+    : "⭐ Оплата подтверждена! Предмет добавлен в твой игровой аккаунт. Вернись в «Район за рубль» и обнови магазин.");
 }
 
 
