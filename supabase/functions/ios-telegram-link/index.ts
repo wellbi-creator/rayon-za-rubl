@@ -366,14 +366,14 @@ async function handlePreCheckout(update: any) {
     if (fromId && payload && query.currency === "XTR" && Number.isSafeInteger(query.total_amount)) {
       const admin = adminClient();
       const { data: order, error: orderError } = await admin.from("stars_orders")
-        .select("user_id,stars_price,status,expires_at,product_type,item_key").eq("invoice_payload", payload).maybeSingle();
+        .select("user_id,stars_price,status,expires_at,product_type,item_key,currency_amount").eq("invoice_payload", payload).maybeSingle();
       if (!orderError && order && order.status === "pending" &&
           new Date(order.expires_at).getTime() > Date.now() &&
           Number(order.stars_price) === Number(query.total_amount)) {
         const { data: profile, error: profileError } = await admin.from("profiles")
           .select("id").eq("tg_id", fromId).maybeSingle();
         ok = !profileError && profile?.id === order.user_id;
-        if (ok && (order.product_type === "avatar" || order.product_type === "frame")) {
+        if (ok && order.product_type === "currency" && (!Number.isSafeInteger(Number(order.currency_amount)) || Number(order.currency_amount) <= 0)) ok = false;\n        if (ok && (order.product_type === "avatar" || order.product_type === "frame")) {
           const { data: owned, error: ownedError } = await admin.from("player_unlocks")
             .select("id").eq("user_id", order.user_id).eq("kind", order.product_type)
             .eq("ref", order.item_key).is("consumed_at", null).limit(1);
@@ -410,7 +410,7 @@ async function handleSuccessfulPayment(update: any) {
     p_charge_id: String(payment.telegram_payment_charge_id ?? ""),
   });
   if (error || !data?.ok) throw new Error("stars_fulfillment_failed");
-  await sendText(chatId, "⭐ Оплата подтверждена! Предмет добавлен в твой игровой аккаунт. Вернись в «Район за рубль» и обнови магазин.");
+  const reward = Number(data.currency_amount || 0);\n  await sendText(chatId, reward > 0\n    ? `⭐ Оплата подтверждена! На баланс «Района за рубль» начислено ${reward.toLocaleString("ru-RU")} ₽. Вернись в игру и обнови баланс.`\n    : "⭐ Оплата подтверждена! Предмет добавлен в твой игровой аккаунт. Вернись в «Район за рубль» и обнови магазин.");
 }
 
 
