@@ -8,6 +8,7 @@ export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persis
  
 // Native iOS Google linking: only attach Google to the already authenticated game account.
 const GOOGLE_IOS_CLIENT_ID = "340708814347-j29gquqjsgu1jah4ksmekdgbpm8ahj55.apps.googleusercontent.com";
+const GOOGLE_WEB_CLIENT_ID = "1091709449433-a6pjl0j5kccbjgq0nas7idds251mvo3h.apps.googleusercontent.com";
 let nativeSocialLoginReady = null;
 
 export async function initializeNativeSocialLogin() {
@@ -15,6 +16,7 @@ export async function initializeNativeSocialLogin() {
     nativeSocialLoginReady = SocialLogin.initialize({
       google: {
         iOSClientId: GOOGLE_IOS_CLIENT_ID,
+        webClientId: GOOGLE_WEB_CLIENT_ID,
         mode: "online",
       },
     }).catch((error) => {
@@ -31,7 +33,7 @@ export async function signInWithGoogle() {
   await initializeNativeSocialLogin();
   const response = await SocialLogin.login({
     provider: "google",
-    options: { scopes: ["email", "profile"] },
+    options: {},
   });
   const result = response?.result || {};
   const idToken = result.idToken;
@@ -57,7 +59,7 @@ export async function linkGoogleToCurrentAccount() {
 
   const response = await SocialLogin.login({
     provider: "google",
-    options: { scopes: ["email", "profile"] },
+    options: {},
   });
   const result = response?.result || {};
   const idToken = result.idToken;
