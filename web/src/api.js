@@ -33,7 +33,7 @@ export async function signInWithGoogle() {
   await initializeNativeSocialLogin();
   const response = await SocialLogin.login({
     provider: "google",
-    options: { scopes: ["email", "profile"] },
+    options: {},
   });
   const result = response?.result || {};
   const idToken = result.idToken;
@@ -59,7 +59,7 @@ export async function linkGoogleToCurrentAccount() {
 
   const response = await SocialLogin.login({
     provider: "google",
-    options: { scopes: ["email", "profile"] },
+    options: {},
   });
   const result = response?.result || {};
   const idToken = result.idToken;
