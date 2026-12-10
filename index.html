@@ -41,10 +41,10 @@ h2{margin:6px 14px 2px;font-size:20px}.sub{margin:0 14px 8px;color:var(--mut);fo
 .hc.story{outline:2px solid var(--acc)}
 .art{height:46%;min-height:150px;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .art svg{width:100%;height:100%;display:block}
-.art-progress{position:absolute;left:12px;right:12px;bottom:10px;padding:8px 10px 9px;border:1px solid #ffffff45;border-radius:12px;background:linear-gradient(110deg,#171923d9,#252334c9);box-shadow:0 4px 14px #0005;backdrop-filter:blur(8px);color:#fff;display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.02em}
-.art-progress b{font-size:15px;color:#ffe08a;font-variant-numeric:tabular-nums}
-.art-progress i{grid-column:1/3;height:5px;border-radius:9px;background:#ffffff35;overflow:hidden}
-.art-progress i em{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f1b84d,#ffe9a2);box-shadow:0 0 8px #ffd36b80}
+.art-scene{position:absolute;inset:0;overflow:hidden}
+.art-scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.art-scene .art-blur{filter:blur(10px) brightness(.72) saturate(.78);transform:scale(1.04);transform-origin:center;clip-path:inset(var(--reveal,0%) 0 0 0);transition:clip-path .8s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){.art-scene .art-blur{transition:none}}
 .hb{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
 .hb h3{margin:0;font-size:18px}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:#443d52;margin-right:4px}
@@ -356,7 +356,7 @@ var BG={zina:"#f2c99a",old:"#a9a39a",std:"#a8c4d8",adv:"#dff3f2"};
 function render(){el("bal").textContent=fmt(S.bal);var r=el("rail");r.innerHTML="";
 H.forEach(function(h){if(h.g||(h.is_active===false&&!S.owned[h.id]))return;var own=S.owned[h.id],c=document.createElement("div");c.className="hc"+(h.story?" story":"");
 var st=own?(h.id==="zina"?h.st:"Куплен · требует ремонта"):h.st;
-c.innerHTML='<div class="art" style="background:'+BG[h.id]+'">'+A[h.id]+'<div class="art-progress"><span>ГОТОВНОСТЬ ДОМА</span><b>'+h.pr+'%</b><i><em style="width:'+h.pr+'%"></em></i></div></div><div class="hb"><h3>'+h.name+'</h3><div><span class="tag'+(h.story?" s":"")+'">'+(h.story?"★ Сюжет":h.type)+'</span><span class="tag">'+st+'</span></div><div class="row"><span>Готовность</span><b>'+h.pr+'%</b></div><div class="bar"><i style="width:'+h.pr+'%"></i></div><div class="row"><span>Выполнено: '+h.done+'</span><span>Осталось: '+h.left+'</span></div>'+
+c.innerHTML='<div class="art" style="background:'+BG[h.id]+'"><div class="art-scene" style="--reveal:'+h.pr+'%"><div class="art-clear">'+A[h.id]+'</div><div class="art-blur" aria-hidden="true">'+A[h.id]+'</div></div></div><div class="hb"><h3>'+h.name+'</h3><div><span class="tag'+(h.story?" s":"")+'">'+(h.story?"★ Сюжет":h.type)+'</span><span class="tag">'+st+'</span></div><div class="row"><span>Готовность</span><b>'+h.pr+'%</b></div><div class="bar"><i style="width:'+h.pr+'%"></i></div><div class="row"><span>Выполнено: '+h.done+'</span><span>Осталось: '+h.left+'</span></div>'+
 (h.story?'<button class="btn" disabled>Получен по сюжету</button>':own?'<button class="btn" disabled>В вашей коллекции</button>':'<div class="row"><span>Цена</span><b style="color:#f4ead8">'+fmt(h.price)+' ₽</b></div><button class="btn" '+(S.bal<h.price?"disabled":"")+' data-b="'+h.id+'">'+(S.bal<h.price?"Не хватает денег":"Купить")+'</button>')+'</div>';
 c.querySelector(".art").onclick=function(){hd(h.id)};c.querySelector("h3").onclick=function(){hd(h.id)};r.appendChild(c)});
 r.querySelectorAll("[data-b]").forEach(function(b){b.onclick=async function(){var h=H.filter(function(x){return x.id===b.dataset.b})[0];if(S.owned[h.id]||S.bal<h.price)return;if(!gameClient){toast("Подключитесь к серверу: офлайн-покупки отключены");return}if(socialClient){b.disabled=true;try{await gameClient.buyProperty(h.id);applyServerBootstrap(await gameClient.bootstrap());toast("Куплено на сервере: "+h.name);el("ev").textContent="📜 Куплен "+h.name+" за "+fmt(h.price)+" ₽";}catch(e){toast(e.message||"Сервер отклонил покупку");b.disabled=false}return}toast("Покупка доступна только через сервер");}})}
@@ -411,7 +411,7 @@ var W=[
 var cur="zina";
 function fm(s){s=Math.max(0,Math.ceil(s));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return(h?h+":"+("0"+m).slice(-2):m)+":"+("0"+c).slice(-2)}
 function wst(w){if(!S.owned[w.h])return"notowned";if(S.done[w.id])return"done";if(S.rep[w.id])return"go";if(w.r&&!S.done[w.r])return"lock";if(!tl(w))return"tool";return S.bal<w.c?"poor":"ok"}
-function sync(){H.forEach(function(h){var ws=W.filter(function(w){return w.h===h.id}),d=ws.filter(function(w){return S.done[w.id]}).length;h.done=d;h.left=ws.length-d;h.pr=Math.round(d/ws.length*100)})}
+function sync(){H.forEach(function(h){var ws=W.filter(function(w){return w.h===h.id}),d=ws.filter(function(w){return S.done[w.id]}).length;h.done=d;h.left=ws.length-d;h.pr=ws.length?Math.round(d/ws.length*100):0})}
 var _r=render;render=function(){sync();_r();el("lvl").textContent=Math.floor(S.xp/100)+1;el("xpt").textContent=(S.xp%100)+"/100";document.querySelector(".xp i").style.width=(S.xp%100)+"%";var rp=H.filter(function(h){return h.pr===100}).length;var n=Object.keys(S.rep).length;var ps=document.querySelectorAll(".info .pill");ps[0].textContent="🏘 Репутация: "+repv(rp);ps[1].textContent="🏠 Восстановлено: "+rp+"/"+Object.keys(S.owned).length;ps[2].textContent="🔧 Ремонтов: "+n;nb();shop();tasks();if(hdid)hd(hdid);if(dso)ds();if(bzo)bzr();dec();tchk()};
 function nb(){if(!S.owned[cur]){var firstOwned=H.filter(function(h){return S.owned[h.id]})[0];if(firstOwned)cur=firstOwned.id}var ch=el("chips");ch.innerHTML="";H.forEach(function(h){if(!S.owned[h.id])return;var b=document.createElement("button");b.className="chip"+(h.id===cur?" on":"");b.textContent=h.name;b.onclick=function(){cur=h.id;nb()};ch.appendChild(b)});
 var hh=H.filter(function(h){return h.id===cur})[0];el("nbt").textContent=hh.name+" · "+hh.done+" из "+(hh.done+hh.left)+" работ";el("nbp").textContent=hh.pr+"%";el("nbb").style.width=hh.pr+"%";
