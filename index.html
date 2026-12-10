@@ -739,9 +739,81 @@ var GT={n:1,u:2,a:3},GN={n:"Обычный гараж",u:"Улучшенный �
 var GWT=[["trash","Убрать мусор","Двадцать лет хлама.",1500,3,"🧹 Уборка",8,0],["gate","Починить ворота","Заедают и скрипят.",6000,8,"🔨 Молоток",15,"trash"],["lock","Заменить замок","Старый давно ржавый.",3000,5,"🪛 Отвёртка",10,"trash"],["paint","Покрасить стены","Облупилась краска.",5000,10,"🎨 Валик",15,"gate"],["elec","Провести электричество","Чтобы было где подзарядиться.",12000,15,"⚡ Набор электрика",30,"lock"],["light","Установить освещение","Лампы под потолком.",8000,10,"⚡ Набор электрика",25,"elec"],["floor","Забетонировать пол","Пол в трещинах.",15000,25,"🛠 Строит. набор",35,"paint"],["roof","Восстановить крышу","Течёт при дожде.",20000,30,"🔨 Перфоратор",40,"gate"],["sec","Установить систему безопасности","Камеры и сигнализация.",30000,20,"⚡ Набор электрика",50,"light"]];
 var GSET={n:["trash","gate","lock","paint"],u:["trash","gate","lock","paint","elec","light","roof"],a:["trash","gate","lock","paint","elec","light","floor","roof","sec"]},GK={n:1,u:2,a:3.5};
 H.filter(function(h){return h.g}).forEach(function(h){GWT.filter(function(w){return GSET[h.g].indexOf(w[0])>-1}).forEach(function(w){var k=GK[h.g];W.push({id:h.id+"_"+w[0],h:h.id,n:w[1],d:w[2],c:Math.round(w[3]*k),m:w[4],t:w[5],x:Math.round(w[6]*Math.sqrt(k)),r:w[7]?h.id+"_"+w[7]:undefined})})});
-var GA={n:'<svg viewBox="0 0 300 160"><rect y="132" width="300" height="28" fill="#7c7a72"/><path d="M62 56 L238 56 L246 48 L54 48Z" fill="#8a4b2b"/><rect x="70" y="56" width="160" height="76" fill="#9aa39a"/><rect x="98" y="72" width="104" height="60" fill="#6f7f78"/><path d="M98 84H202M98 96H202M98 108H202M98 120H202" stroke="#5a6660" stroke-width="2"/><circle cx="186" cy="108" r="3" fill="#ddd"/><rect x="256" y="96" width="3" height="36" fill="#555"/></svg>',
-u:'<svg viewBox="0 0 300 160"><rect y="135" width="300" height="25" fill="#8a8a85"/><rect x="26" y="48" width="248" height="87" fill="#b5654a"/><rect x="20" y="40" width="260" height="10" fill="#7d4a3a"/><rect x="40" y="68" width="100" height="67" fill="#e9e4d6"/><rect x="160" y="68" width="100" height="67" fill="#e9e4d6"/><path d="M40 84H140M40 100H140M40 116H140M160 84H260M160 100H260M160 116H260" stroke="#c9c3b0" stroke-width="2"/><circle cx="150" cy="60" r="6" fill="#ffd76a"/><circle cx="150" cy="60" r="16" fill="#ffd76a" opacity=".25"/></svg>',
-a:'<svg viewBox="0 0 300 160"><rect y="136" width="300" height="24" fill="#6d737a"/><rect x="12" y="40" width="276" height="96" fill="#4a5058"/><rect x="8" y="34" width="284" height="8" fill="#2c3036"/><rect x="22" y="62" width="78" height="74" fill="#2e3a46"/><rect x="111" y="62" width="78" height="74" fill="#2e3a46"/><rect x="200" y="62" width="78" height="74" fill="#2e3a46"/><path d="M22 50H278" stroke="#4de0ff" stroke-width="3"/><path d="M30 80H92M119 80H181M208 80H270M30 98H92M119 98H181M208 98H270" stroke="#6a7c8c" stroke-width="2"/><circle cx="282" cy="46" r="5" fill="#e0554b"/></svg>'};
+var GA={
+n:`<svg viewBox="0 0 600 320" role="img" aria-label="Старый кирпичный гараж" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="gnSky" x2="0" y2="1"><stop stop-color="#91b7c8"/><stop offset="1" stop-color="#e4c9a7"/></linearGradient>
+ <linearGradient id="gnBrick" x2="0" y2="1"><stop stop-color="#a96c50"/><stop offset="1" stop-color="#674638"/></linearGradient>
+ <linearGradient id="gnRoof" x2="0" y2="1"><stop stop-color="#66564b"/><stop offset="1" stop-color="#302f30"/></linearGradient>
+ <linearGradient id="gnDoor" x2="0" y2="1"><stop stop-color="#87938d"/><stop offset="1" stop-color="#424e4c"/></linearGradient>
+ <filter id="gnShadow"><feGaussianBlur stdDeviation="10"/></filter>
+ <pattern id="gnBrickPat" width="46" height="22" patternUnits="userSpaceOnUse"><path d="M0 0H46M0 22H46M23 0V11M0 11H46M0 11V22M46 11V22" stroke="#432f29" stroke-opacity=".3" stroke-width="2"/></pattern>
+</defs>
+<rect width="600" height="320" fill="url(#gnSky)"/><circle cx="500" cy="58" r="31" fill="#fff0c8" opacity=".8"/>
+<path d="M0 222Q120 198 250 222T600 210V320H0Z" fill="#71805c"/><path d="M0 270Q150 250 310 275T600 258V320H0Z" fill="#515c4c"/>
+<ellipse cx="300" cy="278" rx="190" ry="25" fill="#17211e" opacity=".38" filter="url(#gnShadow)"/>
+<path d="M112 115L300 54 488 115V267H112Z" fill="url(#gnBrick)" stroke="#4d3932" stroke-width="6"/><path d="M112 115L300 54 488 115V267H112Z" fill="url(#gnBrickPat)" opacity=".8"/>
+<path d="M92 117L300 42 508 117L493 132 300 67 107 132Z" fill="url(#gnRoof)" stroke="#393330" stroke-width="5"/>
+<path d="M174 143H426V267H174Z" fill="#332f2c" stroke="#d1b99a" stroke-width="8"/>
+<rect x="184" y="151" width="232" height="116" rx="2" fill="url(#gnDoor)" stroke="#b8aa91" stroke-width="3"/>
+<g stroke="#303b39" stroke-width="4" opacity=".85"><path d="M184 169H416M184 188H416M184 207H416M184 226H416M184 245H416"/></g>
+<g stroke="#c6c2b2" stroke-width="1.5" opacity=".55"><path d="M194 152V266M406 152V266"/></g>
+<rect x="294" y="216" width="12" height="7" rx="2" fill="#d7c8a4"/><path d="M285 267V280M315 267V280" stroke="#e0d4bd" stroke-width="4"/>
+<rect x="130" y="154" width="25" height="34" fill="#293d43" stroke="#d0b894" stroke-width="5"/><path d="M142 155V187M131 171H154" stroke="#d0b894" stroke-width="3"/>
+<path d="M448 133V267" stroke="#493a32" stroke-width="5"/><path d="M104 267H496" stroke="#d3b99a" stroke-width="5" opacity=".5"/>
+<path d="M0 296Q130 278 260 296T600 286" stroke="#b4a58c" stroke-width="10" fill="none" opacity=".55"/>
+<g fill="#355b3d"><circle cx="65" cy="206" r="36"/><circle cx="83" cy="184" r="28"/><circle cx="536" cy="211" r="42"/><circle cx="514" cy="184" r="29"/></g><g fill="#59452f"><path d="M62 211V293H74V211Z"/><path d="M531 212V298H543V212Z"/></g>
+<g fill="#d6c9a9"><circle cx="156" cy="291" r="3"/><circle cx="462" cy="292" r="4"/><circle cx="478" cy="283" r="2"/></g>
+</svg>`,
+u:`<svg viewBox="0 0 600 320" role="img" aria-label="Двойной гараж из красного кирпича" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="guSky" x2="0" y2="1"><stop stop-color="#8fc2d8"/><stop offset="1" stop-color="#f0d7b5"/></linearGradient>
+ <linearGradient id="guWall" x2="0" y2="1"><stop stop-color="#c77d5d"/><stop offset="1" stop-color="#854a3d"/></linearGradient>
+ <linearGradient id="guRoof" x2="0" y2="1"><stop stop-color="#60483f"/><stop offset="1" stop-color="#302d30"/></linearGradient>
+ <linearGradient id="guDoor" x2="0" y2="1"><stop stop-color="#e2ded1"/><stop offset="1" stop-color="#8c9895"/></linearGradient>
+ <filter id="guShadow"><feGaussianBlur stdDeviation="11"/></filter>
+ <pattern id="guBrick" width="42" height="20" patternUnits="userSpaceOnUse"><path d="M0 0H42M0 20H42M21 0V10M0 10H42M0 10V20M42 10V20" stroke="#653b32" stroke-opacity=".28" stroke-width="2"/></pattern>
+</defs>
+<rect width="600" height="320" fill="url(#guSky)"/><circle cx="500" cy="58" r="30" fill="#fff0c5" opacity=".8"/>
+<path d="M0 226Q160 198 300 226T600 218V320H0Z" fill="#78905e"/><path d="M0 277H600V320H0Z" fill="#77766b"/>
+<ellipse cx="300" cy="280" rx="230" ry="24" fill="#17211e" opacity=".34" filter="url(#guShadow)"/>
+<path d="M72 105L300 48 528 105V268H72Z" fill="url(#guWall)" stroke="#603b32" stroke-width="6"/><path d="M72 105L300 48 528 105V268H72Z" fill="url(#guBrick)"/>
+<path d="M50 108L300 34 550 108L531 124 300 58 69 124Z" fill="url(#guRoof)" stroke="#3a3030" stroke-width="5"/>
+<path d="M98 140H278V268H98Z" fill="#3c3936" stroke="#e3d2b7" stroke-width="8"/><path d="M322 140H502V268H322Z" fill="#3c3936" stroke="#e3d2b7" stroke-width="8"/>
+<rect x="107" y="149" width="162" height="110" fill="url(#guDoor)" stroke="#737d79" stroke-width="3"/><rect x="331" y="149" width="162" height="110" fill="url(#guDoor)" stroke="#737d79" stroke-width="3"/>
+<g stroke="#6b7774" stroke-width="4"><path d="M107 169H269M107 190H269M107 211H269M107 232H269M107 253H269M331 169H493M331 190H493M331 211H493M331 232H493M331 253H493"/></g>
+<g stroke="#f1e8d8" stroke-width="2" opacity=".55"><path d="M118 150V258M258 150V258M342 150V258M482 150V258"/></g>
+<path d="M284 124H316V139H284Z" fill="#f6d88c"/><circle cx="300" cy="130" r="18" fill="#ffe4a3" opacity=".2"/>
+<rect x="274" y="191" width="52" height="8" rx="3" fill="#8d6048"/><path d="M300 268V282" stroke="#e0d1b9" stroke-width="4"/>
+<path d="M76 269H524" stroke="#d6c5a9" stroke-width="5" opacity=".65"/>
+<path d="M0 294Q150 278 300 294T600 288" stroke="#c2b49b" stroke-width="12" fill="none" opacity=".65"/>
+<g fill="#47714a"><circle cx="35" cy="214" r="30"/><circle cx="48" cy="192" r="25"/><circle cx="565" cy="218" r="36"/><circle cx="548" cy="190" r="27"/></g><g fill="#654b32"><path d="M36 219V294H47V219Z"/><path d="M560 220V298H571V220Z"/></g>
+</svg>`,
+a:`<svg viewBox="0 0 600 320" role="img" aria-label="Современный гаражный комплекс с секционными воротами" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="gaSky" x2="0" y2="1"><stop stop-color="#91b6c8"/><stop offset="1" stop-color="#d8c7b5"/></linearGradient>
+ <linearGradient id="gaWall" x2="0" y2="1"><stop stop-color="#697681"/><stop offset="1" stop-color="#303b47"/></linearGradient>
+ <linearGradient id="gaRoof" x2="0" y2="1"><stop stop-color="#343c46"/><stop offset="1" stop-color="#1e252d"/></linearGradient>
+ <linearGradient id="gaDoor" x2="0" y2="1"><stop stop-color="#536675"/><stop offset="1" stop-color="#1d2b38"/></linearGradient>
+ <linearGradient id="gaGlass" x2="0" y2="1"><stop stop-color="#b9e2e8"/><stop offset="1" stop-color="#477080"/></linearGradient>
+ <filter id="gaShadow"><feGaussianBlur stdDeviation="11"/></filter>
+</defs>
+<rect width="600" height="320" fill="url(#gaSky)"/><path d="M0 232Q130 205 280 230T600 220V320H0Z" fill="#58665f"/><path d="M0 278H600V320H0Z" fill="#555b60"/>
+<ellipse cx="300" cy="281" rx="235" ry="25" fill="#101a22" opacity=".42" filter="url(#gaShadow)"/>
+<path d="M54 91L300 54 546 91V269H54Z" fill="url(#gaWall)" stroke="#202a33" stroke-width="6"/>
+<path d="M38 94L300 39 562 94V108L300 63 38 108Z" fill="url(#gaRoof)" stroke="#20262e" stroke-width="5"/>
+<path d="M75 111H525" stroke="#4de0ff" stroke-width="4" opacity=".9"/><path d="M75 116H525" stroke="#b6f3ff" stroke-width="1" opacity=".65"/>
+<g fill="url(#gaDoor)" stroke="#8999a4" stroke-width="5">
+<rect x="82" y="139" width="126" height="130" rx="3"/><rect x="237" y="139" width="126" height="130" rx="3"/><rect x="392" y="139" width="126" height="130" rx="3"/>
+</g>
+<g stroke="#91a2ae" stroke-width="3" opacity=".75"><path d="M88 163H202M88 187H202M88 211H202M88 235H202M88 259H202M243 163H357M243 187H357M243 211H357M243 235H357M243 259H357M398 163H512M398 187H512M398 211H512M398 235H512M398 259H512"/></g>
+<g fill="url(#gaGlass)" stroke="#a9c1c8" stroke-width="4"><rect x="104" y="119" width="82" height="10"/><rect x="259" y="119" width="82" height="10"/><rect x="414" y="119" width="82" height="10"/></g>
+<path d="M54 269H546" stroke="#8e9ba1" stroke-width="5"/><path d="M300 269V284" stroke="#d9e3e5" stroke-width="4"/>
+<rect x="526" y="133" width="9" height="31" rx="3" fill="#e45d53"/><circle cx="530" cy="128" r="7" fill="#ff7465"/>
+<path d="M0 296H600" stroke="#a5a9a8" stroke-width="3" opacity=".5"/><path d="M50 309H550" stroke="#e5d7b9" stroke-width="3" stroke-dasharray="22 15" opacity=".55"/>
+<g fill="#324e45"><circle cx="22" cy="214" r="26"/><circle cx="580" cy="218" r="30"/></g><g fill="#5b4938"><path d="M20 220V289H28V220Z"/><path d="M578 224V292H586V224Z"/></g>
+</svg>`
+};
 var CT=[["eco","Эконом"],["com","Комфорт"],["biz","Бизнес"],["suv","Внедорожники"],["spo","Спортивные"],["pre","Премиум"]];
 var CARS=[{id:"c1",n:"Муравей Городской",k:"eco",p:45000,hp:68,c:"#e8c547",b:"h"},{id:"c2",n:"Бёрёзка Седан",k:"eco",p:60000,hp:82,c:"#c0392b",b:"s"},{id:"c3",n:"Волна Семейный",k:"com",p:150000,hp:110,c:"#3498db",b:"s"},{id:"c4",n:"Кросс Сити",k:"com",p:210000,hp:135,c:"#16a085",b:"v"},{id:"c5",n:"Император Люкс",k:"biz",p:450000,hp:210,c:"#2c3e50",b:"s"},{id:"c6",n:"Статус Внедорожник",k:"biz",p:520000,hp:240,c:"#34495e",b:"v"},{id:"c7",n:"Тайга Вездеход",k:"suv",p:380000,hp:190,c:"#6b8e23",b:"v"},{id:"c8",n:"Простор 4x4",k:"suv",p:330000,hp:170,c:"#a0522d",b:"v"},{id:"c9",n:"Молния Купе",k:"spo",p:800000,hp:320,c:"#e74c3c",b:"c"},{id:"c10",n:"Ураган Спорт",k:"spo",p:950000,hp:380,c:"#f39c12",b:"c"},{id:"c11",n:"Версаль Люкс",k:"pre",p:1500000,hp:420,c:"#ecf0f1",b:"s"},{id:"c12",n:"Монарх SUV",k:"pre",p:1800000,hp:450,c:"#8e44ad",b:"v"}];
 var CB={h:"M10 50 Q10 38 24 36 L44 22 Q52 18 66 18 L102 18 Q116 18 124 30 L142 36 Q152 40 152 50Z",s:"M6 50 Q6 40 20 38 L42 24 Q50 18 66 18 L104 18 Q118 20 126 32 L146 38 Q156 42 156 50Z",v:"M8 52 Q8 38 20 36 L32 16 L122 16 L136 36 Q154 40 154 52Z",c:"M6 50 Q6 42 22 40 L56 24 Q64 19 80 19 L106 21 Q124 25 132 38 L152 42 Q158 46 156 50Z"};
@@ -1039,14 +1111,14 @@ function cval(c){return Math.round(CAR(c.m).p*(.4+.6*c.cond/100)*.7)}
 function htg(){var t=el("htog");t.innerHTML="";[["🏠 Дома",0],["🚗 Гаражи",1]].forEach(function(p){var b=document.createElement("button");b.className="chip"+(htab===p[1]?" on":"");b.textContent=p[0];b.onclick=function(){htab=p[1];el("rail").scrollLeft=0;render()};t.appendChild(b)});var s=document.createElement("button");s.className="chip";s.textContent="🏬 Автосалон";s.onclick=cs;t.appendChild(s)}
 function grail(){var r=el("rail");r.innerHTML="";H.filter(function(h){return h.g&&(h.is_active!==false||S.owned[h.id])}).forEach(function(h){var own=S.owned[h.id],u=own?used(h.id):0,cp=GT[h.g],c=document.createElement("div"),sl="";c.className="hc";for(var i=0;i<cp;i++)sl+="<span style='font-size:18px'>"+(i<u?"🚗":"▫️")+"</span>";
 var st=own?(h.pr>=100?"Полностью восстановлен":h.pr>0?"Частично восстановлен":"Требует ремонта"):"Доступен для покупки",act=Object.keys(S.rep).filter(function(k){return k.indexOf(h.id+"_")===0}).length;
-c.innerHTML="<div class='art' style='background:#b8c2b4'>"+GA[h.g]+"</div><div class='hb'><h3>"+h.name+"</h3><div><span class='tag'>"+h.type+"</span><span class='tag'>"+st+"</span></div><div class='row'><span>Места: "+u+"/"+cp+"</span><span>"+sl+"</span></div><div class='row'><span>Готовность"+(act?" · ремонтов: "+act:"")+"</span><b>"+h.pr+"%</b></div><div class='bar'><i style='width:"+h.pr+"%'></i></div><div class='row'><span>Выполнено: "+h.done+"</span><span>Осталось: "+h.left+"</span></div>"+(own?"<button class='btn' data-go='"+h.id+"'>Открыть гараж</button>":"<div class='row'><span>Цена</span><b style='color:#f4ead8'>"+fmt(h.price)+" ₽</b></div><button class='btn' data-gb='"+h.id+"' "+(S.bal<h.price?"disabled":"")+">"+(S.bal<h.price?"Не хватает денег":"Купить")+"</button>")+"</div>";
+c.innerHTML="<div class='art' style='background:#b8c2b4'><div class='art-scene' style='--reveal:"+h.pr+"%'><div class='art-clear'>"+GA[h.g]+"</div><div class='art-blur' aria-hidden='true'>"+GA[h.g]+"</div></div></div><div class='hb'><h3>"+h.name+"</h3><div><span class='tag'>"+h.type+"</span><span class='tag'>"+st+"</span></div><div class='row'><span>Места: "+u+"/"+cp+"</span><span>"+sl+"</span></div><div class='row'><span>Готовность"+(act?" · ремонтов: "+act:"")+"</span><b>"+h.pr+"%</b></div><div class='bar'><i style='width:"+h.pr+"%'></i></div><div class='row'><span>Выполнено: "+h.done+"</span><span>Осталось: "+h.left+"</span></div>"+(own?"<button class='btn' data-go='"+h.id+"'>Открыть гараж</button>":"<div class='row'><span>Цена</span><b style='color:#f4ead8'>"+fmt(h.price)+" ₽</b></div><button class='btn' data-gb='"+h.id+"' "+(S.bal<h.price?"disabled":"")+">"+(S.bal<h.price?"Не хватает денег":"Купить")+"</button>")+"</div>";
 c.querySelector(".art").onclick=function(){if(S.owned[h.id])gd(h.id);else toast("Сначала купите этот гараж")};c.querySelector("h3").onclick=function(){if(S.owned[h.id])gd(h.id);else toast("Сначала купите этот гараж")};r.appendChild(c)});
 r.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){gd(b.dataset.go)}});
 r.querySelectorAll("[data-gb]").forEach(function(b){b.onclick=async function(){var h=H.filter(function(x){return x.id===b.dataset.gb})[0];if(S.owned[h.id]||S.bal<h.price)return;if(socialClient){b.disabled=true;try{await gameClient.buyProperty(h.id);S.bal-=h.price;S.owned[h.id]=1;save();toast("Куплено на сервере: "+h.name);render()}catch(e){toast(e.message||"Сервер отклонил покупку");b.disabled=false}return}toast("Покупка доступна только через сервер");}})}
 function gd(id){if(!S.owned[id]){toast("Сначала купите этот гараж");return}gdid=id;var h=H.filter(function(x){return x.id===id})[0],cp=GT[h.g],cs2=S.cars.filter(function(c){return c.g===id}),ws=W.filter(function(w){return w.h===id}),s=el("gd");
 var sl="";for(var i=0;i<cp;i++){var c=cs2[i];sl+="<div class='g' style='padding:8px'>"+(c?"<div style='height:64px'>"+carSvg(CAR(c.m).c,CAR(c.m).b)+"</div><div class='li'><b>"+CAR(c.m).n+"</b><small>Сост. "+c.cond+"%</small></div><div style='display:flex;gap:8px'><button class='btn' style='flex:1;padding:8px;font-size:12px' data-mv='"+c.u+"'>Переместить</button><button class='btn' style='flex:1;padding:8px;font-size:12px;background:#e5655b;color:#fff' data-sl='"+c.u+"'>Трейд-ин "+fmt(cval(c))+" ₽</button></div>":"<div class='li'><span>🅿️ Место "+(i+1)+" — свободно</span></div>")+"</div>"}
 var wl=ws.map(function(w){return "<div class='li'><span>"+(S.done[w.id]?"✅":S.rep[w.id]?"⏳":"▫️")+" "+w.n+"</span><small>"+(S.done[w.id]?"готово":fmt(w.c)+" ₽")+"</small></div>"}).join("");
-s.innerHTML="<div class='art' style='background:#b8c2b4'><button class='back' id='gb'>← К списку</button>"+GA[h.g]+"</div><div class='sb'><h2 style='margin:0'>"+h.name+"</h2><div><span class='tag'>"+h.type+"</span><span class='tag'>Вместимость: "+cp+"</span></div><div class='g'><h5>Восстановление: "+h.pr+"%</h5><div class='bar'><i style='width:"+h.pr+"%'></i></div></div><div class='g'><h5>Парковочные места: "+cs2.length+"/"+cp+"</h5>"+sl+"</div><div class='g'><h5>Работы</h5>"+wl+"</div><button class='btn' id='gn'>Открыть в тетрадке</button></div>";
+s.innerHTML="<div class='art' style='background:#b8c2b4'><div class='art-scene' style='--reveal:"+h.pr+"%'><div class='art-clear'>"+GA[h.g]+"</div><div class='art-blur' aria-hidden='true'>"+GA[h.g]+"</div></div><button class='back' id='gb'>← К списку</button></div><div class='sb'><h2 style='margin:0'>"+h.name+"</h2><div><span class='tag'>"+h.type+"</span><span class='tag'>Вместимость: "+cp+"</span></div><div class='g'><h5>Восстановление: "+h.pr+"%</h5><div class='bar'><i style='width:"+h.pr+"%'></i></div></div><div class='g'><h5>Парковочные места: "+cs2.length+"/"+cp+"</h5>"+sl+"</div><div class='g'><h5>Работы</h5>"+wl+"</div><button class='btn' id='gn'>Открыть в тетрадке</button></div>";
 s.classList.add("on");el("gb").onclick=function(){gdid=null;s.classList.remove("on")};el("gn").onclick=function(){gdid=null;s.classList.remove("on");cur=id;go(2);nb()};
 s.querySelectorAll("[data-mv]").forEach(function(b){b.onclick=async function(){var c=S.cars.filter(function(x){return x.u===b.dataset.mv})[0],t=freeG(id);if(!c||!t){toast("Нет свободных мест в других гаражах");return}if(!marketClient||!gameClient){toast("Нет подключения к серверу");return}b.disabled=true;try{await marketClient.moveCar(c.u,t.id);applyServerBootstrap(await gameClient.bootstrap());toast("Автомобиль перемещён в гараж: "+t.name)}catch(e){toast(e.message||"Не удалось переместить автомобиль");b.disabled=false}}});
 s.querySelectorAll("[data-sl]").forEach(function(b){b.onclick=async function(){var i=S.cars.findIndex(function(x){return x.u===b.dataset.sl}),c=S.cars[i];if(i<0)return;if(!marketClient||!gameClient){toast("Нет подключения к серверу");return}if(!confirm("Сдать автомобиль в трейд-ин? Стоимость рассчитает сервер."))return;b.disabled=true;try{var result=await marketClient.tradeIn(c.u);applyServerBootstrap(await gameClient.bootstrap());toast("Автомобиль сдан. Начислено: "+fmt(Number(result&&result.value||0))+" ₽")}catch(e){toast(e.message||"Не удалось сдать автомобиль");b.disabled=false}}})}
