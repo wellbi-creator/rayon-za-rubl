@@ -39,8 +39,12 @@ h2{margin:6px 14px 2px;font-size:20px}.sub{margin:0 14px 8px;color:var(--mut);fo
 .rail::-webkit-scrollbar{display:none}
 .hc{flex:0 0 82%;scroll-snap-align:center;background:var(--card);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 20px #0006}
 .hc.story{outline:2px solid var(--acc)}
-.art{height:46%;min-height:150px;display:flex;align-items:flex-end;justify-content:center}
-.art svg{width:100%;height:100%}
+.art{height:46%;min-height:150px;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.art svg{width:100%;height:100%;display:block}
+.art-progress{position:absolute;left:12px;right:12px;bottom:10px;padding:8px 10px 9px;border:1px solid #ffffff45;border-radius:12px;background:linear-gradient(110deg,#171923d9,#252334c9);box-shadow:0 4px 14px #0005;backdrop-filter:blur(8px);color:#fff;display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.02em}
+.art-progress b{font-size:15px;color:#ffe08a;font-variant-numeric:tabular-nums}
+.art-progress i{grid-column:1/3;height:5px;border-radius:9px;background:#ffffff35;overflow:hidden}
+.art-progress i em{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f1b84d,#ffe9a2);box-shadow:0 0 8px #ffd36b80}
 .hb{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
 .hb h3{margin:0;font-size:18px}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:#443d52;margin-right:4px}
@@ -281,15 +285,78 @@ var H=[
 {id:"std",name:"Стандартный дом №2",type:"Стандартный дом",price:300000,st:"Доступен для покупки",pr:0,done:0,left:16},
 {id:"adv",name:"Продвинутый дом №3",type:"Продвинутый дом",price:1000000,st:"Доступен для покупки",pr:0,done:0,left:26}];
 var A={
-zina:'<svg viewBox="0 0 300 160"><rect width="300" height="160" fill="#f2c99a"/><rect y="130" width="300" height="30" fill="#6b8f4e"/><rect x="70" y="60" width="160" height="72" fill="#c9825b"/><path d="M55 64 L150 14 L245 64Z" fill="#7d3b2e"/><rect x="195" y="22" width="16" height="30" fill="#8a6a5a"/><rect x="132" y="88" width="34" height="44" fill="#5a3a22"/><rect x="85" y="80" width="30" height="26" fill="#9ed1e8"/><rect x="185" y="80" width="30" height="26" fill="#9ed1e8"/><path d="M100 80v26M85 93h30" stroke="#fff" stroke-width="2"/><circle cx="40" cy="120" r="14" fill="#4f7a3a"/><rect x="255" y="110" width="30" height="8" fill="#8a5a2a"/></svg>',
-old:'<svg viewBox="0 0 300 160"><rect width="300" height="160" fill="#a9a39a"/><rect y="138" width="300" height="22" fill="#5b5b52"/><rect x="60" y="22" width="180" height="116" fill="#b9ad94"/><rect x="60" y="22" width="180" height="8" fill="#8c8068"/><g fill="#4a4a50"><rect x="72" y="40" width="22" height="18"/><rect x="104" y="40" width="22" height="18"/><rect x="174" y="40" width="22" height="18"/><rect x="206" y="40" width="22" height="18"/><rect x="72" y="70" width="22" height="18"/><rect x="174" y="70" width="22" height="18"/><rect x="206" y="70" width="22" height="18"/><rect x="72" y="100" width="22" height="18"/><rect x="104" y="100" width="22" height="18"/><rect x="206" y="100" width="22" height="18"/></g><rect x="104" y="70" width="22" height="18" fill="#cfc07a"/><rect x="174" y="100" width="22" height="18" fill="#cfc07a"/><rect x="136" y="104" width="28" height="34" fill="#3a2f26"/><path d="M60 22 L90 22 L70 50Z" fill="#a9a39a"/><path d="M150 30 l12 22 -8 8 10 30" stroke="#6e6452" stroke-width="2" fill="none"/></svg>',
-std:'<svg viewBox="0 0 300 160"><rect width="300" height="160" fill="#a8c4d8"/><rect y="140" width="300" height="20" fill="#6a6f73"/><rect x="40" y="12" width="220" height="128" fill="#8fa3b5"/><g fill="#e8f1f7">'+(function(){var s="";for(var r=0;r<7;r++)for(var c=0;c<8;c++)s+='<rect x="'+(52+c*26)+'" y="'+(20+r*16)+'" width="16" height="10"/>';return s})()+'</g><g fill="#f2d98a"><rect x="78" y="36" width="16" height="10"/><rect x="156" y="68" width="16" height="10"/><rect x="208" y="100" width="16" height="10"/></g><rect x="126" y="118" width="48" height="22" fill="#3d4a57"/><rect x="40" y="8" width="220" height="6" fill="#5d6e7d"/></svg>',
-adv:'<svg viewBox="0 0 300 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ed0d6"/><stop offset="1" stop-color="#1d6f8f"/></linearGradient></defs><rect width="300" height="160" fill="#dff3f2"/><rect y="146" width="300" height="14" fill="#7f9a97"/><path d="M95 146 V30 L150 8 L205 30 V146Z" fill="url(#g)"/><path d="M60 146 V80 L95 66 V146Z" fill="#2a8aa6"/><path d="M205 146 V66 L240 80 V146Z" fill="#2a8aa6"/><g stroke="#fff" stroke-opacity=".5" stroke-width="1.5"><path d="M95 60H205M95 90H205M95 120H205M150 8V146"/></g><rect x="136" y="124" width="28" height="22" fill="#14414f"/><circle cx="262" cy="130" r="14" fill="#5aa469"/><circle cx="38" cy="132" r="12" fill="#5aa469"/></svg>'};
+zina:`<svg viewBox="0 0 600 320" role="img" aria-label="Старый уютный деревенский дом" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="zinaSky" x2="0" y2="1"><stop stop-color="#8fc4df"/><stop offset="1" stop-color="#f6d8ad"/></linearGradient>
+ <linearGradient id="zinaWall" x2="0" y2="1"><stop stop-color="#e6b58c"/><stop offset="1" stop-color="#a95e43"/></linearGradient>
+ <linearGradient id="zinaRoof" x2="0" y2="1"><stop stop-color="#82483a"/><stop offset="1" stop-color="#432b2c"/></linearGradient>
+ <linearGradient id="zinaGlass" x2="0" y2="1"><stop stop-color="#d8f1f5"/><stop offset="1" stop-color="#54889a"/></linearGradient>
+ <filter id="zinaShadow"><feGaussianBlur stdDeviation="9"/></filter>
+ <pattern id="zinaBrick" width="38" height="20" patternUnits="userSpaceOnUse"><path d="M0 19H38M19 0V19" stroke="#713e35" stroke-opacity=".18" stroke-width="2"/></pattern>
+</defs>
+<rect width="600" height="320" fill="url(#zinaSky)"/><circle cx="500" cy="58" r="32" fill="#fff0bd" opacity=".8"/>
+<path d="M0 215 Q130 180 260 220 T600 205V320H0Z" fill="#66865a"/><path d="M0 260 Q160 235 330 265 T600 250V320H0Z" fill="#496d48"/>
+<ellipse cx="300" cy="276" rx="190" ry="22" fill="#172b25" opacity=".28" filter="url(#zinaShadow)"/>
+<path d="M150 140L300 48 450 140V268H150Z" fill="url(#zinaWall)" stroke="#754638" stroke-width="5"/><path d="M132 143L300 34 468 143 448 155 300 67 152 155Z" fill="url(#zinaRoof)" stroke="#3b2929" stroke-width="5"/>
+<path d="M170 145H430V267H170Z" fill="url(#zinaBrick)"/><path d="M180 144V268M420 144V268" stroke="#7c4c3b" stroke-width="5" opacity=".5"/>
+<path d="M200 162H258V222H200Z" fill="url(#zinaGlass)" stroke="#f1d8b5" stroke-width="9"/><path d="M229 163V220M201 192H257" stroke="#f4e3c9" stroke-width="5"/>
+<path d="M342 162H400V222H342Z" fill="url(#zinaGlass)" stroke="#f1d8b5" stroke-width="9"/><path d="M371 163V220M343 192H399" stroke="#f4e3c9" stroke-width="5"/>
+<path d="M276 205H324V268H276Z" fill="#50372d" stroke="#d7ae82" stroke-width="5"/><circle cx="314" cy="239" r="3" fill="#eacb8d"/>
+<path d="M385 82V126H410V66" fill="#9a6651" stroke="#543d37" stroke-width="5"/><path d="M381 82H414" stroke="#e0b69a" stroke-width="5"/>
+<path d="M70 264V180M45 212Q70 155 95 212Q70 234 45 212Z" fill="#315e3d"/><path d="M525 270V190M495 222Q525 157 555 222Q525 246 495 222Z" fill="#315e3d"/>
+<path d="M0 286Q150 275 280 292T600 280" stroke="#c5b18a" stroke-width="13" fill="none" opacity=".8"/>
+<g fill="#e5d6b3"><circle cx="130" cy="283" r="4"/><circle cx="455" cy="287" r="5"/><circle cx="475" cy="275" r="3"/></g>
+</svg>`,
+old:`<svg viewBox="0 0 600 320" role="img" aria-label="Старый многоквартирный дом" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="oldSky" x2="0" y2="1"><stop stop-color="#8299a6"/><stop offset="1" stop-color="#d1c4ae"/></linearGradient><linearGradient id="oldWall" x2="0" y2="1"><stop stop-color="#b9ad91"/><stop offset="1" stop-color="#766f60"/></linearGradient><linearGradient id="oldRoof" x2="0" y2="1"><stop stop-color="#5a5550"/><stop offset="1" stop-color="#302f32"/></linearGradient><linearGradient id="oldWindow" x2="0" y2="1"><stop stop-color="#263b49"/><stop offset="1" stop-color="#111e2a"/></linearGradient><filter id="oldShadow"><feGaussianBlur stdDeviation="8"/></filter></defs>
+<rect width="600" height="320" fill="url(#oldSky)"/><path d="M0 230L600 210V320H0Z" fill="#68736d"/><path d="M0 272L600 252V320H0Z" fill="#414b49"/>
+<ellipse cx="300" cy="278" rx="220" ry="24" fill="#101a1a" opacity=".35" filter="url(#oldShadow)"/>
+<path d="M105 72L145 42H455L495 72V275H105Z" fill="url(#oldWall)" stroke="#4d4a43" stroke-width="6"/><path d="M90 76L145 35H455L510 76Z" fill="url(#oldRoof)" stroke="#343235" stroke-width="5"/>
+<path d="M120 88H480V274H120Z" fill="none" stroke="#d3c5a6" stroke-opacity=".35" stroke-width="4"/>
+<g fill="url(#oldWindow)" stroke="#d0c3a5" stroke-width="6">
+<rect x="142" y="98" width="54" height="43"/><rect x="225" y="98" width="54" height="43"/><rect x="321" y="98" width="54" height="43"/><rect x="404" y="98" width="54" height="43"/>
+<rect x="142" y="166" width="54" height="43"/><rect x="225" y="166" width="54" height="43"/><rect x="321" y="166" width="54" height="43"/><rect x="404" y="166" width="54" height="43"/>
+</g><g stroke="#cbbd9e" stroke-width="3"><path d="M169 98V141M252 98V141M348 98V141M431 98V141M169 166V209M252 166V209M348 166V209M431 166V209"/></g>
+<g fill="#d9b979" opacity=".85"><rect x="148" y="103" width="42" height="32"/><rect x="327" y="171" width="42" height="32"/></g>
+<path d="M265 215H335V275H265Z" fill="#39383a" stroke="#a99b7c" stroke-width="5"/><path d="M300 216V275" stroke="#8b806d" stroke-width="3"/>
+<path d="M118 146L170 150M380 149L470 146M115 218L185 214M380 214L484 220" stroke="#665f53" stroke-width="3" opacity=".6"/>
+<path d="M0 292Q140 275 280 294T600 286" stroke="#b6a58c" stroke-width="9" fill="none" opacity=".55"/>
+<g fill="#355b42"><circle cx="62" cy="232" r="32"/><circle cx="80" cy="211" r="27"/><circle cx="530" cy="228" r="38"/><circle cx="510" cy="203" r="27"/></g><g fill="#61452f"><path d="M72 234V292H83V230Z"/><path d="M520 230V296H532V225Z"/></g>
+</svg>`,
+std:`<svg viewBox="0 0 600 320" role="img" aria-label="Современный стандартный жилой дом" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="stdSky" x2="0" y2="1"><stop stop-color="#72b4d7"/><stop offset="1" stop-color="#e8d9b9"/></linearGradient><linearGradient id="stdWall" x2="0" y2="1"><stop stop-color="#e0e2dc"/><stop offset="1" stop-color="#9ca9a6"/></linearGradient><linearGradient id="stdGlass" x2="0" y2="1"><stop stop-color="#c5e8ed"/><stop offset="1" stop-color="#47788c"/></linearGradient><linearGradient id="stdRoof" x2="0" y2="1"><stop stop-color="#626e77"/><stop offset="1" stop-color="#34414b"/></linearGradient><filter id="stdShadow"><feGaussianBlur stdDeviation="8"/></filter></defs>
+<rect width="600" height="320" fill="url(#stdSky)"/><circle cx="485" cy="54" r="30" fill="#fff1c7" opacity=".85"/><path d="M0 238Q120 214 245 236T600 224V320H0Z" fill="#6b945e"/><path d="M0 282H600V320H0Z" fill="#777d78"/>
+<ellipse cx="300" cy="281" rx="205" ry="20" fill="#182923" opacity=".28" filter="url(#stdShadow)"/>
+<path d="M145 94L300 48 455 94V270H145Z" fill="url(#stdWall)" stroke="#68767a" stroke-width="5"/><path d="M128 98L300 38 472 98L454 112 300 61 146 112Z" fill="url(#stdRoof)"/>
+<path d="M167 112H433V270H167Z" fill="#b9c3be" opacity=".3"/>
+<g fill="url(#stdGlass)" stroke="#f4f0e2" stroke-width="8"><rect x="178" y="126" width="62" height="54"/><rect x="269" y="126" width="62" height="54"/><rect x="360" y="126" width="62" height="54"/><rect x="178" y="197" width="62" height="48"/><rect x="360" y="197" width="62" height="48"/></g>
+<g stroke="#e9e5d7" stroke-width="4"><path d="M209 126V180M300 126V180M391 126V180M209 197V245M391 197V245"/></g>
+<path d="M266 207H334V270H266Z" fill="#3d5661" stroke="#e7e1d1" stroke-width="6"/><rect x="282" y="222" width="36" height="48" fill="#91bdc3"/><circle cx="319" cy="242" r="3" fill="#f3d48b"/>
+<path d="M145 100H455" stroke="#fff" stroke-opacity=".5" stroke-width="5"/>
+<path d="M95 274L505 274" stroke="#c9b99b" stroke-width="12" opacity=".8"/>
+<g fill="#3f7b4a"><circle cx="88" cy="231" r="32"/><circle cx="112" cy="215" r="26"/><circle cx="510" cy="232" r="34"/><circle cx="488" cy="207" r="24"/></g><g fill="#694d34"><path d="M92 235V292H103V232Z"/><path d="M504 234V294H516V231Z"/></g>
+<g fill="#e7d3a6"><circle cx="60" cy="280" r="4"/><circle cx="540" cy="279" r="4"/></g>
+</svg>`,
+adv:`<svg viewBox="0 0 600 320" role="img" aria-label="Современный премиальный дом" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="advSky" x2="0" y2="1"><stop stop-color="#6eafc5"/><stop offset="1" stop-color="#d9e6d9"/></linearGradient><linearGradient id="advWall" x2="0" y2="1"><stop stop-color="#e8eee8"/><stop offset="1" stop-color="#a8c0bb"/></linearGradient><linearGradient id="advGlass" x2="0" y2="1"><stop stop-color="#d7f3f1"/><stop offset="1" stop-color="#2b6174"/></linearGradient><linearGradient id="advRoof" x2="0" y2="1"><stop stop-color="#344e5b"/><stop offset="1" stop-color="#172e3b"/></linearGradient><filter id="advShadow"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<rect width="600" height="320" fill="url(#advSky)"/><circle cx="490" cy="48" r="28" fill="#fff4cc" opacity=".85"/><path d="M0 235Q160 195 310 235T600 220V320H0Z" fill="#668d62"/><path d="M0 285H600V320H0Z" fill="#6d7773"/>
+<ellipse cx="300" cy="283" rx="220" ry="20" fill="#132622" opacity=".3" filter="url(#advShadow)"/>
+<path d="M116 126L300 60 484 126V270H116Z" fill="url(#advWall)" stroke="#536e72" stroke-width="5"/><path d="M100 128L300 46 500 128L480 142 300 72 120 142Z" fill="url(#advRoof)"/>
+<path d="M143 142H457V270H143Z" fill="#fff" opacity=".12"/>
+<path d="M154 153H270V242H154Z" fill="url(#advGlass)" stroke="#f0f0df" stroke-width="8"/><path d="M330 153H446V242H330Z" fill="url(#advGlass)" stroke="#f0f0df" stroke-width="8"/>
+<path d="M212 154V242M388 154V242" stroke="#d7e9df" stroke-width="5"/>
+<path d="M272 194H328V270H272Z" fill="#273f4a" stroke="#f0e9d8" stroke-width="6"/><path d="M300 196V270" stroke="#9ab8b6" stroke-width="3"/>
+<path d="M116 126H484" stroke="#fff" stroke-opacity=".7" stroke-width="5"/><path d="M130 270H470" stroke="#e2dfcf" stroke-width="9"/>
+<path d="M60 271V202" stroke="#60472f" stroke-width="10"/><g fill="#356d49"><circle cx="60" cy="190" r="38"/><circle cx="35" cy="209" r="26"/><circle cx="82" cy="215" r="25"/></g>
+<path d="M540 270V202" stroke="#60472f" stroke-width="10"/><g fill="#356d49"><circle cx="540" cy="190" r="38"/><circle cx="515" cy="209" r="26"/><circle cx="562" cy="215" r="25"/></g>
+<path d="M210 280H390" stroke="#d4c6a5" stroke-width="12" stroke-linecap="round"/><g fill="#f3e5bf"><circle cx="190" cy="276" r="4"/><circle cx="410" cy="276" r="4"/></g>
+</svg>`
+};
 var BG={zina:"#f2c99a",old:"#a9a39a",std:"#a8c4d8",adv:"#dff3f2"};
 function render(){el("bal").textContent=fmt(S.bal);var r=el("rail");r.innerHTML="";
 H.forEach(function(h){if(h.g||(h.is_active===false&&!S.owned[h.id]))return;var own=S.owned[h.id],c=document.createElement("div");c.className="hc"+(h.story?" story":"");
 var st=own?(h.id==="zina"?h.st:"Куплен · требует ремонта"):h.st;
-c.innerHTML='<div class="art" style="background:'+BG[h.id]+'">'+A[h.id]+'</div><div class="hb"><h3>'+h.name+'</h3><div><span class="tag'+(h.story?" s":"")+'">'+(h.story?"★ Сюжет":h.type)+'</span><span class="tag">'+st+'</span></div><div class="row"><span>Готовность</span><b>'+h.pr+'%</b></div><div class="bar"><i style="width:'+h.pr+'%"></i></div><div class="row"><span>Выполнено: '+h.done+'</span><span>Осталось: '+h.left+'</span></div>'+
+c.innerHTML='<div class="art" style="background:'+BG[h.id]+'">'+A[h.id]+'<div class="art-progress"><span>ГОТОВНОСТЬ ДОМА</span><b>'+h.pr+'%</b><i><em style="width:'+h.pr+'%"></em></i></div></div><div class="hb"><h3>'+h.name+'</h3><div><span class="tag'+(h.story?" s":"")+'">'+(h.story?"★ Сюжет":h.type)+'</span><span class="tag">'+st+'</span></div><div class="row"><span>Готовность</span><b>'+h.pr+'%</b></div><div class="bar"><i style="width:'+h.pr+'%"></i></div><div class="row"><span>Выполнено: '+h.done+'</span><span>Осталось: '+h.left+'</span></div>'+
 (h.story?'<button class="btn" disabled>Получен по сюжету</button>':own?'<button class="btn" disabled>В вашей коллекции</button>':'<div class="row"><span>Цена</span><b style="color:#f4ead8">'+fmt(h.price)+' ₽</b></div><button class="btn" '+(S.bal<h.price?"disabled":"")+' data-b="'+h.id+'">'+(S.bal<h.price?"Не хватает денег":"Купить")+'</button>')+'</div>';
 c.querySelector(".art").onclick=function(){hd(h.id)};c.querySelector("h3").onclick=function(){hd(h.id)};r.appendChild(c)});
 r.querySelectorAll("[data-b]").forEach(function(b){b.onclick=async function(){var h=H.filter(function(x){return x.id===b.dataset.b})[0];if(S.owned[h.id]||S.bal<h.price)return;if(!gameClient){toast("Подключитесь к серверу: офлайн-покупки отключены");return}if(socialClient){b.disabled=true;try{await gameClient.buyProperty(h.id);applyServerBootstrap(await gameClient.bootstrap());toast("Куплено на сервере: "+h.name);el("ev").textContent="📜 Куплен "+h.name+" за "+fmt(h.price)+" ₽";}catch(e){toast(e.message||"Сервер отклонил покупку");b.disabled=false}return}toast("Покупка доступна только через сервер");}})}
@@ -1191,7 +1258,7 @@ s.innerHTML=h;s.classList.add("on");el("rpb").onclick=function(){rpo=false;s.cla
 document.querySelector(".top .grow").onclick=rpOpen;
 var _r4=render;render=function(){_r4();upDl();if(rpo)rpOpen();if(dlo)dlOpen()};
 setInterval(function(){repCheck();upDl()},2000);
-setTimeout(function(){if(!dlShown&&S.tut>=99&&dlInfo().can&&!document.querySelector(".sheet.on")){dlShown=true;dlOpen()}},3500);
+/* Ежедневные награды открываются только по нажатию на кнопку подарка. */
 /* ===== Этап 14: достижения, выставочная полка ===== */
 var ash="shelf",acq="",acf={c:"",r:"",s:""},aco=false,ashe=false;
 var RC=["#a9b2c2","#4cd1a4","#9a8cff","#f0983a","#f7cf5a","#ff6ad5"],RN=["Обычное","Необычное","Редкое","Эпическое","Легендарное","Мифическое"],TC=["#cd7f32","#c9d1dc","#f7cf5a","#8fe3ff"],TN=["Бронза","Серебро","Золото","Платина"];
