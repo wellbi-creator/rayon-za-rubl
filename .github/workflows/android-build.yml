@@ -87,43 +87,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # GitHub-hosted runners may not expose hardware KVM acceleration.
-      # Force QEMU software emulation for this one diagnostic attempt.
-      - name: Cloud Android emulator smoke test
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: default
-          arch: x86
-          profile: pixel_2
-          emulator-boot-timeout: 900
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -accel off
-          script: |
-            set -euo pipefail
-            mkdir -p emulator-smoke
-            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            adb logcat -c
-            adb shell monkey -p com.rayonzarubl.game 1
-            sleep 35
-            adb shell dumpsys activity activities > emulator-smoke/activities.txt
-            grep -q "com.rayonzarubl.game" emulator-smoke/activities.txt
-            adb shell uiautomator dump /sdcard/window.xml
-            adb pull /sdcard/window.xml emulator-smoke/window.xml
-            adb exec-out screencap -p > emulator-smoke/screenshot.png
-            adb logcat -d > emulator-smoke/logcat.txt
-            grep -q "Район за рубль" emulator-smoke/window.xml
-            grep -q "Войти в игру" emulator-smoke/window.xml
-
-      - name: Upload emulator diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: rayon-za-rubl-emulator-diagnostics
-          path: emulator-smoke/
-          if-no-files-found: ignore
-          retention-days: 7
-
+      # Android runtime verification is performed manually on a physical device.
       - name: Upload debug APK
         if: always()
         uses: actions/upload-artifact@v4
